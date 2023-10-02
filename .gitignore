@@ -5,6 +5,8 @@
 /build/
 !gradle/wrapper/gradle-wrapper.jar
 
+application-local.yml
+
 target/
 !.mvn/wrapper/maven-wrapper.jar
 

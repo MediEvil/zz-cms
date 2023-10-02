@@ -1,5 +1,5 @@
 # Spring配置
 spring: 
   profiles: 
-    active: dev
+    active: local
     
