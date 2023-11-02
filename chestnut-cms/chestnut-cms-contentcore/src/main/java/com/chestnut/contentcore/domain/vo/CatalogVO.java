@@ -157,6 +157,10 @@ public class CatalogVO {
      * 栏目链接
      */
     private String link;
+
+    private Long approveId;
+
+    private String approveName;
     
     /*
      * 栏目扩展配置

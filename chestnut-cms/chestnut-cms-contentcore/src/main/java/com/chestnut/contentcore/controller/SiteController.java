@@ -1,15 +1,14 @@
 package com.chestnut.contentcore.controller;
 
-import com.alibaba.excel.EasyExcel;
-import com.alibaba.excel.ExcelWriter;
-import com.alibaba.excel.write.metadata.WriteSheet;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.chestnut.contentcore.domain.CmsApprove;
+import com.chestnut.contentcore.service.*;
+import com.chestnut.contentcore.service.IApproveService;
 import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.async.AsyncTaskManager;
 import com.chestnut.common.domain.R;
 import com.chestnut.common.exception.CommonErrorCode;
-import com.chestnut.common.i18n.I18nUtils;
 import com.chestnut.common.log.annotation.Log;
 import com.chestnut.common.log.enums.BusinessType;
 import com.chestnut.common.security.anno.Priv;
@@ -25,15 +24,10 @@ import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.domain.dto.*;
 import com.chestnut.contentcore.perms.ContentCorePriv;
 import com.chestnut.contentcore.perms.SitePermissionType.SitePrivItem;
-import com.chestnut.contentcore.service.ICatalogService;
-import com.chestnut.contentcore.service.IPublishPipeService;
-import com.chestnut.contentcore.service.IPublishService;
-import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.service.impl.SiteThemeService;
 import com.chestnut.contentcore.util.ConfigPropertyUtils;
 import com.chestnut.contentcore.util.InternalUrlUtils;
 import com.chestnut.contentcore.util.SiteUtils;
-import com.chestnut.system.domain.SysConfig;
 import com.chestnut.system.security.AdminUserType;
 import com.chestnut.system.security.StpAdminUtil;
 import com.chestnut.system.validator.LongId;
@@ -42,7 +36,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.IOUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -75,6 +68,8 @@ public class SiteController extends BaseRestController {
     private final AsyncTaskManager asyncTaskManager;
 
     private final SiteThemeService siteExportService;
+
+    private final IApproveService approveService;
 
     /**
      * 获取当前站点数据
@@ -110,7 +105,7 @@ public class SiteController extends BaseRestController {
     @GetMapping("/list")
     public R<?> list(@RequestParam(value = "siteName", required = false) String siteName) {
         PageRequest pr = this.getPageRequest();
-        LambdaQueryWrapper<CmsSite> q = new LambdaQueryWrapper<CmsSite>().like(StringUtils.isNotEmpty(siteName),
+        LambdaQueryWrapper<CmsSite> q = new LambdaQueryWrapper<CmsSite>().eq(CmsSite::getIsDelete,0).like(StringUtils.isNotEmpty(siteName),
                 CmsSite::getName, siteName);
         Page<CmsSite> page = siteService.page(new Page<>(pr.getPageNumber(), pr.getPageSize(), true), q);
         LoginUser loginUser = StpAdminUtil.getLoginUser();
@@ -140,6 +135,12 @@ public class SiteController extends BaseRestController {
             site.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(site.getLogo()));
         }
         SiteDTO dto = SiteDTO.newInstance(site);
+        //查询站点绑定的流程
+        CmsApprove siteApproveInfo = approveService.getSiteApproveInfo(siteId);
+        if (Objects.nonNull(siteApproveInfo)){
+            dto.setApproveName(siteApproveInfo.getApproveName());
+            dto.setApproveId(siteApproveInfo.getId());
+        }
         // 发布通道数据
         List<PublishPipeProp> publishPipeProps = this.publishPipeService.getPublishPipeProps(site.getSiteId(),
                 PublishPipePropUseType.Site, site.getPublishPipeProps());
@@ -198,12 +199,12 @@ public class SiteController extends BaseRestController {
     public R<String> remove(@PathVariable("siteId") @LongId Long siteId) throws IOException {
         CmsSite site = siteService.getById(siteId);
         Assert.notNull(site, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("siteId", siteId));
-
+        LoginUser loginUser = StpAdminUtil.getLoginUser();
         AsyncTask task = new AsyncTask() {
 
             @Override
             public void run0() throws Exception {
-                siteService.deleteSite(siteId);
+                siteService.deleteSite(siteId,loginUser);
             }
         };
         task.setTaskId("DeleteSite_" + siteId);

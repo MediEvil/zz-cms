@@ -15,4 +15,6 @@ public class PublishContentDTO {
 	 */
 	@NotEmpty
 	private List<Long> contentIds;
+
+	private Long approveId;
 }

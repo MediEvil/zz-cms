@@ -102,6 +102,16 @@ public class CmsSite extends BaseEntity {
     private String seoTitle;
 
     /**
+     * 站点IP
+     */
+    private String siteIp;
+
+    /**
+     * 逻辑删除（0：未删除1：已删除）
+     */
+    private Integer isDelete;
+
+    /**
      * 发布通道配置
      */
     @TableField(typeHandler = JacksonTypeHandler.class)

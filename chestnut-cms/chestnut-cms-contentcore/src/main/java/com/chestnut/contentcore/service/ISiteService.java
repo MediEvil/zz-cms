@@ -61,7 +61,7 @@ public interface ISiteService extends IService<CmsSite> {
 	 * @return
 	 * @throws IOException
 	 */
-	public void deleteSite(Long siteId) throws IOException;
+	public void deleteSite(Long siteId,LoginUser user) throws IOException;
 
 	/**
 	 * 保存站点默认模板配置

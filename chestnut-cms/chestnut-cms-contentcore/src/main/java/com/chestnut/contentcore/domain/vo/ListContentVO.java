@@ -124,4 +124,9 @@ public class ListContentVO {
 	 * 创建时间
 	 */
 	private LocalDateTime createTime;
+
+	/**
+	 * 审批Id
+	 */
+	private Long approveId;
 }

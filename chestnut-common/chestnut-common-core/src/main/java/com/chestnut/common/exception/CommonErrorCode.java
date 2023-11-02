@@ -18,6 +18,16 @@ public enum CommonErrorCode implements ErrorCode {
 	DATA_NOT_FOUND_BY_ID,
 
 	/**
+	 * Lang:存在进行中的流程
+	 */
+	APPROVE_IN_PROCESS,
+
+	/**
+	 * Lang:无绑定的流程
+	 */
+	NO_APPROVE,
+
+	/**
 	 * Lang:数据[{0}]冲突
 	 */
 	DATA_CONFLICT,

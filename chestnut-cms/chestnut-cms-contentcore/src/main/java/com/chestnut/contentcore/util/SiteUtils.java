@@ -3,12 +3,14 @@ package com.chestnut.contentcore.util;
 import com.chestnut.common.utils.StringUtils;
 import com.chestnut.contentcore.ContentCoreConsts;
 import com.chestnut.contentcore.config.CMSConfig;
+import com.chestnut.contentcore.config.properties.CMSProperties;
 import com.chestnut.contentcore.core.IInternalDataType;
 import com.chestnut.contentcore.core.impl.InternalDataType_Site;
 import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.system.fixed.config.BackendContext;
 
 public class SiteUtils {
+
 
     /**
      * 获取站点指定发布通道根目录路径，静态化文件目录
@@ -17,9 +19,15 @@ public class SiteUtils {
      * @param publishPipeCode
      * @return
      */
+
     public static String getSiteRoot(CmsSite site, String publishPipeCode) {
         return CMSConfig.getResourceRoot() + getSitePublishPipePath(site.getPath(), publishPipeCode);
     }
+
+    public static String getDestPath(CmsSite site, String publishPipeCode){
+        return CMSConfig.getDestPath() + getSitePublishPipePath(site.getPath(), publishPipeCode);
+    }
+
 
     /**
      * 获取站点发布通道访问链接前缀

@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.chestnut.common.security.domain.LoginUser;
 import org.springframework.beans.BeanUtils;
 
 import com.chestnut.common.utils.StringUtils;
@@ -201,6 +202,10 @@ public class ContentDTO {
 	private Map<String, Object> params;
 
 	private String status;
+
+	private LoginUser createBy;
+
+	private Long approveId;
 	
 	public static ContentDTO newInstance(CmsContent cmsContent) {
 		ContentDTO dto = new ContentDTO();

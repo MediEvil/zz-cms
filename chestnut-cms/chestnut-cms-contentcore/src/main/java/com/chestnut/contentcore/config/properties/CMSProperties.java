@@ -20,7 +20,11 @@ public class CMSProperties {
 	 *	资源文件根目录 
 	 */
 	private String resourceRoot;
-	
+
+	/**
+	 *	目标文件根目录
+	 */
+	private String destPath;
 	/**
 	 * 缓存名统一前缀
 	 */

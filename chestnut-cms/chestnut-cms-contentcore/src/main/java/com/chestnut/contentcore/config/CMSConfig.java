@@ -38,11 +38,12 @@ public class CMSConfig implements WebMvcConfigurer {
 	private static String CACHE_PREFIX;
 
 	private static String RESOURCE_ROOT;
-	
+	private static String DEST_PATH;
 	private final RedisCache redisCache;
 	
 	private final CMSProperties properties;
-	
+
+
 	public CMSConfig(CMSProperties properties, RedisCache redisCache) {
 		// CMS缓存前缀
 		CACHE_PREFIX = properties.getCacheName();
@@ -58,12 +59,27 @@ public class CMSConfig implements WebMvcConfigurer {
 		FileExUtils.mkdirs(RESOURCE_ROOT);
 		properties.setResourceRoot(RESOURCE_ROOT);
 		log.info("ResourceRoot: " + RESOURCE_ROOT);
+		// 目标资源存放根目录
+		DEST_PATH = properties.getDestPath();
+		if (StringUtils.isEmpty(DEST_PATH)) {
+			DEST_PATH = SpringUtils.getAppParentDirectory() + "/wwwroot_release/";
+		}
+		DEST_PATH = FileExUtils.normalizePath(DEST_PATH);
+		if (!DEST_PATH.endsWith("/")) {
+			DEST_PATH += "/";
+		}
+		FileExUtils.mkdirs(DEST_PATH);
+		properties.setDestPath(DEST_PATH);
+		log.info("DestPath: " + DEST_PATH);
+
+
 		CachePrefix = properties.getCacheName();
 		
 		this.properties = properties;
 		this.redisCache = redisCache;
 	}
-	
+
+
 	@Bean
 	public FileTemplateLoader cmsFileTemplateLoader() throws IOException {
 		return new FileTemplateLoader(new File(RESOURCE_ROOT));
@@ -81,6 +97,10 @@ public class CMSConfig implements WebMvcConfigurer {
 	 */
 	public static String getResourceRoot() {
 		return RESOURCE_ROOT;
+	}
+
+	public static String getDestPath() {
+		return DEST_PATH;
 	}
 
 	public static String getResourcePreviewPrefix() {

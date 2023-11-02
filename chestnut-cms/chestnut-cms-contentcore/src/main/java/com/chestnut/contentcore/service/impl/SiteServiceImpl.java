@@ -1,6 +1,9 @@
 package com.chestnut.contentcore.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.chestnut.contentcore.domain.CmsSiteApprove;
+import com.chestnut.contentcore.service.ISiteApproveService;
 import com.chestnut.common.async.AsyncTaskManager;
 import com.chestnut.common.exception.CommonErrorCode;
 import com.chestnut.common.redis.RedisCache;
@@ -25,7 +28,6 @@ import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.CmsPrivUtils;
 import com.chestnut.contentcore.util.ConfigPropertyUtils;
 import com.chestnut.contentcore.util.SiteUtils;
-import com.chestnut.system.domain.SysPermission;
 import com.chestnut.system.enums.PermissionOwnerType;
 import com.chestnut.system.security.StpAdminUtil;
 import com.chestnut.system.service.ISysPermissionService;
@@ -38,10 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -58,6 +58,8 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 	private final ISysPermissionService permissionService;
 
 	private final RedisCache redisCache;
+
+	private final ISiteApproveService siteApproveService;
 
 	@Override
 	public CmsSite getSite(Long siteId) {
@@ -119,6 +121,17 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 				dto.getOperator().getUserId().toString(), SitePermissionType.ID,
 				CmsPrivUtils.getAllSitePermissions(site.getSiteId()));
 		this.permissionService.resetLoginUserPermissions(dto.getOperator());
+
+		//新增关联流程信息
+		if (Objects.nonNull(dto.getApproveId())) {
+			CmsSiteApprove cmsSiteApprove = new CmsSiteApprove();
+			cmsSiteApprove.setApproveId(dto.getApproveId());
+			cmsSiteApprove.setSiteId(site.getSiteId());
+			cmsSiteApprove.setCreateBy(dto.getOperator().getUsername());
+			cmsSiteApprove.setCreateTime(LocalDateTime.now());
+			siteApproveService.save(cmsSiteApprove);
+		}
+
 		return site;
 	}
 
@@ -128,6 +141,11 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 		boolean checkSiteUnique = this.checkSiteUnique(dto.getName(), dto.getPath(), dto.getSiteId());
 		Assert.isTrue(checkSiteUnique, () -> CommonErrorCode.DATA_CONFLICT.exception("name", "path"));
 
+		//验证该站点是否存在未完成的流程
+		boolean b = siteApproveService.checkCannotEdit(dto.getSiteId());
+		Assert.isTrue(b,() -> {
+			throw new RuntimeException("当前站点存在正在审批的流程，无法修改");
+		});
 		CmsSite site = this.getById(dto.getSiteId());
 
 		BeanUtils.copyProperties(dto, site, "path");
@@ -143,6 +161,32 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 		this.clearCache(site.getSiteId());
 
 		this.applicationContext.publishEvent(new AfterSiteSaveEvent(this, site, dto));
+
+		//修改站点流程信息
+		LambdaQueryWrapper<CmsSiteApprove> cq = new LambdaQueryWrapper<>();
+		cq.eq(CmsSiteApprove::getSiteId,site.getSiteId());
+		CmsSiteApprove oldRecord = siteApproveService.getOne(cq);
+		if (Objects.isNull(dto.getApproveId())){
+			if (Objects.nonNull(oldRecord)){
+				siteApproveService.remove(cq);
+			}
+		}else {
+			if (Objects.isNull(oldRecord)){
+				CmsSiteApprove cmsSiteApprove = new CmsSiteApprove();
+				cmsSiteApprove.setApproveId(dto.getApproveId());
+				cmsSiteApprove.setSiteId(site.getSiteId());
+				cmsSiteApprove.setCreateBy(dto.getOperator().getUsername());
+				cmsSiteApprove.setCreateTime(LocalDateTime.now());
+				siteApproveService.save(cmsSiteApprove);
+			}else {
+				if (!oldRecord.getApproveId().equals(dto.getApproveId())){
+					oldRecord.setApproveId(dto.getApproveId());
+					oldRecord.setUpdateBy(dto.getOperator().getUsername());
+					oldRecord.setUpdateTime(LocalDateTime.now());
+					siteApproveService.updateById(oldRecord);
+				}
+			}
+		}
 		return site;
 	}
 
@@ -151,14 +195,19 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 	 */
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void deleteSite(Long siteId) throws IOException {
+	public void deleteSite(Long siteId,LoginUser user) throws IOException {
 		CmsSite site = this.getById(siteId);
 		Assert.notNull(site, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("siteId", siteId));
 
 		applicationContext.publishEvent(new BeforeSiteDeleteEvent(this, site));
 
 		AsyncTaskManager.setTaskMessage("正在删除站点数据");
-		this.removeById(site.getSiteId());
+//		this.removeById(site.getSiteId());
+		site.setIsDelete(1);
+		site.setUpdateBy(user.getUsername());
+		site.setUpdateTime(LocalDateTime.now());
+		updateById(site);
+
 		this.clearCache(site.getSiteId());
 
 		applicationContext.publishEvent(new AfterSiteDeleteEvent(this, site));
@@ -207,4 +256,5 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 	public void clearCache(long siteId) {
 		this.redisCache.deleteObject(CACHE_PREFIX + siteId);
 	}
+
 }

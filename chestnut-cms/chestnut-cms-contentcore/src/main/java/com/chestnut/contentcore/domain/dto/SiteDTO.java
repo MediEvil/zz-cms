@@ -48,6 +48,12 @@ public class SiteDTO extends BaseDTO {
 
 	private List<PublishPipeProp> publishPipeDatas;
 
+	private Long approveId;
+
+	private String approveName;
+
+	private String siteIp;
+
 	private Map<String, Object> params;
 
 	public static SiteDTO newInstance(CmsSite site) {

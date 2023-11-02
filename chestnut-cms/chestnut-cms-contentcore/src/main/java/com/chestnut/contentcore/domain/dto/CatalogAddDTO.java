@@ -46,4 +46,6 @@ public class CatalogAddDTO extends BaseDTO {
      */
     @NotBlank
     private String catalogType;
+
+    private Long approveId;
 }

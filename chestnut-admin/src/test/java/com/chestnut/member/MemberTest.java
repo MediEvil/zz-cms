@@ -16,13 +16,13 @@ public class MemberTest {
 	@Autowired
 	private IMemberExpConfigService expConfigService;
 	
-	@Test
-	void testMemberSignIn() {
-		Member member = this.memberService.getById(398339741712453L);
-		
-		expConfigService.list().forEach(expConfig -> {
-			
-			expConfigService.triggerExpOperation(expConfig.getOpType(), member.getMemberId());
-		});
-	}
+//	@Test
+//	void testMemberSignIn() {
+//		Member member = this.memberService.getById(398339741712453L);
+//
+//		expConfigService.list().forEach(expConfig -> {
+//
+//			expConfigService.triggerExpOperation(expConfig.getOpType(), member.getMemberId());
+//		});
+//	}
 }

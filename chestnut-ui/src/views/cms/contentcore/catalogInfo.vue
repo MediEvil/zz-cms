@@ -2,70 +2,38 @@
   <div class="catalog-info-container">
     <el-row :gutter="10" class="mb12 btn-row">
       <el-col :span="1.5">
-        <el-button 
-          plain
-          type="success"
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="!this.catalogId"
-          v-hasPermi="[ $p('Catalog:Edit:{0}', [ catalogId ]) ]"
-          @click="handleUpdate">{{ $t("Common.Save") }}</el-button>
+        <el-button plain type="success" icon="el-icon-edit" size="mini" :disabled="!this.catalogId"
+          v-hasPermi="[$p('Catalog:Edit:{0}', [catalogId])]" @click="handleUpdate">{{ $t("Common.Save") }}</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button 
-          plain
-          type="primary"
-          size="mini"
-          :disabled="!this.catalogId"
-          @click="handlePreview"><svg-icon icon-class="eye-open" class="mr5"></svg-icon>{{ $t('CMS.ContentCore.Preview') }}</el-button>
+        <el-button plain type="primary" size="mini" :disabled="!this.catalogId" @click="handlePreview"><svg-icon
+            icon-class="eye-open" class="mr5"></svg-icon>{{ $t('CMS.ContentCore.Preview') }}</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-dropdown>
-          <el-button 
-            plain
-            size="mini" 
-            type="primary"
-            icon="el-icon-s-promotion"
-            :disabled="!this.catalogId"
-            v-hasPermi="[ $p('Catalog:Publish:{0}', [ catalogId ]) ]"
-            @click="handlePublish(-1)">
+          <el-button plain size="mini" type="primary" icon="el-icon-s-promotion" :disabled="!this.catalogId"
+            v-hasPermi="[$p('Catalog:Publish:{0}', [catalogId])]" @click="handlePublish(-1)">
             {{ $t('CMS.ContentCore.Publish') }}<i class="el-icon-arrow-down el-icon--right"></i>
           </el-button>
-          <el-dropdown-menu slot="dropdown" :key="'btn-publish2-' + catalogId" v-hasPermi="[ $p('Catalog:Publish:{0}', [ catalogId ]) ]">
-            <el-dropdown-item 
-              v-for="dict in dict.type.CMSContentStatus" 
-              :key="dict.value" 
-              icon="el-icon-s-promotion" 
-              @click.native="handlePublish(dict.value)"
-            >{{dict.label}}{{ $t('CMS.Catalog.Content') }}</el-dropdown-item>
+          <el-dropdown-menu slot="dropdown" :key="'btn-publish2-' + catalogId"
+            v-hasPermi="[$p('Catalog:Publish:{0}', [catalogId])]">
+            <el-dropdown-item v-for="dict in dict.type.CMSContentStatus" :key="dict.value" icon="el-icon-s-promotion"
+              @click.native="handlePublish(dict.value)">{{ dict.label }}{{ $t('CMS.Catalog.Content') }}</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
       </el-col>
       <el-col :span="1.5">
-        <el-button 
-          plain
-          type="warning"
-          :icon="catalogVisible?'el-icon-circle-close':'el-icon-circle-check'"
-          size="mini"
-          :disabled="!this.catalogId"
-          v-hasPermi="[ $p('Catalog:ShowHide:{0}', [ catalogId ]) ]"
+        <el-button plain type="warning" :icon="catalogVisible ? 'el-icon-circle-close' : 'el-icon-circle-check'" size="mini"
+          :disabled="!this.catalogId" v-hasPermi="[$p('Catalog:ShowHide:{0}', [catalogId])]"
           @click="handleChangeVisible">{{ catalogVisible ? $t("Common.Hide") : $t("Common.Show") }}</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button 
-          type="primary"
-          icon="el-icon-rank"
-          size="mini"
-          plain
-          :disabled="!this.catalogId"
-          v-hasPermi="[ $p('Catalog:Move:{0}', [ catalogId ]) ]"
-          @click="handleMoveCatalog">{{ $t('Common.Move') }}</el-button>
+        <el-button type="primary" icon="el-icon-rank" size="mini" plain :disabled="!this.catalogId"
+          v-hasPermi="[$p('Catalog:Move:{0}', [catalogId])]" @click="handleMoveCatalog">{{ $t('Common.Move')
+          }}</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-popover
-          width="226"
-          :disabled="!this.catalogId"
-          v-hasPermi="[ $p('Catalog:Sort:{0}', [ catalogId ]) ]"
+        <el-popover width="226" :disabled="!this.catalogId" v-hasPermi="[$p('Catalog:Sort:{0}', [catalogId])]"
           v-model="showSortPop">
           <el-input-number v-model="sortValue" size="small" style="width:200px;" />
           <div style="color: #909399;font-size:12px;line-height: 30px;">
@@ -75,41 +43,26 @@
             <el-button size="mini" type="text" @click="handleSortCatalogCancel">{{ $t('Common.Cancel') }}</el-button>
             <el-button type="primary" size="mini" @click="handleSortCatalog">{{ $t('Common.Confirm') }}</el-button>
           </div>
-          <el-button 
-            slot="reference" 
-            size="mini"
-            plain
-            type="primary"
-            icon="el-icon-sort"
-          >{{ $t('Common.Sort') }}</el-button>
+          <el-button slot="reference" size="mini" plain type="primary" icon="el-icon-sort">{{ $t('Common.Sort')
+          }}</el-button>
         </el-popover>
       </el-col>
       <el-col :span="1.5">
         <el-popconfirm :title="$t('CMS.Catalog.DeleteTip')" @confirm="handleDelete">
-            <el-button 
-              type="danger" 
-              icon="el-icon-delete"
-              size="mini"
-              plain
-              :disabled="!this.catalogId"
-              v-hasPermi="[ $p('Catalog:Delete:{0}', [ catalogId ]) ]"
-              slot="reference">{{ $t("Common.Delete") }}</el-button>
-          </el-popconfirm>
+          <el-button type="danger" icon="el-icon-delete" size="mini" plain :disabled="!this.catalogId"
+            v-hasPermi="[$p('Catalog:Delete:{0}', [catalogId])]" slot="reference">{{ $t("Common.Delete")
+            }}</el-button>
+        </el-popconfirm>
       </el-col>
     </el-row>
-    <el-form 
-      ref="form_info"
-      v-loading="loading"
-      :model="form_info"
-      :rules="rules"
-      :disabled="!this.catalogId"
+    <el-form ref="form_info" v-loading="loading" :model="form_info" :rules="rules" :disabled="!this.catalogId"
       label-width="165px">
       <el-card shadow="hover">
         <div slot="header" class="clearfix">
           <span>{{ $t('CMS.Catalog.Basic') }}</span>
         </div>
         <el-form-item :label="$t('CMS.Catalog.CatalogId')" prop="catalogId">
-          <span class="span_catalogid" v-if="form_info.catalogId!=undefined">{{form_info.catalogId}}</span>
+          <span class="span_catalogid" v-if="form_info.catalogId != undefined">{{ form_info.catalogId }}</span>
         </el-form-item>
         <el-form-item :label="$t('CMS.Catalog.Name')" prop="name">
           <el-input v-model="form_info.name" />
@@ -122,17 +75,10 @@
         </el-form-item>
         <el-form-item :label="$t('CMS.Catalog.CatalogType')" prop="catalogType">
           <el-select v-model="form_info.catalogType" :placeholder="$t('CMS.Catalog.CatalogType')">
-            <el-option 
-              v-for="ct in catalogTypeOptions"
-              :key="ct.id"
-              :label="ct.name"
-              :value="ct.id" />
+            <el-option v-for="ct in catalogTypeOptions" :key="ct.id" :label="ct.name" :value="ct.id" />
           </el-select>
         </el-form-item>
-        <el-form-item
-          :label="$t('CMS.Catalog.RedirectUrl')"
-          v-if="form_info.catalogType==='link'"
-          prop="redirectUrl">
+        <el-form-item :label="$t('CMS.Catalog.RedirectUrl')" v-if="form_info.catalogType === 'link'" prop="redirectUrl">
           <el-input v-model="form_info.redirectUrl" placeholder="http(s)://">
             <el-dropdown slot="append" @command="handleLinkTo">
               <el-button>
@@ -149,87 +95,66 @@
           <el-input v-model="form_info.description" type="textarea" maxlength="100" />
         </el-form-item>
         <el-form-item :label="$t('CMS.Catalog.StaticFlag')" prop="staticFlag">
-          <el-switch
-            v-model="form_info.staticFlag"
-            :active-text="$t('Common.Yes')"
-            :inactive-text="$t('Common.No')"
-            active-value="Y"
-            inactive-value="N">
+          <el-switch v-model="form_info.staticFlag" :active-text="$t('Common.Yes')" :inactive-text="$t('Common.No')"
+            active-value="Y" inactive-value="N">
           </el-switch>
         </el-form-item>
         <el-form-item :label="$t('CMS.Catalog.Logo')" prop="logo">
           <cms-logo-view v-model="form_info.logo" :src="form_info.logoSrc" :height="150"></cms-logo-view>
         </el-form-item>
+
+
+        <el-form-item label="流程名称">
+          <el-input v-model="form_info.approveName" @focus="handleFocus()"  clearable @clear="handleClear()"/>
+        </el-form-item>
+
       </el-card>
+
+      <el-dialog title="流程名称" :visible.sync="open2" width="60%" append-to-body style="margin-top: 10vh;">
+        <siteSearch ref="siteSearch" @changeParent="changeList"></siteSearch>
+        <div slot="footer" class="dialog-footer">
+          <el-button @click="open2 = false">取 消</el-button>
+        </div>
+      </el-dialog>
+
+
       <el-card shadow="hover">
         <div slot="header" class="clearfix">
           <span>{{ $t('CMS.Catalog.PublishPipeConf') }}</span>
         </div>
         <el-tabs v-model="publishPipeActiveName">
-          <el-tab-pane 
-            v-for="pp in this.form_info.publishPipeDatas"
-            :key="pp.pipeCode"
-            :command="pp"
-            :name="pp.pipeCode"
+          <el-tab-pane v-for="pp in this.form_info.publishPipeDatas" :key="pp.pipeCode" :command="pp" :name="pp.pipeCode"
             :label="pp.pipeName">
             <el-form-item :label="$t('CMS.Catalog.IndexTemplate')" prop="indexTemplate">
               <el-input v-model="pp.props.indexTemplate">
-                <el-button 
-                  slot="append"
-                  type="primary"
-                  @click="handleSelectTemplate('indexTemplate')"
-                >{{ $t("Common.Select") }}</el-button>
+                <el-button slot="append" type="primary" @click="handleSelectTemplate('indexTemplate')">{{
+                  $t("Common.Select") }}</el-button>
               </el-input>
             </el-form-item>
             <el-form-item :label="$t('CMS.Catalog.ListTemplate')" prop="listTemplate">
               <el-input v-model="pp.props.listTemplate">
-                <el-button 
-                  slot="append"
-                  type="primary"
-                  @click="handleSelectTemplate('listTemplate')"
-                >{{ $t("Common.Select") }}</el-button>
+                <el-button slot="append" type="primary" @click="handleSelectTemplate('listTemplate')">{{
+                  $t("Common.Select") }}</el-button>
               </el-input>
-              <el-button 
-                plain 
-                class="ml5"
-                icon="el-icon-bottom-right" 
-                type="primary" 
+              <el-button plain class="ml5" icon="el-icon-bottom-right" type="primary"
                 @click="handleApplyToChildren('listTemplate')">{{ $t('CMS.Catalog.ApplyToChildren') }}</el-button>
             </el-form-item>
-            <el-form-item 
-              v-for="ct of contentTypes" 
-              :key="ct.id" 
-              :command="ct"
-              :label="ct.name + $t('CMS.Catalog.DetailTemplate')"
-              :prop="`detailTemplate_${ct.id}`">
+            <el-form-item v-for="ct of contentTypes" :key="ct.id" :command="ct"
+              :label="ct.name + $t('CMS.Catalog.DetailTemplate')" :prop="`detailTemplate_${ct.id}`">
               <el-input v-model="pp.props[`detailTemplate_${ct.id}`]">
-                <el-button 
-                  slot="append"
-                  type="primary"
-                  @click="handleSelectTemplate(`detailTemplate_${ct.id}`)"
-                >{{ $t("Common.Select") }}</el-button>
+                <el-button slot="append" type="primary" @click="handleSelectTemplate(`detailTemplate_${ct.id}`)">{{
+                  $t("Common.Select") }}</el-button>
               </el-input>
-              <el-button 
-                class="ml5"
-                icon="el-icon-bottom-right" 
-                type="primary" 
-                plain 
-                @click="handleApplyToChildren(`detailTemplate_${ct.id}`)"
-              >{{ $t('CMS.Catalog.ApplyToChildren') }}</el-button>
+              <el-button class="ml5" icon="el-icon-bottom-right" type="primary" plain
+                @click="handleApplyToChildren(`detailTemplate_${ct.id}`)">{{ $t('CMS.Catalog.ApplyToChildren')
+                }}</el-button>
             </el-form-item>
             <el-form-item :label="$t('CMS.Catalog.ContentExTemplate')" prop="contentExTemplate">
               <el-input v-model="pp.props.contentExTemplate">
-                <el-button 
-                  slot="append"
-                  type="primary"
-                  @click="handleSelectTemplate('contentExTemplate')"
-                >{{ $t("Common.Select") }}</el-button>
+                <el-button slot="append" type="primary" @click="handleSelectTemplate('contentExTemplate')">{{
+                  $t("Common.Select") }}</el-button>
               </el-input>
-              <el-button 
-                plain 
-                class="ml5"
-                icon="el-icon-bottom-right" 
-                type="primary" 
+              <el-button plain class="ml5" icon="el-icon-bottom-right" type="primary"
                 @click="handleApplyToChildren('contentExTemplate')">{{ $t('CMS.Catalog.ApplyToChildren') }}</el-button>
             </el-form-item>
           </el-tab-pane>
@@ -253,19 +178,13 @@
         <div slot="header" class="clearfix">
           <span>{{ $t('CMS.Catalog.ExModelProps') }}</span>
         </div>
-        
-        <cms-exmodel-editor 
-          ref="EXModelEditor"
-          :xmodel="form_info.configProps.CatalogExtendModel" 
-          type="catalog"
+
+        <cms-exmodel-editor ref="EXModelEditor" :xmodel="form_info.configProps.CatalogExtendModel" type="catalog"
           :id="form_info.catalogId">
         </cms-exmodel-editor>
       </el-card>
     </el-form>
-    <el-dialog 
-      :title="$t('CMS.Catalog.PublishDialogTitle')"
-      :visible.sync="publishDialogVisible"
-      width="500px"
+    <el-dialog :title="$t('CMS.Catalog.PublishDialogTitle')" :visible.sync="publishDialogVisible" width="500px"
       class="publish-dialog">
       <div>
         <p>{{ $t('Common.Tips') }}</p>
@@ -278,24 +197,17 @@
       </span>
     </el-dialog>
     <!-- 模板选择组件 -->
-    <cms-template-selector 
-      :open="openTemplateSelector" 
-      :publishPipeCode="publishPipeActiveName"
-      @ok="handleTemplateSelected"
-      @cancel="handleTemplateSelectorCancel" />
+    <cms-template-selector :open="openTemplateSelector" :publishPipeCode="publishPipeActiveName"
+      @ok="handleTemplateSelected" @cancel="handleTemplateSelectorCancel" />
     <!-- 栏目选择组件 -->
-    <cms-catalog-selector
-      :open="openCatalogSelector"
-      :showRootNode="showCatalogSelectorRootNode"
-      @ok="handleCatalogSelectorOk"
-      @close="handleCatalogSelectorClose"></cms-catalog-selector>
+    <cms-catalog-selector :open="openCatalogSelector" :showRootNode="showCatalogSelectorRootNode"
+      @ok="handleCatalogSelectorOk" @close="handleCatalogSelectorClose"></cms-catalog-selector>
     <!-- 内容选择组件 -->
-    <cms-content-selector
-      :open="openContentSelector"
-      @ok="handleContentSelectorOk"
+    <cms-content-selector :open="openContentSelector" @ok="handleContentSelectorOk"
       @close="handleContentSelectorClose"></cms-content-selector>
     <!-- 进度条 -->
-    <cms-progress :title="progressTitle" :open.sync="openProgress" :taskId="taskId" @close="handleCloseProgress"></cms-progress>
+    <cms-progress :title="progressTitle" :open.sync="openProgress" :taskId="taskId"
+      @close="handleCloseProgress"></cms-progress>
   </div>
 </template>
 <script>
@@ -306,6 +218,8 @@ import CMSTemplateSelector from '@/views/cms/contentcore/templateSelector';
 import CMSProgress from '@/views/components/Progress';
 import CMSLogoView from '@/views/cms/components/LogoView';
 import CMSEXModelEditor from '@/views/cms/components/EXModelEditor';
+import siteSearch from './siteSearch';
+
 
 export default {
   name: "CMSCatalogInfo",
@@ -315,12 +229,14 @@ export default {
     'cms-catalog-selector': CMSCatalogSelector,
     'cms-content-selector': CMSContentSelector,
     'cms-progress': CMSProgress,
-    "cms-logo-view": CMSLogoView
+    "cms-logo-view": CMSLogoView,
+    siteSearch
+
   },
   dicts: ['CMSStaticSuffix', 'CMSContentStatus'],
   props: {
     cid: {
-      type: String, 
+      type: String,
       default: undefined,
       required: false,
     },
@@ -333,9 +249,10 @@ export default {
       return this.form_info.visibleFlag == "Y";
     }
   },
-  data () {
+  data() {
     return {
       // 遮罩层
+      open2: false,
       loading: false,
       activeName: 'basicInfo',
       openCatalogSelector: false,
@@ -397,17 +314,36 @@ export default {
     }
   },
   methods: {
+
+    handleFocus() {
+      this.open2 = true
+      this.$nextTick(() => {
+        this.$refs['siteSearch'].getList()
+      })
+    },
+    handleClear() {
+      this.form_info.approveId = null
+      this.form_info.approveName = null
+    },
+    changeList(childData) {
+      this.open2 = false
+      this.form_info.approveId = childData.id
+      this.form_info.approveName = childData.name
+    },
+
+
+
     loadContentTypes() {
       catalogApi.getContentTypes().then(response => {
         this.contentTypes = response.data;
       });
     },
-    loadCatalogTypes () {
+    loadCatalogTypes() {
       catalogApi.getCatalogTypes().then(response => {
         this.catalogTypeOptions = response.data;
       });
     },
-    loadCatalogInfo () {
+    loadCatalogInfo() {
       if (!this.catalogId) {
         // this.$modal.msgError(this.$t('CMS.Catalog.SelectCatalogFirst'));
         return;
@@ -421,7 +357,7 @@ export default {
         this.loading = false;
       });
     },
-    handleUpdate () {
+    handleUpdate() {
       this.$refs["form_info"].validate(valid => {
         if (valid) {
           if (this.showEXModel) {
@@ -434,21 +370,21 @@ export default {
         }
       });
     },
-    handleChangeVisible () {
-        const visible = this.form_info.visibleFlag == "Y" ? "N" : "Y";
-        catalogApi.changeVisible(this.form_info.catalogId, visible).then(response => {
-          this.$modal.msgSuccess(response.msg);
-          this.form_info.visibleFlag = visible;
-        });
+    handleChangeVisible() {
+      const visible = this.form_info.visibleFlag == "Y" ? "N" : "Y";
+      catalogApi.changeVisible(this.form_info.catalogId, visible).then(response => {
+        this.$modal.msgSuccess(response.msg);
+        this.form_info.visibleFlag = visible;
+      });
     },
-    handlePreview () {
+    handlePreview() {
       let routeData = this.$router.resolve({
         path: "/cms/preview",
         query: { type: "catalog", dataId: this.form_info.catalogId },
       });
       window.open(routeData.href, '_blank');
     },
-    handlePublish (publishStatus) {
+    handlePublish(publishStatus) {
       this.publishStatus = publishStatus;
       this.publishDialogVisible = true;
     },
@@ -466,10 +402,9 @@ export default {
         this.progressTitle = this.$t('CMS.Catalog.PublishProgressTitle');
         this.progressType = "Publish";
         this.openProgress = true;
-        this.$cache.local.set('publish_flag', "true")
-      }); 
+      });
     },
-    handleDelete () {
+    handleDelete() {
       if (!this.catalogId) {
         this.msgError(this.$t('CMS.Catalog.SelectCatalogFirst'));
         retrun;
@@ -490,15 +425,15 @@ export default {
     },
     handleCloseProgress() {
       if (this.progressType == 'Delete' || this.progressType == 'Move') {
-          this.resetForm("form_info");
-          this.$emit("remove", this.catalogId); 
+        this.resetForm("form_info");
+        this.$emit("remove", this.catalogId);
       }
     },
-    handleSelectTemplate (propKey) {
+    handleSelectTemplate(propKey) {
       this.propKey = propKey;
       this.openTemplateSelector = true;
     },
-    handleTemplateSelected (template) {
+    handleTemplateSelected(template) {
       this.form_info.publishPipeDatas.map(item => {
         if (item.pipeCode == this.publishPipeActiveName) {
           item.props[this.propKey] = template;
@@ -506,18 +441,18 @@ export default {
       });
       this.openTemplateSelector = false;
     },
-    handleTemplateSelectorCancel () {
+    handleTemplateSelectorCancel() {
       this.openTemplateSelector = false;
     },
-    handleApplyToChildren (propKey) {
-      const data = { 
+    handleApplyToChildren(propKey) {
+      const data = {
         catalogId: this.catalogId,
         publishPipeCode: this.publishPipeActiveName,
-        publishPipePropKeys: [ propKey ]
-       }
-       catalogApi.applyPublishPipeToChildren(data).then(res => {
-         this.$modal.msgSuccess(res.msg);
-       });
+        publishPipePropKeys: [propKey]
+      }
+      catalogApi.applyPublishPipeToChildren(data).then(res => {
+        this.$modal.msgSuccess(res.msg);
+      });
     },
     handleLinkTo(type) {
       if (type === 'content') {
@@ -569,10 +504,10 @@ export default {
       }
       let data = { catalogId: this.catalogId, sort: this.sortValue }
       catalogApi.sortCatalog(data).then(response => {
-          this.$modal.msgSuccess(response.msg);
-          this.showSortPop = false;
-          this.sortValue = 0;
-          this.$emit("update"); 
+        this.$modal.msgSuccess(response.msg);
+        this.showSortPop = false;
+        this.sortValue = 0;
+        this.$emit("update");
       });
     },
     handleSortCatalogCancel() {
@@ -587,9 +522,13 @@ export default {
   margin-bottom: 18px;
   width: 700px;
 }
-.el-input, .el-select, .el-textarea {
+
+.el-input,
+.el-select,
+.el-textarea {
   width: 330px;
 }
+
 .el-card {
   margin-bottom: 10px;
 }

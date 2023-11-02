@@ -45,11 +45,11 @@ export function delContent(data) {
 }
 
 // 发布内容
-export function publishContent(contentIds) {
+export function publishContent(data) {
   return request({
     url: '/cms/content/publish',
     method: 'post',
-    data: { contentIds: contentIds }
+    data: data
   })
 }
 
@@ -129,6 +129,16 @@ export function toPublishContent(contentIds) {
     url: '/cms/content/to_publish',
     method: 'post',
     data: contentIds
+  })
+}
+
+
+// 提交审批
+export function toSubmitApprove(data) {
+  return request({
+    url: '/cms/content/approve',
+    method: 'post',
+    data: data
   })
 }
 

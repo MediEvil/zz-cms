@@ -1,8 +1,12 @@
 package com.chestnut.contentcore.service.impl;
 
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -133,11 +137,20 @@ public class PublishPipeServiceImpl extends ServiceImpl<CmsPublishPipeMapper, Cm
 
 		publishPipe.setPublishpipeId(IdUtils.getSnowflakeId());
 		publishPipe.setCreateTime(LocalDateTime.now());
-		this.save(publishPipe);
-
-		// 创建发布通道目录
+		//生成源文件路径
 		CmsSite site = this.siteService.getSite(publishPipe.getSiteId());
 		String siteRoot = SiteUtils.getSiteRoot(site, publishPipe.getCode());
+		String destPath = SiteUtils.getDestPath(site, publishPipe.getCode());
+
+		publishPipe.setSourceDir(siteRoot);
+		publishPipe.setDestDir(destPath);
+
+		this.save(publishPipe);
+
+		createRsync(site,publishPipe);
+
+
+		// 创建发布通道目录
 		FileExUtils.mkdirs(siteRoot + "js"); // js文件目录
 		FileExUtils.mkdirs(siteRoot + "css"); // css文件目录
 		FileExUtils.mkdirs(siteRoot + "images"); // 图片资源目录
@@ -227,6 +240,90 @@ public class PublishPipeServiceImpl extends ServiceImpl<CmsPublishPipeMapper, Cm
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
+		}
+	}
+
+	public void createRsync(CmsSite site,CmsPublishPipe cmsPublishPipe) {
+		String siteIP = site.getSiteIp();
+		String sourceDir = cmsPublishPipe.getSourceDir();
+		String destDir = cmsPublishPipe.getDestDir();
+		// 生成脚本内容
+		String scriptContent = generateLinuxScript(sourceDir, siteIP, destDir);
+		// 目录路径
+//		String directoryPath = "D:\\111\\";
+		String directoryPath = "/usr/local/rsync/";
+		// 检查目录是否存在，如果不存在则创建它
+		Path directory = Paths.get(directoryPath);
+		try {
+			if (!Files.exists(directory)) {
+				Files.createDirectories(directory);
+			}
+			// 保存 Linux 脚本的文件路径
+			String scriptFilePath = directoryPath + "rsync_" + site.getName() + cmsPublishPipe.getCode() + ".sh";
+
+			// 赋予脚本文件可执行权限
+			setExecutePermission(scriptFilePath);
+
+			// 创建 Linux 脚本文件
+			try (BufferedWriter writer = Files.newBufferedWriter(Paths.get(scriptFilePath))) {
+				writer.write(scriptContent);
+			}
+//                // 执行 Linux 脚本
+//                executeScript(scriptFilePath);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+
+	private String generateLinuxScript(String sourceDir, String siteIP, String destDir) {
+		StringBuilder script = new StringBuilder();
+		script.append("#!/bin/bash\n");
+
+		script.append("# 设置 PATH 环境变量，包含 rsync 的路径\n");
+		script.append("RSYNC_PATH=$(which rsync)\n");
+
+		script.append("# 源文件夹路径\n");
+		script.append("SOURCE_DIR=").append(sourceDir).append("\n");
+
+		script.append("# 目标服务器列表\n");
+		script.append("SITE_IP=").append(siteIP).append("\n");
+
+		// 使用站点IP（SITE_IP）作为目标服务器
+		script.append("DEST_SERVER=").append("$SITE_IP").append("\n");
+
+		script.append("# 目标文件夹路径\n");
+		script.append("DEST_DIR=").append(destDir).append("\n");
+
+		script.append("#使用 rsync 将源文件夹复制到目标服务器上\n");
+		script.append("rsync -av --delete $SOURCE_DIR/ root@$DEST_SERVER:$DEST_DIR\n");
+
+		return script.toString();
+	}
+	private void executeScript(String scriptFilePath) {
+		try {
+			ProcessBuilder processBuilder = new ProcessBuilder("/bin/bash", scriptFilePath);
+			processBuilder.inheritIO();
+			Process process = processBuilder.start();
+			int exitCode = process.waitFor();
+			log.error("Script executed with exit code: " + exitCode);
+		} catch (IOException | InterruptedException e) {
+			e.printStackTrace();
+		}
+	}
+
+	// .sh文件赋予权限755
+	private void setExecutePermission(String scriptFilePath) {
+		try {
+			ProcessBuilder processBuilder = new ProcessBuilder("sudo", "chmod", "755", scriptFilePath);
+			Process process = processBuilder.start();
+
+			int exitCode = process.waitFor();
+
+			if (exitCode != 0) {
+				System.err.println("Failed to set execute permission on the script. Exit code: " + exitCode);
+			}
+		} catch (IOException | InterruptedException e) {
+			e.printStackTrace();
 		}
 	}
 }

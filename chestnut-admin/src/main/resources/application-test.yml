@@ -10,18 +10,19 @@ chestnut:
     # 演示模式开关
     demoMode: true
     # 文件路径 示例（ Windows配置D:/chestnut/uploadPath，Linux配置 /home/app/uploadPath）
-    uploadPath: /home/app/uploadPath
+    uploadPath: /usr/local/ruoyi-cms/uploadPath
     # 验证码类型 math 数组计算 char 字符验证
     captchaType: math
   freemarker:
-    templateLoaderPath: /home/app/statics
+    templateLoaderPath: /usr/local/ruoyi-cms/statics
   cms:
-    resourceRoot: /home/app/wwwroot_release
+    resourceRoot: /usr/local/ruoyi-cms/wwwroot_release
+    destPath: /user/local/zz_cms
 
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8090
-  port: 8090
+  port: 8080
   servlet:
     # 应用的访问路径
     context-path: /
@@ -50,7 +51,7 @@ spring:
     basename: i18n/messages
   # 文件上传
   servlet:
-    multipart: 
+    multipart:
       # 单个文件大小
       max-file-size:  20MB
       # 设置总上传的文件大小
@@ -63,24 +64,24 @@ spring:
   freemarker:
     check-template-location: false
   elasticsearch:
-    uris: http://cc-elasticsearch:9200
+    uris: http://127.0.0.1:9200
     username: elastic
-    password: hello1234
+    password:
   # redis 配置
   data:
     redis:
       # 地址
-      host: cc-redis
+      host: 127.0.0.1
       # 端口，默认为6379
       port: 6379
       # 数据库索引
       database: 0
       # 密码
-      password: b18a03
+      # password: b18a03
       # 连接超时时间
       timeout: 10s
-      lettuce: 
-        pool: 
+      lettuce:
+        pool:
           # 连接池中的最小空闲连接
           min-idle: 0
           # 连接池中的最大空闲连接
@@ -116,9 +117,9 @@ spring:
         master:
           type: ${spring.datasource.type}
           driverClassName: com.mysql.cj.jdbc.Driver
-          url: jdbc:mysql://127.0.0.1:3308/ry_cms?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+          url: jdbc:mysql://127.0.0.1:3306/ry_cms?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
           username: root
-          password: hello1234
+          password: uSca^JDBD3s*
         # 从库
         #slave:
         #  lazy: true
@@ -144,6 +145,26 @@ spring:
       max-lifetime: 1800000
       # 用于测试连接是否可用的查询语句
       connection-test-query: SELECT 1
+  # 邮件配置
+  mail:
+    host: smtp.163.com
+    port: 465
+    username: xxx@163.com
+    # 授权码
+    password: xxx
+    # 编码格式
+    default-encoding: utf-8
+    # 协议
+    protocol: smtps
+    properties:
+      mail:
+        smtp:
+          ssl:
+            enable: true
+          auth: true
+          starttls:
+            enable: true
+            required: true
   # 监控配置
   application:
     name: "ChestnutCMS"
@@ -159,24 +180,24 @@ spring:
         username: chestnut
         password: 123456
 
-# SaToken配置           
-sa-token: 
-    # token名称 (同时也是cookie名称)
-    token-name: Authorization
-    # token前缀
-    token-prefix: Bearer
-    # token有效期，单位s 默认30天, -1代表永不过期 
-    timeout: 2592000
-    # token临时有效期 (指定时间内无操作就视为token过期) 单位: 秒
-    activity-timeout: -1
-    # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录) 
-    is-concurrent: true
-    # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token) 
-    is-share: true
-    # token风格
-    token-style: uuid
-    # 是否输出操作日志 
-    is-log: true           
+# SaToken配置
+sa-token:
+  # token名称 (同时也是cookie名称)
+  token-name: Authorization
+  # token前缀
+  token-prefix: Bearer
+  # token有效期，单位s 默认30天, -1代表永不过期
+  timeout: 2592000
+  # token临时有效期 (指定时间内无操作就视为token过期) 单位: 秒
+  activity-timeout: -1
+  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
+  is-concurrent: true
+  # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
+  is-share: true
+  # token风格
+  token-style: uuid
+  # 是否输出操作日志
+  is-log: true
 
 # MyBatis配置
 mybatis-plus:
@@ -190,15 +211,15 @@ mybatis-plus:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 # 防止XSS攻击
-xss: 
+xss:
   # 过滤开关
   enabled: true
   mode: clean
   # 过滤链接
-  urlPatterns: 
-   - /system/* 
-   - /monitor/*
-   - /tool/*
+  urlPatterns:
+    - /system/*
+    - /monitor/*
+    - /tool/*
 
 xxl:
   job:
@@ -209,9 +230,9 @@ xxl:
       ### 执行器AppName [选填]：执行器心跳注册分组依据；为空则关闭自动注册
       appname: chestnut-admin
       ### 执行器注册 [选填]：优先使用该配置作为注册地址，为空时使用内嵌服务 ”IP:PORT“ 作为注册地址。从而更灵活的支持容器类型执行器动态IP和动态映射端口问题。
-      #address: 
+      #address:
       ### 执行器IP [选填]：默认为空表示自动获取IP，多网卡时可手动设置指定IP，该IP不会绑定Host仅作为通讯实用；地址信息用于 "执行器注册" 和 "调度中心请求并触发任务"；
-      ip: 
+      ip:
       ### 执行器端口号 [选填]：小于等于0则自动获取；默认端口为9999，单机部署多个执行器时，注意要配置不同执行器端口；
       port: 9968
       ### 执行器运行日志文件存储磁盘路径 [选填] ：需要对该路径拥有读写权限；为空则使用默认路径；

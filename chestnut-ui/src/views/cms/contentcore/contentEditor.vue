@@ -3,14 +3,34 @@
     <el-row>
       <el-col :span="24">
         <div class="grid-btn-bar bg-purple-white">
-          <el-button plain type="success" size="mini" icon="el-icon-edit" @click="handleSave">{{ $t("Common.Save") }}</el-button>
-          <el-button plain type="primary" size="mini" icon="el-icon-timer" @click="handleToPublish">{{ $t('CMS.ContentCore.ToPublish') }}</el-button>
-          <el-button plain type="primary" size="mini" icon="el-icon-s-promotion" @click="handlePublish">{{ $t('CMS.ContentCore.Publish') }}</el-button>
-          <el-button plain type="primary" size="mini" @click="handlePreview"><svg-icon icon-class="eye-open" class="mr5"></svg-icon>{{ $t('CMS.ContentCore.Preview') }}</el-button>
-          <el-button plain type="warning" v-if="isLock" size="mini" icon="el-icon-unlock" @click="handleChangeLockState">{{ $t('CMS.Content.Unlock') }}</el-button>
-          <el-button plain type="primary" v-else size="mini" icon="el-icon-lock" @click="handleChangeLockState">{{ $t('CMS.Content.Lock') }}</el-button>
-          <el-button v-if="openEditorW" plain type="warning" size="mini" icon="el-icon-close" @click="handleClose">{{ $t('Common.Close') }}</el-button>
-          <el-button v-else plain type="warning" size="mini" icon="el-icon-back" @click="handleGoBack">{{ $t('CMS.Content.BackToList') }}</el-button>
+          <el-button plain type="success" size="mini" icon="el-icon-edit" @click="handleSave">{{ $t("Common.Save")
+          }}</el-button>
+
+
+          <!-- <el-button plain type="primary" v-if="!buttonShow" size="mini" icon="el-icon-timer" @click="handleToPublish">{{
+            $t('CMS.ContentCore.ToPublish') }}</el-button>
+          <el-button plain type="primary" v-if="!buttonShow" size="mini" icon="el-icon-s-promotion"
+            @click="handlePublish">{{
+              $t('CMS.ContentCore.Publish') }}</el-button> -->
+
+
+          <el-button plain type="primary" v-if="buttonShow" size="mini" icon="el-icon-timer"
+            @click="handleApprove()">提交审批</el-button>
+
+          <el-button plain type="primary" v-if="!buttonShow" size="mini" icon="el-icon-timer"
+            @click="handleFixed()">提交审批(修改)</el-button>
+
+
+          <el-button plain type="primary" size="mini" @click="handlePreview"><svg-icon icon-class="eye-open"
+              class="mr5"></svg-icon>{{ $t('CMS.ContentCore.Preview') }}</el-button>
+          <el-button plain type="warning" v-if="isLock" size="mini" icon="el-icon-unlock"
+            @click="handleChangeLockState">{{ $t('CMS.Content.Unlock') }}</el-button>
+          <el-button plain type="primary" v-else size="mini" icon="el-icon-lock" @click="handleChangeLockState">{{
+            $t('CMS.Content.Lock') }}</el-button>
+          <el-button v-if="openEditorW" plain type="warning" size="mini" icon="el-icon-close" @click="handleClose">{{
+            $t('Common.Close') }}</el-button>
+          <el-button v-else plain type="warning" size="mini" icon="el-icon-back" @click="handleGoBack">{{
+            $t('CMS.Content.BackToList') }}</el-button>
         </div>
       </el-col>
     </el-row>
@@ -22,42 +42,23 @@
               <el-card shadow="always" class="card-title">
                 <div class="art-title bg-purple-white">
                   <el-form-item :label="$t('CMS.Content.Title')" prop="title">
-                    <el-input
-                      v-model="form.title"
-                      maxlength="360"
-                      show-word-limit>
-                      <el-button
-                        slot="append"
-                        icon="el-icon-arrow-down"
-                        @click="toggleOtherTitle"
-                      ></el-button>
+                    <el-input v-model="form.title" maxlength="360" show-word-limit>
+                      <el-button slot="append" icon="el-icon-arrow-down" @click="toggleOtherTitle"></el-button>
                     </el-input>
                   </el-form-item>
-                  <el-form-item
-                    :label="$t('CMS.Content.ShortTitle')"
-                    v-if="showOtherTitle"
-                    prop="shortTitle">
+                  <el-form-item :label="$t('CMS.Content.ShortTitle')" v-if="showOtherTitle" prop="shortTitle">
                     <el-input v-model="form.shortTitle" maxlength="120" show-word-limit />
                   </el-form-item>
-                  <el-form-item
-                    :label="$t('CMS.Content.SubTitle')"
-                    v-if="showOtherTitle"
-                    prop="subTitle">
+                  <el-form-item :label="$t('CMS.Content.SubTitle')" v-if="showOtherTitle" prop="subTitle">
                     <el-input v-model="form.subTitle" maxlength="120" show-word-limit />
                   </el-form-item>
-                  <el-form-item
-                    :label="$t('CMS.Content.LinkFlag')"
-                    prop="linkFlag">
+                  <el-form-item :label="$t('CMS.Content.LinkFlag')" prop="linkFlag">
                     <el-checkbox v-model="form.linkFlag" true-label="Y" false-label="N"></el-checkbox>
                   </el-form-item>
-                  <el-form-item
-                    :label="$t('CMS.Content.RedirectUrl')"
-                    v-if="form.linkFlag==='Y'"
-                    prop="redirectUrl">
+                  <el-form-item :label="$t('CMS.Content.RedirectUrl')" v-if="form.linkFlag === 'Y'" prop="redirectUrl">
                     <el-input v-model="form.redirectUrl" placeholder="http(s)://" class="mb12" />
                     <el-dropdown @command="handleLinkTo">
-                      <el-button
-                        type="primary">
+                      <el-button type="primary">
                         {{ $t('CMS.ContentCore.InternalUrl') }}<i class="el-icon-arrow-down el-icon--right"></i>
                       </el-button>
                       <el-dropdown-menu slot="dropdown">
@@ -73,11 +74,8 @@
           <el-row v-if="xmodelVisible" class="mb10">
             <el-col class="pr10">
               <el-card shadow="always" class="card-exmodel">
-                <cms-exmodel-editor 
-                  ref="EXModelEditor"
-                  :xmodel="form.catalogConfigProps.ContentExtendModel" 
-                  type="content"
-                  :id="form.contentId">
+                <cms-exmodel-editor ref="EXModelEditor" :xmodel="form.catalogConfigProps.ContentExtendModel"
+                  type="content" :id="form.contentId">
                 </cms-exmodel-editor>
               </el-card>
             </el-col>
@@ -86,11 +84,9 @@
             <el-col class="pr10">
               <el-card shadow="always">
                 <el-form-item :label="$t('CMS.Content.DownloadImage')" prop="downloadRemoteImage">
-                  <el-switch
-                    v-model="form.downloadRemoteImage"
-                    active-value="Y"
-                    inactive-value="N" />
-                    <span style="color: #909399;font-size:12px;"><i class="el-icon-info mr5 ml10"></i>{{ $t('CMS.Content.DownloadImageTip') }}</span>
+                  <el-switch v-model="form.downloadRemoteImage" active-value="Y" inactive-value="N" />
+                  <span style="color: #909399;font-size:12px;"><i class="el-icon-info mr5 ml10"></i>{{
+                    $t('CMS.Content.DownloadImageTip') }}</span>
                 </el-form-item>
               </el-card>
               <el-card shadow="always" class="card-editor">
@@ -128,8 +124,7 @@
                     </el-button-group>
                   </el-form-item>
                   <el-form-item :label="$t('CMS.Content.Logo')" prop="logo">
-                    <cms-logo-view v-model="form.logo" :src="form.logoSrc"
-                                   :width="210" :height="150"></cms-logo-view>
+                    <cms-logo-view v-model="form.logo" :src="form.logoSrc" :width="210" :height="150"></cms-logo-view>
                   </el-form-item>
                   <el-form-item :label="$t('CMS.Content.Author')" prop="author">
                     <el-input v-model="form.author" />
@@ -138,19 +133,17 @@
                     <el-input v-model="form.editor" />
                   </el-form-item>
                   <el-form-item :label="$t('CMS.Content.Original')" prop="original">
-                    <el-switch
-                      v-model="form.original"
-                      active-value="Y"
-                      inactive-value="N"
-                    ></el-switch>
+                    <el-switch v-model="form.original" active-value="Y" inactive-value="N"></el-switch>
                   </el-form-item>
                   <el-form-item :label="$t('CMS.Content.Attribute')" prop="attributes">
                     <el-checkbox-group v-model="form.attributes">
-                      <el-checkbox v-for="dict in dict.type.CMSContentAttribute" :label="dict.value" :key="dict.value">{{ dict.label }}</el-checkbox>
+                      <el-checkbox v-for="dict in dict.type.CMSContentAttribute" :label="dict.value" :key="dict.value">{{
+                        dict.label }}</el-checkbox>
                     </el-checkbox-group>
                   </el-form-item>
                   <el-form-item :label="$t('CMS.Content.Summary')" prop="summary">
-                    <el-input type="textarea" v-model="form.summary" :autosize="summaryInputSize" maxlength="500" show-word-limit />
+                    <el-input type="textarea" v-model="form.summary" :autosize="summaryInputSize" maxlength="500"
+                      show-word-limit />
                   </el-form-item>
                   <el-form-item :label="$t('CMS.Content.Tags')" prop="tags">
                     <cms-tag-editor v-model="form.tags" :select="true"></cms-tag-editor>
@@ -166,10 +159,12 @@
                   </el-form-item>
                   <el-divider></el-divider>
                   <el-form-item :label="$t('CMS.Content.PublishDate')" prop="publishDate">
-                    <el-date-picker v-model="form.publishDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" style="width:195px;" />
+                    <el-date-picker v-model="form.publishDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
+                      style="width:195px;" />
                   </el-form-item>
                   <el-form-item :label="$t('CMS.Content.OfflineDate')" prop="offlineDate">
-                    <el-date-picker v-model="form.offlineDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" style="width:195px;" />
+                    <el-date-picker v-model="form.offlineDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
+                      style="width:195px;" />
                   </el-form-item>
                   <el-form-item :label="$t('CMS.Content.StaticPath')">
                     <el-input v-model="form.staticPath" />
@@ -177,11 +172,8 @@
                   <el-form-item :label="$t('CMS.Content.Template')">
                     <el-switch v-model="showTemplate" @change="handleShowTemplateChange" />
                   </el-form-item>
-                  <el-form-item v-show="showTemplate" 
-                                v-for="pp in publishPipeProps" 
-                                :label="pp.pipeName" 
-                                :key="pp.pipeCode" 
-                                :prop="'template_' + pp.value">
+                  <el-form-item v-show="showTemplate" v-for="pp in publishPipeProps" :label="pp.pipeName"
+                    :key="pp.pipeCode" :prop="'template_' + pp.value">
                     <el-input v-model="pp.props.template">
                       <el-button slot="append" icon="el-icon-folder-opened" @click="handleSelectTemplate(pp)"></el-button>
                     </el-input>
@@ -189,12 +181,11 @@
                 </el-tab-pane>
                 <el-tab-pane :label="$t('CMS.Content.ExtendConfig')" name="extend">
                   <el-divider content-position="left">{{ $t('CMS.Content.ExtendTemplate') }}</el-divider>
-                  <el-form-item v-for="pp in publishPipeProps" 
-                                :label="pp.pipeName" 
-                                :key="pp.pipeCode + '_ex'" 
-                                :prop="'contentExTemplate_' + pp.value">
+                  <el-form-item v-for="pp in publishPipeProps" :label="pp.pipeName" :key="pp.pipeCode + '_ex'"
+                    :prop="'contentExTemplate_' + pp.value">
                     <el-input v-model="pp.props.contentExTemplate">
-                      <el-button slot="append" icon="el-icon-folder-opened" @click="handleSelectTemplate(pp, true)"></el-button>
+                      <el-button slot="append" icon="el-icon-folder-opened"
+                        @click="handleSelectTemplate(pp, true)"></el-button>
                     </el-input>
                   </el-form-item>
                 </el-tab-pane>
@@ -205,26 +196,22 @@
       </el-form>
     </el-row>
     <!-- 模板选择组件 -->
-    <cms-template-selector :open="openTemplateSelector" 
-                       :publishPipeCode="publishPipeActiveName"
-                       @ok="handleTemplateSelected"
-                       @cancel="handleTemplateSelectorCancel" />
+    <cms-template-selector :open="openTemplateSelector" :publishPipeCode="publishPipeActiveName"
+      @ok="handleTemplateSelected" @cancel="handleTemplateSelectorCancel" />
     <!-- 栏目选择组件 -->
-    <cms-catalog-selector
-      :open="openCatalogSelector"
-      @ok="handleCatalogSelectorOk"
+    <cms-catalog-selector :open="openCatalogSelector" @ok="handleCatalogSelectorOk"
       @close="handleCatalogSelectorClose"></cms-catalog-selector>
     <!-- 内容选择组件 -->
-    <cms-content-selector
-      :open="openContentSelector"
-      @ok="handleContentSelectorOk"
+    <cms-content-selector :open="openContentSelector" @ok="handleContentSelectorOk"
       @close="handleContentSelectorClose"></cms-content-selector>
     <!-- 进度条 -->
-    <cms-progress :title="progressTitle" :open.sync="openProgress" :taskId="taskId" @close="handleProgressClose"></cms-progress>
+    <cms-progress :title="progressTitle" :open.sync="openProgress" :taskId="taskId"
+      @close="handleProgressClose"></cms-progress>
   </div>
 </template>
 <script>
-import { getInitContentEditorData, addContent, saveContent, toPublishContent, publishContent, lockContent, unLockContent, moveContent } from "@/api/contentcore/content";
+import { getInitContentEditorData, addContent, saveContent, toPublishContent, publishContent, lockContent, unLockContent, moveContent, toSubmitApprove } from "@/api/contentcore/content";
+
 import Sticky from '@/components/Sticky'
 // import CKEditor5 from '@/components/CKEditor5';
 import UEditor from '@/views/cms/components/UEditorPlus'
@@ -247,7 +234,7 @@ export default {
   name: "CMSContentEditor",
   dicts: ['CMSContentAttribute', 'CMSContentStatus'],
   components: {
-    Treeselect, 
+    Treeselect,
     Sticky,
     'ueditor': UEditor,
     'cms-template-selector': CMSTemplateSelector,
@@ -264,12 +251,12 @@ export default {
     // "ckeditor": CKEditor5
   },
   computed: {
-    isLock () {
+    isLock() {
       return this.form.isLock === 'Y' && this.form.lockUser != '';
     },
     xmodelVisible() {
-      return this.form.catalogConfigProps 
-        && this.form.catalogConfigProps.ContentExtendModel != null 
+      return this.form.catalogConfigProps
+        && this.form.catalogConfigProps.ContentExtendModel != null
         && this.form.catalogConfigProps.ContentExtendModel.length > 0;
     }
   },
@@ -300,8 +287,8 @@ export default {
         original: "N",
         publishPipe: [],
         imageList: [],
-        tags:[],
-        keywords:[]
+        tags: [],
+        keywords: []
       },
       initDataStr: undefined, // 初始化数据jsonString
       publishPipeProps: [],
@@ -314,10 +301,19 @@ export default {
       selectExTemplate: false,
       publishAfterSave: false,
       toPublishAfterSave: false,
+      buttonShow: false
     };
   },
   created() {
     this.initData();
+
+    console.log(this.$route.query.approveId);
+    //  如果approveId不等于0，说明是来修改的
+    if (this.$route.query.approveId == 0) {
+      this.buttonShow = true
+    } else {
+      this.buttonShow = false
+    }
   },
   methods: {
     handleTabClick(tab, event) {
@@ -325,7 +321,7 @@ export default {
     toggleOtherTitle() {
       this.showOtherTitle = !this.showOtherTitle;
     },
-    onEditorReady( editor )  {
+    onEditorReady(editor) {
       // console.log("ckeditor", "onready");
       // 设置下编辑器最小高度
       editor.editing.view.change(writer => {
@@ -348,7 +344,7 @@ export default {
         this.contentId = this.form.contentId;
         this.contentType = this.form.contentType;
         this.publishPipeProps = this.form.publishPipeProps;
-        this.showOtherTitle = 'Y' === this.form.showSubTitle || (this.form.shortTitle && this.form.shortTitle.length > 0) 
+        this.showOtherTitle = 'Y' === this.form.showSubTitle || (this.form.shortTitle && this.form.shortTitle.length > 0)
           || (this.form.subTitle && this.form.subTitle.length > 0);
         this.publishPipeProps.forEach(pp => {
           if (pp.props.template && pp.props.template.length > 0) {
@@ -364,9 +360,12 @@ export default {
     isFormChanged() {
       return JSON.stringify(this.form) != this.initDataStr;
     },
+
     handleGoBack() {
       const that = this;
+      console.log(this.isFormChanged());
       if (this.isFormChanged()) {
+        console.log('if');
         this.$confirm(this.$t('CMS.Content.CloseContentEditorTip'), this.$t('Common.SystemTip'), {
           confirmButtonText: this.$t('Common.Confirm'),
           cancelButtonText: this.$t('Common.Cancel'),
@@ -374,8 +373,9 @@ export default {
         }).then(function () {
           const obj = { path: "/configs/content" };
           that.$tab.closeOpenPage(obj);
-        }).catch(function () { });
+        })
       } else {
+        console.log('else');
         const obj = { path: "/configs/content" };
         this.$tab.closeOpenPage(obj);
       }
@@ -412,7 +412,7 @@ export default {
         this.openTemplateSelector = true;
       })
     },
-    handleTemplateSelected (template) {
+    handleTemplateSelected(template) {
       this.publishPipeProps.map(pp => {
         if (pp.pipeCode == this.publishPipeActiveName) {
           if (this.selectExTemplate) {
@@ -424,7 +424,7 @@ export default {
       });
       this.openTemplateSelector = false;
     },
-    handleTemplateSelectorCancel () {
+    handleTemplateSelectorCancel() {
       this.openTemplateSelector = false;
     },
     handleSetLogo(path, src) {
@@ -432,8 +432,11 @@ export default {
       this.$set(this.form, "logoSrc", src);
       this.form.logo = path;
     },
+
+
+
     /** 提交 */
-    handleSave: function() {
+    handleSave: function () {
       this.$refs["form"].validate(valid => {
         if (valid) {
           this.form.template = {};
@@ -462,6 +465,7 @@ export default {
         }
       });
     },
+
     handleToPublish() {
       if (this.opType == 'ADD' || this.isFormChanged()) {
         this.handleSave();
@@ -471,25 +475,52 @@ export default {
       this.doToPublishContent();
     },
     doToPublishContent() {
-      toPublishContent([ this.form.contentId ]).then(response => {
-          this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'));
+      toPublishContent([this.form.contentId]).then(response => {
+        this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'));
       });
     },
-    handlePublish () {
+
+    // 修改的提交
+    handleFixed() {
       if (this.opType == 'ADD' || this.isFormChanged()) {
+        console.log('修改', this.opType);
+
         this.handleSave();
         this.publishAfterSave = true;
         return;
       }
       this.doPublishContent();
     },
-    doPublishContent() {
-      publishContent([ this.form.contentId ]).then(response => {
-          this.$modal.msgSuccess(this.$t('CMS.ContentCore.PublishSuccess'));
-          this.$cache.local.set('publish_flag', "true")
-      });
+
+    // 新增的提交
+    handleApprove() {
+      if (this.opType == 'ADD' || this.isFormChanged()) {
+        console.log('新增', this.opType);
+
+        this.handleSave();
+        this.publishAfterSave = true;
+        return;
+      }
+      this.doPublishContent();
     },
-    handleProgressClose (result) {
+
+
+    doPublishContent() {
+      let data = [{
+        contentId: this.form.contentId,
+      }]
+      toSubmitApprove(data).then(response => {
+        console.log(response);
+        this.$modal.msgSuccess('提交审批成功');
+        // this.loadContentList();
+      });
+      // publishContent([ this.form.contentId ]).then(response => {
+      //     this.$modal.msgSuccess(this.$t('CMS.ContentCore.PublishSuccess'));
+      // });
+    },
+
+
+    handleProgressClose(result) {
       if (result.status == 'SUCCESS') {
         if (this.publishAfterSave) {
           this.publishAfterSave = false;
@@ -516,14 +547,14 @@ export default {
         }
       }
     },
-    handlePreview () {
+    handlePreview() {
       let routeData = this.$router.resolve({
         path: "/cms/preview",
         query: { type: "content", dataId: this.form.contentId },
       });
       window.open(routeData.href, '_blank');
     },
-    handleChangeLockState () {
+    handleChangeLockState() {
       if (this.isLock) {
         unLockContent(this.form.contentId).then(response => {
           this.form.isLock = 'N';
@@ -547,7 +578,7 @@ export default {
           // 编辑内容
           if (this.form.catalogId != catalogs[0].id) {
             const data = {
-              contentIds: [ this.form.contentId ],
+              contentIds: [this.form.contentId],
               catalogId: catalogs[0].id
             };
             moveContent(data).then(response => {
@@ -563,7 +594,7 @@ export default {
           this.form.catalogId = catalogs[0].id;
           this.form.catalogName = catalogs[0].name;
         }
-      } else if(this.catalogSelectorFor === 'linkflag') {
+      } else if (this.catalogSelectorFor === 'linkflag') {
         if (catalogs && catalogs.length > 0) {
           this.form.redirectUrl = catalogs[0].props.internalUrl;
         }
@@ -597,28 +628,35 @@ export default {
 </script>
 <style scoped>
 .content-editor-container .el-form {
-    width: 100%;
+  width: 100%;
 }
+
 .content-editor-container .el-form-item {
-  margin-bottom: 12px;  
+  margin-bottom: 12px;
 }
+
 .content-editor-container .card-title {
   margin-bottom: 5px;
 }
+
 .content-editor-container .card-title .el-card__body {
   padding-bottom: 10px;
 }
+
 .content-editor-container .card-editor {
   margin-top: 10px;
   min-height: 700px;
 }
+
 .content-editor-container .art-editor-container {
   margin-top: 10px;
   /* max-width: 1320px; */
 }
+
 .content-editor-container #toolbar-container {
   z-index: 101;
 }
+
 .content-editor-container #editor-container {
   z-index: 100;
 }

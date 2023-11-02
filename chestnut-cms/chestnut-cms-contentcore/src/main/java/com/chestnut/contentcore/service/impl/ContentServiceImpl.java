@@ -3,6 +3,10 @@ package com.chestnut.contentcore.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.chestnut.contentcore.domain.*;
+import com.chestnut.contentcore.enums.ApproveOpe;
+import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.service.*;
 import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.async.AsyncTaskManager;
 import com.chestnut.common.exception.CommonErrorCode;
@@ -15,14 +19,7 @@ import com.chestnut.contentcore.core.IContentType;
 import com.chestnut.contentcore.core.IInternalDataType;
 import com.chestnut.contentcore.core.impl.CatalogType_Common;
 import com.chestnut.contentcore.core.impl.InternalDataType_Content;
-import com.chestnut.contentcore.domain.CmsCatalog;
-import com.chestnut.contentcore.domain.CmsContent;
-import com.chestnut.contentcore.domain.CmsPublishPipe;
-import com.chestnut.contentcore.domain.CmsSite;
-import com.chestnut.contentcore.domain.dto.CopyContentDTO;
-import com.chestnut.contentcore.domain.dto.MoveContentDTO;
-import com.chestnut.contentcore.domain.dto.SetTopContentDTO;
-import com.chestnut.contentcore.domain.dto.SortContentDTO;
+import com.chestnut.contentcore.domain.dto.*;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.listener.event.*;
@@ -30,26 +27,26 @@ import com.chestnut.system.fixed.config.BackendContext;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 import com.chestnut.contentcore.perms.CatalogPermissionType.CatalogPrivItem;
 import com.chestnut.contentcore.properties.RepeatTitleCheckProperty;
-import com.chestnut.contentcore.service.ICatalogService;
-import com.chestnut.contentcore.service.IContentService;
-import com.chestnut.contentcore.service.IPublishPipeService;
-import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.ContentCoreUtils;
 import com.chestnut.contentcore.util.InternalUrlUtils;
 import com.chestnut.contentcore.util.SiteUtils;
 import com.chestnut.system.fixed.dict.YesOrNo;
 import com.chestnut.system.permission.PermissionUtils;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -68,6 +65,17 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 	private final IPublishPipeService publishPipeService;
 
 	private final AsyncTaskManager asyncTaskManager;
+
+	private final ICatalogApproveService catalogApproveService;
+
+	private final ISiteApproveService siteApproveService;
+
+	@Lazy
+	@Resource
+	private IContentApproveService contentApproveService;
+
+	@Resource
+	private IContentApproveHistoryService contentApproveHistoryService;
 
 	@Override
 	public CmsContentMapper getContentMapper() {
@@ -320,9 +328,36 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 			IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
 			IContent<?> content = ct.loadContent(c);
 			content.setOperator(operator);
+			// TODO 下线待审批的内容时，需要驳回正在进行的流程
+			if (c.getStatus().equals(ContentStatus.APPROVEWAITING)) {
+				//修改内容审批表数据
+				LambdaQueryWrapper<CmsContentApprove> cq = new LambdaQueryWrapper<>();
+				cq.eq(CmsContentApprove::getContentId,c.getContentId())
+						.eq(CmsContentApprove::getStatus, ContentApproveStatus.WAITAPPROVED.getValue());
+				CmsContentApprove contentApprove = contentApproveService.getOne(cq);
+				contentApprove.setStatus(ContentApproveStatus.NOTAPPROVED.getValue());
+				contentApprove.setRemark("待审批内容已下线");
+				contentApprove.setUpdateBy(operator.getUsername());
+				contentApprove.setUpdateTime(LocalDateTime.now());
+				contentApprove.setApproveStep(contentApprove.getApproveStep() + 1);
+				contentApproveService.updateById(contentApprove);
+				//新增流程审批驳回记录
+				CmsContentApproveHistory history = new CmsContentApproveHistory();
+				history.setContentId(contentApprove.getContentId());
+				history.setContentApproveId(contentApprove.getId());
+				history.setUserId(operator.getUserId());
+				history.setRemark("待审批内容已下线");
+				history.setApproveLevel(contentApprove.getApproveStep());
+				history.setApproveOperate(ApproveOpe.REJECT.getValue());
+				history.setCreateBy(operator.getUsername());
+				history.setCreateTime(LocalDateTime.now());
+				contentApproveHistoryService.save(history);
+
+			}
 			content.offline();
 
 			this.applicationContext.publishEvent(new AfterContentOfflineEvent(this, content));
+
 		}
 	}
 
@@ -347,6 +382,36 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 			content.toPublish();
 			this.applicationContext.publishEvent(new AfterContentToPublishEvent(this, content));
 		}
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void addContentApprove(List<ContentDTO> dtos) {
+		dtos.forEach(dto -> {
+			CmsContent content = this.getById(dto.getContentId());
+			Long approveId = getCatalogOrSiteApprove(content.getCatalogId());
+			//查询所属栏目是否绑定流程
+			contentApproveService.addContentApprove(content.getContentId(), approveId, dto.getCreateBy().getUsername());
+			content.setStatus("70");
+			content.setUpdateBy(dto.getCreateBy().getUsername());
+			content.setUpdateTime(LocalDateTime.now());
+			updateById(content);
+		});
+	}
+
+	@Override
+	public Long getCatalogOrSiteApprove(Long catalogId) {
+		CmsCatalog catalog = catalogService.getById(catalogId);
+		Long catalogApproveId = catalogApproveService.getCatalogApproveId(catalog.getCatalogId(), catalog.getParentId());
+		if (Objects.isNull(catalogApproveId)){
+			Long siteApproveId = siteApproveService.getSiteApproveId(catalog.getSiteId());
+			if (Objects.nonNull(siteApproveId)){
+				return siteApproveId;
+			}else {
+				return null;
+			}
+		}
+		return catalogApproveId;
 	}
 
 	@Override

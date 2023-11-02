@@ -62,6 +62,10 @@ public class CmsPublishPipe extends BaseEntity {
      * 排序
      */
     private Long sort;
+
+    private String sourceDir;
+
+    private String destDir;
     
     public boolean isEnable() {
     	return EnableOrDisable.isEnable(this.state);

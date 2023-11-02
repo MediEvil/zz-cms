@@ -5,159 +5,111 @@
         <el-popover placement="bottom-start" :width="350" trigger="click">
           <el-row style="margin-bottom:20px;text-align:right;">
             <el-radio-group v-model="addContentType">
-              <el-radio-button 
-                v-for="ct in contentTypeOptions"
-                :key="ct.id"
-                :label="ct.id"
-              >{{ct.name}}</el-radio-button>
+              <el-radio-button v-for="ct in contentTypeOptions" :key="ct.id" :label="ct.id">{{ ct.name
+              }}</el-radio-button>
             </el-radio-group>
           </el-row>
           <el-row style="text-align:right;">
-            <el-button 
-              plain
-              type="primary"
-              size="small"
-              @click="handleAdd">{{ $t('Common.Confirm') }}</el-button>
+            <el-button plain type="primary" size="small" @click="handleAdd">{{ $t('Common.Confirm') }}</el-button>
           </el-row>
-          <el-button 
-            type="primary"
-            slot="reference"
-            icon="el-icon-plus"
-            size="mini"
-            plain>{{ $t("Common.Add") }}<i class="el-icon-arrow-down el-icon--right"></i>
+          <el-button type="primary" slot="reference" icon="el-icon-plus" size="mini" plain>{{ $t("Common.Add") }}<i
+              class="el-icon-arrow-down el-icon--right"></i>
           </el-button>
         </el-popover>
       </el-col>
       <el-col :span="1.5">
-        <el-button 
-          plain
-          type="danger"
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete">{{ $t("Common.Delete") }}
+        <el-button plain type="danger" icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete">{{
+          $t("Common.Delete") }}
         </el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button 
-          plain
-          type="primary"
-          icon="el-icon-timer"
-          size="mini"
-          :disabled="multiple"
-          @click="handleToPublish">{{ $t("CMS.ContentCore.ToPublish") }}
+
+
+      <el-col :span="1.5" v-if="!approveButton">
+        <el-button plain type="primary" icon="el-icon-timer" size="mini" :disabled="multiple" @click="handleToPublish">{{
+          $t("CMS.ContentCore.ToPublish") }}
         </el-button>
       </el-col>
+
+
+      <el-col :span="1.5" v-if="approveButton">
+        <el-button plain type="primary" icon="el-icon-finished" size="mini" :disabled="multiple"
+          @click="handleApprove">提交审批
+        </el-button>
+      </el-col>
+
+
       <el-col :span="1.5">
-        <el-button 
-          plain
-          type="success"
-          icon="el-icon-s-promotion"
-          size="mini"
-          :disabled="multiple"
+        <el-button plain type="success" icon="el-icon-s-promotion" size="mini" :disabled="multiple"
           @click="handlePublish">{{ $t("CMS.ContentCore.Publish") }}
         </el-button>
       </el-col>
+
+
       <el-col :span="1.5">
-        <el-button 
-          plain
-          type="warning"
-          icon="el-icon-download"
-          size="mini"
-          :disabled="multiple"
-          @click="handleOffline">{{ $t("CMS.Content.Offline") }}
+        <el-button plain type="warning" icon="el-icon-download" size="mini" :disabled="multiple" @click="handleOffline">{{
+          $t("CMS.Content.Offline") }}
         </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button 
-          plain
-          type="primary"
-          icon="el-icon-document-copy"
-          size="mini"
-          :disabled="multiple"
+        <el-button plain type="primary" icon="el-icon-document-copy" size="mini" :disabled="multiple"
           @click="handleCopy">{{ $t("Common.Copy") }}
         </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button 
-          plain
-          type="primary"
-          icon="el-icon-right"
-          size="mini"
-          :disabled="multiple"
-          @click="handleMove">{{ $t("Common.Move") }}
+        <el-button plain type="primary" icon="el-icon-right" size="mini" :disabled="multiple" @click="handleMove">{{
+          $t("Common.Move") }}
         </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-dropdown>
-          <el-button 
-            plain
-            size="mini" 
-            type="primary"
-            :disabled="multiple">
-            <svg-icon icon-class="recommend" /> {{ $t('CMS.Content.Recommend') }}<i class="el-icon-arrow-down el-icon--right"></i>
+          <el-button plain size="mini" type="primary" :disabled="multiple">
+            <svg-icon icon-class="recommend" /> {{ $t('CMS.Content.Recommend') }}<i
+              class="el-icon-arrow-down el-icon--right"></i>
           </el-button>
           <el-dropdown-menu slot="dropdown">
-            <el-dropdown-item icon="el-icon-plus" @click.native="handleRecommend">{{ $t('CMS.Content.Recommend') }}</el-dropdown-item>
-            <el-dropdown-item icon="el-icon-minus" @click.native="handleCancelRecommend">{{ $t('CMS.Content.CancelRecommend') }}</el-dropdown-item>
+            <el-dropdown-item icon="el-icon-plus" @click.native="handleRecommend">{{ $t('CMS.Content.Recommend')
+            }}</el-dropdown-item>
+            <el-dropdown-item icon="el-icon-minus" @click.native="handleCancelRecommend">{{
+              $t('CMS.Content.CancelRecommend') }}</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
       </el-col>
       <el-col :span="1.5">
         <el-dropdown>
-          <el-button 
-            plain
-            size="mini" 
-            type="primary"
-            :disabled="multiple">
+          <el-button plain size="mini" type="primary" :disabled="multiple">
             <svg-icon icon-class="fire" /> {{ $t('CMS.Content.Hot') }}<i class="el-icon-arrow-down el-icon--right"></i>
           </el-button>
           <el-dropdown-menu slot="dropdown">
             <el-dropdown-item icon="el-icon-plus" @click.native="handleHot">{{ $t('CMS.Content.Hot') }}</el-dropdown-item>
-            <el-dropdown-item icon="el-icon-minus" @click.native="handleCancelHot">{{ $t('CMS.Content.CancelHot') }}</el-dropdown-item>
+            <el-dropdown-item icon="el-icon-minus" @click.native="handleCancelHot">{{ $t('CMS.Content.CancelHot')
+            }}</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
       </el-col>
     </el-row>
     <el-row>
-      <el-form :model="queryParams" ref="queryForm" size="small" class="el-form-search" style="text-align:left;" :inline="true">
+      <el-form :model="queryParams" ref="queryForm" size="small" class="el-form-search" style="text-align:left;"
+        :inline="true">
         <div class="mb12">
           <el-form-item prop="title">
-            <el-input 
-              v-model="queryParams.title"
-              :placeholder="$t('CMS.Content.Placeholder.Title')"
-              clearable
-              style="width: 200px"
-              @keyup.enter.native="handleQuery" />
+            <el-input v-model="queryParams.title" :placeholder="$t('CMS.Content.Placeholder.Title')" clearable
+              style="width: 200px" @keyup.enter.native="handleQuery" />
           </el-form-item>
           <el-form-item prop="contentType">
-            <el-select 
-              v-model="queryParams.contentType"
-              :placeholder="$t('CMS.Content.ContentType')"
-              clearable
+            <el-select v-model="queryParams.contentType" :placeholder="$t('CMS.Content.ContentType')" clearable
               style="width: 125px">
-              <el-option 
-                v-for="ct in contentTypeOptions"
-                :key="ct.id"
-                :label="ct.name"
-                :value="ct.id" />
+              <el-option v-for="ct in contentTypeOptions" :key="ct.id" :label="ct.name" :value="ct.id" />
             </el-select>
           </el-form-item>
           <el-form-item prop="status">
-            <el-select 
-              v-model="queryParams.status"
-              :placeholder="$t('CMS.Content.Status')"
-              clearable
+            <el-select v-model="queryParams.status" :placeholder="$t('CMS.Content.Status')" clearable
               style="width: 110px">
-              <el-option 
-                v-for="dict in dict.type.CMSContentStatus"
-                :key="dict.value"
-                :label="dict.label"
+              <el-option v-for="dict in dict.type.CMSContentStatus" :key="dict.value" :label="dict.label"
                 :value="dict.value" />
             </el-select>
           </el-form-item>
           <el-form-item>
-            <el-select  v-model="queryParams.sorts" @change="loadContentList" style="width: 140px">
+            <el-select v-model="queryParams.sorts" @change="loadContentList" style="width: 140px">
               <el-option value="" :label="$t('CMS.Content.SortOption.Default')"></el-option>
               <el-option value="createTime#ASC" :label="$t('CMS.Content.SortOption.CreateTimeAsc')"></el-option>
               <el-option value="createTime#DESC" :label="$t('CMS.Content.SortOption.CreateTimeDesc')"></el-option>
@@ -170,43 +122,31 @@
               <el-button type="primary" icon="el-icon-search" @click="handleQuery">{{ $t("Common.Search") }}</el-button>
               <el-button icon="el-icon-refresh" @click="resetQuery">{{ $t("Common.Reset") }}</el-button>
             </el-button-group>
-            <el-button icon="el-icon-plus" class="ml10" @click="showSearch=!showSearch">{{ $t("Common.More") }}</el-button>
+            <el-button icon="el-icon-plus" class="ml10" @click="showSearch = !showSearch">{{ $t("Common.More")
+            }}</el-button>
           </el-form-item>
         </div>
         <div class="mb12" v-show="showSearch">
           <el-form-item :label="$t('Common.CreateTime')">
-            <el-date-picker 
-              v-model="dateRange"
-              style="width: 240px"
-              value-format="yyyy-MM-dd"
-              type="daterange"
-              range-separator="-"
-              :start-placeholder="$t('Common.BeginDate')"
+            <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+              range-separator="-" :start-placeholder="$t('Common.BeginDate')"
               :end-placeholder="$t('Common.EndDate')"></el-date-picker>
           </el-form-item>
         </div>
       </el-form>
     </el-row>
 
-    <el-table 
-      v-loading="loading"
-      ref="tableContentList"
-      size="small"
-      :data="contentList"
-      :height="tableHeight"
-      :max-height="tableMaxHeight"
-      @row-click="handleRowClick"
-      @cell-dblclick="handleEdit"
+    <el-table v-loading="loading" ref="tableContentList" size="small" :data="contentList" :height="tableHeight"
+      :max-height="tableMaxHeight" @row-click="handleRowClick" @cell-dblclick="handleEdit"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="50" align="center" />
       <el-table-column :label="$t('CMS.Content.Title')" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span class="content_attr" v-if="scope.row.topFlag>0" :title="$t('CMS.Content.SetTop')">[<svg-icon icon-class="top" />]</span>
-          <span 
-            v-for="dict in dict.type.CMSContentAttribute"
-            :key="dict.value"
-            :title="dict.label">
-            <span class="content_attr" v-if="scope.row.attributes.indexOf(dict.value)>-1">[<svg-icon :icon-class="dict.value" />]</span>
+          <span class="content_attr" v-if="scope.row.topFlag > 0" :title="$t('CMS.Content.SetTop')">[<svg-icon
+              icon-class="top" />]</span>
+          <span v-for="dict in dict.type.CMSContentAttribute" :key="dict.value" :title="dict.label">
+            <span class="content_attr" v-if="scope.row.attributes.indexOf(dict.value) > -1">[<svg-icon
+                :icon-class="dict.value" />]</span>
           </span>
           {{ scope.row.title }}
           <!-- <el-link type="primary" @click="handleEdit(scope.row)" :title="scope.row.title" class="link-type">
@@ -214,109 +154,114 @@
           </el-link> -->
         </template>
       </el-table-column>
-      <el-table-column :label="$t('CMS.Content.ContentType')" width="110" align="center" prop="contentType" :formatter="contentTypeFormat" />
+      <el-table-column :label="$t('CMS.Content.ContentType')" width="110" align="center" prop="contentType"
+        :formatter="contentTypeFormat" />
+
+
+
+
       <el-table-column :label="$t('CMS.Content.Status')" align="center" width="110">
-          <template slot-scope="scope">
-            <dict-tag :options="dict.type.CMSContentStatus" :value="scope.row.status"/>
-          </template>
+        <template slot-scope="scope">
+          <!-- <dict-tag :options="dict.type.CMSContentStatus" :value="scope.row.status" /> -->
+          <span v-if="scope.row.status == 0" style="color:#909399">出稿</span>
+          <span v-if="scope.row.status == 20" style="color:#409EFF">待发布</span>
+          <span v-if="scope.row.status == 30" style="color:#67C23A">已发布</span>
+          <span v-if="scope.row.status == 40" style="color:#F56C6C">已下线</span>
+          <span v-if="scope.row.status == 60" style="color:#E6A23C">重新编辑</span>
+          <span v-if="scope.row.status == 70" style="color:#409EFF">待审批</span>
+          <span v-if="scope.row.status == 90" style="color:#F56C6C">审批驳回</span>
+        </template>
       </el-table-column>
+
+
+
+
       <el-table-column :label="$t('Common.CreateTime')" align="center" prop="createTime" width="160">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column 
-        :label="$t('Common.Operation')"
-        align="center"
-        width="220"
-        class-name="small-padding fixed-width">
+      <el-table-column :label="$t('Common.Operation')" align="center" width="220" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button 
-            size="small"
-            type="text"
-            icon="el-icon-s-promotion"
-            @click="handlePublish(scope.row)">{{ $t('CMS.ContentCore.Publish') }}</el-button>
-          <el-button
-            size="small"
-            type="text"
-            icon="el-icon-view"
-            @click="handlePreview(scope.row)">{{ $t('CMS.ContentCore.Preview') }}</el-button>
-          <el-button 
-            size="small"
-            type="text"
-            icon="el-icon-timer"
-            @click="handleToPublish(scope.row)">{{ $t('CMS.ContentCore.ToPublish') }}</el-button>
-          <el-dropdown size="small">
-            <el-link :underline="false" class="row-more-btn" icon="el-icon-more"></el-link>
+          <el-button size="small" type="text" icon="el-icon-s-promotion" @click="handlePublish(scope.row)">{{
+            $t('CMS.ContentCore.Publish') }}</el-button>
+          <el-button size="small" type="text" icon="el-icon-view" @click="handlePreview(scope.row)">{{
+            $t('CMS.ContentCore.Preview') }}</el-button>
+
+
+          <el-button size="small" v-if="!approveButton" type="text" icon="el-icon-timer"
+            @click="handleToPublish(scope.row)">{{
+              $t('CMS.ContentCore.ToPublish') }}</el-button>
+
+          <el-button size="small" v-if="approveButton" type="text" icon="el-icon-timer"
+            @click="handleApprove(scope.row)">提交审批</el-button>
+
+
+          <el-dropdown size="small" >
+            <el-link :underline="true" class="row-more-btn" icon="el-icon-more"></el-link>
             <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item icon="el-icon-edit" @click.native="handleEdit(scope.row)">{{ $t('Common.Edit') }}</el-dropdown-item>
-              <el-dropdown-item icon="el-icon-delete" @click.native="handleDelete(scope.row)">{{ $t('Common.Delete') }}</el-dropdown-item>
-              <el-dropdown-item icon="el-icon-sort" @click.native="handleSort(scope.row)">{{ $t('Common.Sort') }}</el-dropdown-item>
-              <el-dropdown-item v-show="scope.row.topFlag<=0" icon="el-icon-top" @click.native="handleSetTop(scope.row)">{{ $t('CMS.Content.SetTop') }}</el-dropdown-item>
-              <el-dropdown-item v-show="scope.row.topFlag>0" icon="el-icon-bottom" @click.native="handleCancelTop(scope.row)">{{ $t('CMS.Content.CancelTop') }}</el-dropdown-item>
-              <el-dropdown-item icon="el-icon-document-copy" @click.native="handleCopy(scope.row)">{{ $t('Common.Copy') }}</el-dropdown-item>
-              <el-dropdown-item icon="el-icon-right" @click.native="handleMove(scope.row)">{{ $t('Common.Move') }}</el-dropdown-item>
-              <el-dropdown-item icon="el-icon-download" @click.native="handleOffline(scope.row)">{{ $t('CMS.Content.Offline') }}</el-dropdown-item>
+              <el-dropdown-item icon="el-icon-edit" @click.native="handleEdit(scope.row)"
+                :disabled="(scope.row.status == 20 || scope.row.status == 30 || scope.row.status == 70)">{{
+                  $t('Common.Edit')
+                }}</el-dropdown-item>
+              <el-dropdown-item icon="el-icon-delete" @click.native="handleDelete(scope.row)">{{ $t('Common.Delete')
+              }}</el-dropdown-item>
+              <el-dropdown-item icon="el-icon-sort" @click.native="handleSort(scope.row)">{{ $t('Common.Sort')
+              }}</el-dropdown-item>
+              <el-dropdown-item v-show="scope.row.topFlag <= 0" icon="el-icon-top"
+                @click.native="handleSetTop(scope.row)">{{ $t('CMS.Content.SetTop') }}</el-dropdown-item>
+              <el-dropdown-item v-show="scope.row.topFlag > 0" icon="el-icon-bottom"
+                @click.native="handleCancelTop(scope.row)">{{ $t('CMS.Content.CancelTop') }}</el-dropdown-item>
+              <el-dropdown-item icon="el-icon-document-copy" @click.native="handleCopy(scope.row)">{{ $t('Common.Copy')
+              }}</el-dropdown-item>
+              <el-dropdown-item icon="el-icon-right" @click.native="handleMove(scope.row)">{{ $t('Common.Move')
+              }}</el-dropdown-item>
+              <el-dropdown-item icon="el-icon-download" @click.native="handleOffline(scope.row)">{{
+                $t('CMS.Content.Offline') }}</el-dropdown-item>
               <!-- <el-dropdown-item icon="el-icon-document" @click.native="handleArchive(scope.row)">{{ $t('CMS.Content.Archive') }}</el-dropdown-item> -->
-              <el-dropdown-item icon="el-icon-search" @click.native="handleCreateIndex(scope.row)">{{ $t('CMS.Content.GenIndex') }}</el-dropdown-item>
+              <el-dropdown-item icon="el-icon-search" @click.native="handleCreateIndex(scope.row)">{{
+                $t('CMS.Content.GenIndex') }}</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
         </template>
       </el-table-column>
     </el-table>
-    <pagination 
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
       @pagination="loadContentList" />
-              
-    <!-- 置顶时间设置弹窗 -->  
-    <el-dialog 
-      :title="$t('CMS.Content.SetTop')"
-      width="400px"
-      :visible.sync="topDialogVisible"
-      :close-on-click-modal="false"
-      append-to-body>
+
+    <!-- 置顶时间设置弹窗 -->
+    <el-dialog :title="$t('CMS.Content.SetTop')" width="400px" :visible.sync="topDialogVisible"
+      :close-on-click-modal="false" append-to-body>
       <el-form ref="top_form" label-width="100px" :model="topForm">
         <el-form-item :label="$t('CMS.Content.TopEndTime')" prop="topEndTime">
-          <el-date-picker 
-            v-model="topForm.topEndTime" 
-            :picker-options="topEndTimePickerOptions"
-            value-format="yyyy-MM-dd HH:mm:ss"
-            type="datetime">
+          <el-date-picker v-model="topForm.topEndTime" :picker-options="topEndTimePickerOptions"
+            value-format="yyyy-MM-dd HH:mm:ss" type="datetime">
           </el-date-picker>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="handleTopDialogOk">{{ $t("Common.Confirm") }}</el-button>
-        <el-button @click="this.topDialogVisible=false">{{ $t("Common.Cancel") }}</el-button>
+        <el-button @click="this.topDialogVisible = false">{{ $t("Common.Cancel") }}</el-button>
       </div>
     </el-dialog>
     <!-- 进度条 -->
-    <cms-progress :title="$t('CMS.ContentCore.PublishProgressTitle')" :open.sync="openProgress" :taskId="taskId"></cms-progress>
+    <cms-progress :title="$t('CMS.ContentCore.PublishProgressTitle')" :open.sync="openProgress"
+      :taskId="taskId"></cms-progress>
     <!-- 栏目选择组件 -->
-    <cms-catalog-selector
-      :open="openCatalogSelector"
-      :showCopyToolbar="isCopy"
-      :multiple="isCopy"
-      @ok="handleCatalogSelectorOk"
-      @close="handleCatalogSelectorClose"></cms-catalog-selector>
+    <cms-catalog-selector :open="openCatalogSelector" :showCopyToolbar="isCopy" :multiple="isCopy"
+      @ok="handleCatalogSelectorOk" @close="handleCatalogSelectorClose"></cms-catalog-selector>
     <!-- 内容排序组件 -->
-    <cms-content-sort
-      :open="openContentSortDialog"
-      :cid="catalogId"
-      @ok="handleContentSortDialogOk"
+    <cms-content-sort :open="openContentSortDialog" :cid="catalogId" @ok="handleContentSortDialogOk"
       @close="handleContentSortDialogClose"></cms-content-sort>
   </div>
 </template>
 <script>
 import { getUserPreference } from "@/api/system/user";
 import { getContentTypes } from "@/api/contentcore/catalog";
-import { 
-  getContentList, delContent, publishContent, createIndexes, 
-  copyContent, moveContent, setTopContent, cancelTopContent, sortContent, 
-  offlineContent, archiveContent, toPublishContent, addContentAttribute, removeContentAttribute
+import {
+  getContentList, delContent, publishContent, createIndexes,
+  copyContent, moveContent, setTopContent, cancelTopContent, sortContent,
+  offlineContent, archiveContent, toPublishContent, addContentAttribute, removeContentAttribute, toSubmitApprove
 } from "@/api/contentcore/content";
 import CMSCatalogSelector from "@/views/cms/contentcore/catalogSelector";
 import CMSContentSort from "@/views/cms/contentcore/contentSortDialog";
@@ -324,7 +269,7 @@ import CMSProgress from '@/views/components/Progress';
 
 export default {
   name: "CMSContentList",
-  components: { 
+  components: {
     'cms-catalog-selector': CMSCatalogSelector,
     'cms-content-sort': CMSContentSort,
     'cms-progress': CMSProgress
@@ -337,7 +282,7 @@ export default {
       required: false,
     }
   },
-  data () {
+  data() {
     return {
       // 遮罩层
       loading: false,
@@ -369,8 +314,8 @@ export default {
       },
       topEndTimePickerOptions: {
         disabledDate(time) {
-            return time.getTime() < Date.now() - 8.64e7;//如果没有后面的-8.64e7就是不可以选择今天的 
-         }
+          return time.getTime() < Date.now() - 8.64e7;//如果没有后面的-8.64e7就是不可以选择今天的 
+        }
       },
       openProgress: false,
       taskId: "",
@@ -378,18 +323,20 @@ export default {
       openCatalogSelector: false, // 栏目选择弹窗
       isCopy: false,
       openContentSortDialog: false, // 内容选择弹窗
-      openEditorW: false
+      openEditorW: false,
+      approveButton: false, // 判断提交和审批按钮的显示和隐藏,
+      editButtonShow: false
     };
   },
   watch: {
-    cid(newVal) { 
+    cid(newVal) {
       this.catalogId = newVal;
     },
     catalogId(newVal) {
       this.loadContentList();
     },
   },
-  created () {
+  created() {
     this.changeTableHeight();
     getContentTypes().then(response => {
       this.contentTypeOptions = response.data;
@@ -403,16 +350,24 @@ export default {
     })
   },
   methods: {
-    loadContentList () {
+    loadContentList() {
       this.loading = true;
       this.queryParams.catalogId = this.catalogId;
       getContentList(this.queryParams).then(response => {
         this.contentList = response.data.rows;
         this.total = parseInt(response.data.total);
         this.loading = false;
+
+        if (this.contentList.length > 0 && this.contentList[0].approveId !== undefined) {
+          this.approveButton = true
+          // console.log('按钮显示', this.approveButton);
+        } else {
+          this.approveButton = false
+          // console.log('按钮隐藏', this.approveButton);
+        }
       });
     },
-    contentTypeFormat (row, column) {
+    contentTypeFormat(row, column) {
       var hitValue = [];
       this.contentTypeOptions.forEach(ct => {
         if (ct.id == ('' + row.contentType)) {
@@ -422,54 +377,57 @@ export default {
       });
       return hitValue;
     },
-    handleSelectionChange (selection) {
+    handleSelectionChange(selection) {
       this.selectedRows = selection;
       this.single = selection.length != 1;
       this.multiple = !selection.length;
     },
-    handleRowClick (currentRow) {
+    handleRowClick(currentRow) {
       this.toggleAllCheckedRows();
       this.$refs.tableContentList.toggleRowSelection(currentRow);
       this.selectedRows.push(currentRow);
     },
     toggleAllCheckedRows() {
       this.selectedRows.forEach(row => {
-          this.$refs.tableContentList.toggleRowSelection(row, false);
+        this.$refs.tableContentList.toggleRowSelection(row, false);
       });
       this.selectedRows = [];
     },
-    handleQuery () {
+    handleQuery() {
       this.queryParams.page = 1;
       this.loadContentList();
     },
-    resetQuery () {
+    resetQuery() {
       this.dateRange = [];
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    handleAdd () {
+    handleAdd() {
       if (!this.catalogId) {
         this.$modal.msgError(this.$t("CMS.Content.SelectCatalogFirst"));
         return;
       }
       this.openEditor(this.catalogId, 0, this.addContentType);
     },
-    handleEdit (row) {
-      this.openEditor(row.catalogId, row.contentId, row.contentType);
+    handleEdit(row) {
+      this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId);
     },
-    openEditor(catalogId, contentId, contentType) {
+
+    openEditor(catalogId, contentId, contentType, approveId = 0) {
+
       if (this.openEditorW) {
         let routeData = this.$router.resolve({
           path: "/cms/content/editorW",
-          query: { type: contentType, catalogId: catalogId, id: contentId },
+          query: { type: contentType, catalogId: catalogId, id: contentId, approveId: approveId },
         });
         window.open(routeData.href, '_blank');
       } else {
-        this.$router.push({ path: "/cms/content/editor", query: { type: contentType, catalogId: catalogId, id: contentId, w: this.openEditorW } });
+        this.$router.push({ path: "/cms/content/editor", query: { type: contentType, catalogId: catalogId, id: contentId, w: this.openEditorW, approveId: approveId } });
       }
+
     },
-    handleDelete (row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(row => row.contentId);
+    handleDelete(row) {
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId);
       this.$modal.confirm(this.$t("Common.ConfirmDelete")).then(function () {
         return delContent(contentIds);
       }).then(() => {
@@ -477,24 +435,29 @@ export default {
         this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'));
       }).catch(function () { });
     },
-    handlePublish (row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(row => row.contentId);
+    handlePublish(row) {
+
+
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId);
       if (contentIds.length == 0) {
         this.$modal.msgWarning(this.$t('CMS.Content.SelectRowFirst'));
         return;
       }
-      console.log(contentIds)
+      let data = {
+        contentIds,
+        approveId: this.selectedRows[0].approveId
+      }
       this.$modal.loading("Loading...");
-      publishContent(contentIds).then(response => {
+      publishContent(data).then(response => {
         this.$modal.closeLoading();
         this.$modal.msgSuccess(this.$t('CMS.ContentCore.PublishSuccess'))
         this.loadContentList();
-        this.$cache.local.set('publish_flag', "true")
       }).catch(() => {
         this.$modal.closeLoading();
       });
     },
-    handlePreview (row) {
+    // -------------------------------
+    handlePreview(row) {
       let contentId = undefined;
       if (row) {
         contentId = row.contentId;
@@ -510,9 +473,9 @@ export default {
       });
       window.open(routeData.href, '_blank');
     },
-    handleDropdownBtn (command, row) {
+    handleDropdownBtn(command, row) {
     },
-    changeTableHeight () {
+    changeTableHeight() {
       let height = document.body.offsetHeight // 网页可视区域高度
       this.tableHeight = height - 330;
       this.tableMaxHeight = this.tableHeight;
@@ -524,13 +487,13 @@ export default {
     },
     handleCopy(row) {
       if (row.contentId) {
-        this.selectedRows = [ row ];
+        this.selectedRows = [row];
       }
       this.isCopy = true;
       this.openCatalogSelector = true;
     },
     doCopy(catalogs, copyType) {
-      const data = {  
+      const data = {
         contentIds: this.selectedRows.map(item => item.contentId),
         catalogIds: catalogs.map(item => item.id),
         copyType: copyType
@@ -542,12 +505,12 @@ export default {
     },
     handleMove(row) {
       if (row.contentId) {
-        this.selectedRows = [ row ];
+        this.selectedRows = [row];
       }
       this.isCopy = false;
       this.openCatalogSelector = true;
     },
-    doMove (catalogs) {
+    doMove(catalogs) {
       const data = {
         contentIds: this.selectedRows.map(item => item.contentId),
         catalogId: catalogs[0].id
@@ -566,7 +529,7 @@ export default {
       }
     },
     handleCatalogSelectorClose() {
-      this.openCatalogSelector = false; 
+      this.openCatalogSelector = false;
     },
     handleSetTop(row) {
       if (row.contentId) {
@@ -593,7 +556,7 @@ export default {
       });
     },
     handleCancelTop(row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(item => item.contentId);
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
       cancelTopContent(contentIds).then(response => {
         this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
         this.loadContentList();
@@ -623,50 +586,76 @@ export default {
       });
     },
     handleOffline(row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(item => item.contentId);
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
       offlineContent(contentIds).then(response => {
         this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
         this.loadContentList();
       });
     },
     handleToPublish(row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(item => item.contentId);
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
       toPublishContent(contentIds).then(response => {
         this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'));
         this.loadContentList();
       });
     },
+
+    handleApprove(row) {
+
+      let data = []
+
+      if (this.selectedRows.length > 0) {
+        this.selectedRows.map((item, index) => {
+          data.push({
+            contentId: item.contentId,
+            approveId: item.approveId,
+          })
+        })
+      } else {
+        data.push({
+          contentId: row.contentId,
+          approveId: row.approveId,
+        })
+      }
+      // console.log(data);
+      console.log(data);
+      toSubmitApprove(data).then(response => {
+        this.$modal.msgSuccess('提交审批成功');
+        this.loadContentList();
+      });
+    },
+
     handleArchive(row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(item => item.contentId);
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
       archiveContent(contentIds).then(response => {
         this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
         this.loadContentList();
       });
     },
     handleRecommend(row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(item => item.contentId);
-      addContentAttribute({ "contentIds": contentIds, "attr": "recommend"}).then(response => {
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+      addContentAttribute({ "contentIds": contentIds, "attr": "recommend" }).then(response => {
         this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
         this.loadContentList();
       });
     },
     handleCancelRecommend(row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(item => item.contentId);
-      removeContentAttribute({ "contentIds": contentIds, "attr": "recommend"}).then(response => {
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+      removeContentAttribute({ "contentIds": contentIds, "attr": "recommend" }).then(response => {
         this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
         this.loadContentList();
       });
     },
     handleHot(row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(item => item.contentId);
-      addContentAttribute({ "contentIds": contentIds, "attr": "hot"}).then(response => {
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+      addContentAttribute({ "contentIds": contentIds, "attr": "hot" }).then(response => {
         this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
         this.loadContentList();
       });
     },
     handleCancelHot(row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.selectedRows.map(item => item.contentId);
-      removeContentAttribute({ "contentIds": contentIds, "attr": "hot"}).then(response => {
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+      removeContentAttribute({ "contentIds": contentIds, "attr": "hot" }).then(response => {
         this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
         this.loadContentList();
       });
@@ -678,23 +667,29 @@ export default {
 .cms-content-list .head-container .el-select .el-input {
   width: 110px;
 }
+
 .cms-content-list .el-divider {
   margin-top: 10px;
 }
+
 .cms-content-list .el-tabs__header {
   margin-bottom: 10px;
 }
+
 .cms-content-list .pagination-container {
   height: 30px;
 }
+
 .cms-content-list .row-more-btn {
   padding-left: 10px;
 }
+
 .cms-content-list .top-icon {
   font-weight: bold;
   font-size: 12px;
-  color:green;
+  color: green;
 }
+
 .cms-content-list .content_attr {
   margin-left: 2px;
 }

@@ -96,4 +96,9 @@ public class CatalogUpdateDTO extends BaseDTO {
      * 自定义参数
      */
     private Map<String, Object> params;
+
+    /**
+     * 流程Id
+     */
+    private Long approveId;
 }

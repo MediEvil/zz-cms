@@ -6,10 +6,7 @@ import com.chestnut.common.security.domain.LoginUser;
 import com.chestnut.contentcore.core.IContent;
 import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.contentcore.domain.CmsContent;
-import com.chestnut.contentcore.domain.dto.CopyContentDTO;
-import com.chestnut.contentcore.domain.dto.MoveContentDTO;
-import com.chestnut.contentcore.domain.dto.SetTopContentDTO;
-import com.chestnut.contentcore.domain.dto.SortContentDTO;
+import com.chestnut.contentcore.domain.dto.*;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 
 import java.io.IOException;
@@ -180,4 +177,9 @@ public interface IContentService extends IService<CmsContent> {
 	 * @param loginUser
 	 */
     void toPublish(List<Long> contentIds, LoginUser loginUser);
+
+	void addContentApprove(List<ContentDTO> dtos);
+
+	Long getCatalogOrSiteApprove(Long catalogId);
+
 }

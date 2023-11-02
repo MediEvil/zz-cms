@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import com.chestnut.contentcore.domain.*;
+import com.chestnut.contentcore.service.*;
 import org.springframework.beans.BeanUtils;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -17,17 +19,10 @@ import com.chestnut.common.utils.IdUtils;
 import com.chestnut.common.utils.SortUtils;
 import com.chestnut.common.utils.SpringUtils;
 import com.chestnut.common.utils.StringUtils;
-import com.chestnut.contentcore.domain.CmsCatalog;
-import com.chestnut.contentcore.domain.CmsContent;
-import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.properties.PublishedContentEditProperty;
-import com.chestnut.contentcore.service.ICatalogService;
-import com.chestnut.contentcore.service.IContentService;
-import com.chestnut.contentcore.service.IPublishService;
-import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.CatalogUtils;
 import com.chestnut.system.fixed.dict.YesOrNo;
 
@@ -167,6 +162,9 @@ public abstract class AbstractContent<T> implements IContent<T> {
 			}
 		}
 		if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
+			content.setStatus(ContentStatus.EDITING);
+		}
+		if (ContentStatus.isOffline(content.getStatus())){
 			content.setStatus(ContentStatus.EDITING);
 		}
 		content.updateBy(this.getOperator().getUsername());

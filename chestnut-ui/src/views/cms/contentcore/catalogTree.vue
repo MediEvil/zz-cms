@@ -1,45 +1,22 @@
 <template>
   <div class="catalog-tree">
     <div class="head-container">
-      <el-button 
-        v-if="showNewBtn"
-        type="text"
-        icon="el-icon-plus"
-        @click="handleAdd"
-        style="margin-top:2px;">{{ $t('CMS.Catalog.AddCatalog') }}</el-button>
-      <el-input 
-        :placeholder="$t('CMS.Catalog.CatalogNamePlaceholder')"
-        v-model="filterCatalogName"
-        clearable
-        size="small"
+      <el-button v-if="showNewBtn" type="text" icon="el-icon-plus" @click="handleAdd" style="margin-top:2px;">{{
+        $t('CMS.Catalog.AddCatalog') }}</el-button>
+      <el-input :placeholder="$t('CMS.Catalog.CatalogNamePlaceholder')" v-model="filterCatalogName" clearable size="small"
         suffix-icon="el-icon-search">
       </el-input>
     </div>
     <div class="tree-container">
-      <el-button 
-        :loading="loading"
-        type="text" 
-        class="tree-header"
-        icon="el-icon-s-home"
-        @click="handleTreeRootClick">{{ siteName }}</el-button>
-      <el-tree 
-        :data="catalogOptions" 
-        :props="defaultProps" 
-        :expand-on-click-node="false"
-        :default-expanded-keys="treeExpandedKeys"
-        :filter-node-method="filterNode"
-        node-key="id"
-        ref="tree"
-        highlight-current
-        @node-click="handleNodeClick">
+      <el-button :loading="loading" type="text" class="tree-header" icon="el-icon-s-home" @click="handleTreeRootClick">{{
+        siteName }}</el-button>
+      <el-tree :data="catalogOptions" :props="defaultProps" :expand-on-click-node="false"
+        :default-expanded-keys="treeExpandedKeys" :filter-node-method="filterNode" node-key="id" ref="tree"
+        highlight-current @node-click="handleNodeClick">
         <span class="tree-node" slot-scope="{ node, data }">
           <span>{{ node.label }}</span>
           <span class="node-tool">
-            <el-button
-              type="text"
-              size="mini"
-              :title="$t('CMS.ContentCore.Preview')"
-              @click="handlePreview(data)">
+            <el-button type="text" size="mini" :title="$t('CMS.ContentCore.Preview')" @click="handlePreview(data)">
               <svg-icon icon-class="eye-open"></svg-icon>
             </el-button>
           </span>
@@ -47,21 +24,13 @@
       </el-tree>
     </div>
     <!-- 添加栏目对话框 -->
-    <el-dialog 
-      :title="$t('CMS.Catalog.AddCatalog')"
-      :visible.sync="diagOpen"
-      :close-on-click-modal="false"
-      width="600px"
+    <el-dialog :title="$t('CMS.Catalog.AddCatalog')" :visible.sync="diagOpen" :close-on-click-modal="false" width="600px"
       append-to-body>
-      <el-form 
-        ref="form"
-        :model="form"
-        :rules="rules"
-        label-width="120px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item :label="$t('CMS.Catalog.ParentCatalog')" prop="parentId">
           <treeselect v-model="form.parentId" :options="catalogOptions" />
         </el-form-item>
-        <el-form-item :label="$t('CMS.Catalog.Name')"  prop="name">
+        <el-form-item :label="$t('CMS.Catalog.Name')" prop="name">
           <el-input v-model="form.name" />
         </el-form-item>
         <el-form-item :label="$t('CMS.Catalog.Alias')" prop="alias">
@@ -70,19 +39,32 @@
         <el-form-item :label="$t('CMS.Catalog.Path')" prop="path">
           <el-input v-model="form.path" />
         </el-form-item>
-        <el-form-item :label="$t('CMS.Catalog.CatalogType')"  prop="catalogType">
+        <el-form-item :label="$t('CMS.Catalog.CatalogType')" prop="catalogType">
           <el-select v-model="form.catalogType">
-            <el-option 
-              v-for="ct in catalogTypeOptions"
-              :key="ct.id"
-              :label="ct.name"
-              :value="ct.id" />
+            <el-option v-for="ct in catalogTypeOptions" :key="ct.id" :label="ct.name" :value="ct.id" />
           </el-select>
         </el-form-item>
+
+
+        <el-form-item label="流程名称">
+          <el-input v-model="form.approveName" @focus="handleFocus()" />
+        </el-form-item>
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="handleAddSave">{{ $t("Common.Confirm") }}</el-button>
         <el-button @click="cancel">{{ $t("Common.Cancel") }}</el-button>
+      </div>
+    </el-dialog>
+
+
+
+    <el-dialog title="流程名称" :visible.sync="open2" width="60%" append-to-body style="margin-top: 10vh;">
+
+      <siteSearch ref="siteSearch" @changeParent="changeList"></siteSearch>
+
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="open2 = false">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -91,11 +73,14 @@
 import { getCatalogTypes, getCatalogTreeData, addCatalog } from "@/api/contentcore/catalog";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
+import siteSearch from './siteSearch';
+
 
 export default {
   name: "CMSCatalogTree",
   components: {
-    Treeselect
+    Treeselect,
+    siteSearch
   },
   props: {
     newBtn: {
@@ -109,8 +94,9 @@ export default {
       return this.$store.state.settings.theme;
     }
   },
-  data () {
+  data() {
     return {
+      open2: false,
       loading: false,
       // 是否显示新增栏目按钮
       showNewBtn: this.newBtn,
@@ -157,7 +143,7 @@ export default {
       this.$refs.tree.filter(val);
     }
   },
-  created () {
+  created() {
     this.loadCatalogTreeData();
     // 加载栏目类型数据
     getCatalogTypes().then(response => {
@@ -165,8 +151,21 @@ export default {
     });
   },
   methods: {
+
+
+    handleFocus() {
+      this.open2 = true
+      this.$nextTick(() => {
+        this.$refs['siteSearch'].getList()
+      })
+    },
+    changeList(childData) {
+      this.open2 = false
+      this.form.approveId = childData.id
+      this.form.approveName = childData.name
+    },
     /** 查询栏目树结构 */
-    loadCatalogTreeData () {
+    loadCatalogTreeData() {
       this.loading = true;
       getCatalogTreeData().then(response => {
         this.catalogOptions = response.data.rows;
@@ -188,7 +187,7 @@ export default {
       });
     },
     // 筛选节点
-    filterNode (value, data) {
+    filterNode(value, data) {
       if (!value) return true;
       return data.label.indexOf(value) > -1;
     },
@@ -201,23 +200,23 @@ export default {
       this.$emit("node-click", null);
     },
     // 节点单击事件
-    handleNodeClick (data) {
+    handleNodeClick(data) {
       this.selectedCatalogId = data.id;
       this.selectedCatalogPath = data.props.path;
       this.$cache.local.set("LastSelectedCatalogId", this.selectedCatalogId);
       this.$emit("node-click", data);
     },
     // 取消按钮
-    cancel () {
+    cancel() {
       this.diagOpen = false;
       this.resetAddForm();
     },
     // 表单重置
-    resetAddForm () {
+    resetAddForm() {
       this.resetForm("form");
     },
     /** 新增按钮操作 */
-    handleAdd () {
+    handleAdd() {
       this.resetAddForm();
       this.form = { parentId: this.selectedCatalogId, path: this.selectedCatalogPath };
       this.diagOpen = true;
@@ -230,15 +229,15 @@ export default {
             this.form.parentId = 0;
           }
           addCatalog(this.form).then(response => {
-              this.$cache.local.set("LastSelectedCatalogId", response.data.catalogId);
-              this.diagOpen = false;
-              this.$modal.msgSuccess(this.$t('Common.AddSuccess'));
-              this.loadCatalogTreeData();
+            this.$cache.local.set("LastSelectedCatalogId", response.data.catalogId);
+            this.diagOpen = false;
+            this.$modal.msgSuccess(this.$t('Common.AddSuccess'));
+            this.loadCatalogTreeData();
           });
         }
       });
     },
-    handlePreview (data) {
+    handlePreview(data) {
       let routeData = this.$router.resolve({
         path: "/cms/preview",
         query: { type: "catalog", dataId: data.id },
@@ -252,6 +251,7 @@ export default {
 .catalog-tree .head-container {
   margin-bottom: 10px;
 }
+
 .catalog-tree .tree-header {
   font-size: 16px;
   font-weight: 700;
@@ -261,21 +261,26 @@ export default {
   text-align: left;
   padding-left: 4px;
 }
+
 .catalog-tree-header:hover {
   background-color: #F5F7FA;
 }
+
 .catalog-tree .tree-node {
   width: 100%;
   line-height: 30px;
 }
+
 .catalog-tree .tree-node .node-tool {
   display: none;
   position: absolute;
   right: 5px;
 }
+
 .catalog-tree .tree-node:hover .node-tool {
   display: inline-block;
 }
+
 .catalog-tree .tree-node .node-tool .el-button {
   font-size: 14px;
 }

@@ -1,6 +1,9 @@
 package com.chestnut.contentcore.controller;
 
 import cn.dev33.satoken.annotation.SaMode;
+import com.chestnut.contentcore.domain.CmsApprove;
+import com.chestnut.contentcore.service.*;
+import com.chestnut.contentcore.service.IApproveService;
 import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.async.AsyncTaskManager;
 import com.chestnut.common.domain.R;
@@ -28,11 +31,6 @@ import com.chestnut.contentcore.domain.vo.CatalogVO;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.perms.CatalogPermissionType.CatalogPrivItem;
 import com.chestnut.contentcore.perms.ContentCorePriv;
-import com.chestnut.contentcore.service.ICatalogService;
-import com.chestnut.contentcore.service.IPublishPipeService;
-import com.chestnut.contentcore.service.IPublishService;
-import com.chestnut.contentcore.service.ISiteService;
-import com.chestnut.contentcore.util.CmsPrivUtils;
 import com.chestnut.contentcore.util.ConfigPropertyUtils;
 import com.chestnut.contentcore.util.InternalUrlUtils;
 import com.chestnut.contentcore.util.SiteUtils;
@@ -48,6 +46,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 栏目管理
@@ -75,6 +74,8 @@ public class CatalogController extends BaseRestController {
 
 	private final AsyncTaskManager asyncTaskManager;
 
+	private final IApproveService approveService;
+
 	/**
 	 * 查询栏目数据列表
 	 * 
@@ -101,6 +102,12 @@ public class CatalogController extends BaseRestController {
 		Assert.notNull(catalog, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("catalogId", catalogId));
 
 		CatalogVO dto = CatalogVO.newInstance(catalog);
+		CmsApprove catalogApproveInfo = approveService.getCatalogApproveInfo(catalogId);
+		if (Objects.nonNull(catalogApproveInfo)){
+			dto.setApproveId(catalogApproveInfo.getId());
+			dto.setApproveName(catalogApproveInfo.getApproveName());
+		}
+
 		CmsSite site = siteService.getById(dto.getSiteId());
 		if (StringUtils.isNotEmpty(dto.getLogo())) {
 			dto.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(dto.getLogo()));

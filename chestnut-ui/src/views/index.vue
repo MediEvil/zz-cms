@@ -12,7 +12,6 @@
       <el-col :span="12">
         <shortcut></shortcut>
         <cms-site-data-stat></cms-site-data-stat>
-        <qi-gua></qi-gua>
         <server-info></server-info>
       </el-col>
     </el-row>
@@ -56,6 +55,47 @@ export default {
     background: #fff;
     padding: 16px 16px 0;
     margin-bottom: 32px;
+  }
+
+  .yao_yang {
+    display: block;
+    height: 16px;
+    width: 120px;
+    margin-bottom: 5px;
+  }
+
+  .yao_yang_b {
+    background: #000;
+    display: inline-block;
+    height: 16px;
+    width: 100px;
+  }
+
+  .yao_yin {
+    display: block;
+    height: 16px;
+    width: 120px;
+    margin-bottom: 5px;
+  }
+
+  .yao_yin_b {
+    background: #000;
+    display: inline-block;
+    height: 16px;
+    width: 40px;
+  }
+
+  .yao_yin_w {
+    background: #fff;
+    display: inline-block;
+    height: 16px;
+    width: 20px;
+  }
+
+  .yao_lao {
+    display: inline-block;
+    height: 16px;
+    width: 20px;
   }
 }
 

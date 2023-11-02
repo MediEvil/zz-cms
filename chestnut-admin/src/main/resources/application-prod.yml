@@ -17,6 +17,7 @@ chestnut:
     templateLoaderPath: /home/app/statics
   cms:
     resourceRoot: /home/app/wwwroot_release
+    destPath: /user/local/zz_cms
     publish:
       consumerCount: 1
 

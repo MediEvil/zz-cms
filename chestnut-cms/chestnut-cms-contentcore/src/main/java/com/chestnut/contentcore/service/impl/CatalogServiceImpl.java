@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.chestnut.contentcore.domain.CmsCatalogApprove;
+import com.chestnut.contentcore.service.ICatalogApproveService;
 import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.async.AsyncTaskManager;
 import com.chestnut.common.domain.TreeNode;
@@ -43,10 +45,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -70,6 +70,8 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
 	private final ISysPermissionService permissionService;
 
 	private final AsyncTaskManager asyncTaskManager;
+
+	private final ICatalogApproveService catalogApproveService;
 
 	@Override
 	public CmsCatalog getCatalog(Long catalogId) {
@@ -176,6 +178,15 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
 				dto.getOperator().getUserId().toString(), CatalogPermissionType.ID,
 				CmsPrivUtils.getAllCatalogPermissions(catalog.getCatalogId()));
 		this.permissionService.resetLoginUserPermissions(dto.getOperator());
+		//添加流程选择信息
+		if (Objects.nonNull(dto.getApproveId())) {
+			CmsCatalogApprove cmsCatalogApprove = new CmsCatalogApprove();
+			cmsCatalogApprove.setApproveId(dto.getApproveId());
+			cmsCatalogApprove.setCatalogId(catalog.getCatalogId());
+			cmsCatalogApprove.setCreateBy(dto.getOperator().getUsername());
+			cmsCatalogApprove.setCreateTime(LocalDateTime.now());
+			catalogApproveService.save(cmsCatalogApprove);
+		}
 		return catalog;
 	}
 
@@ -192,6 +203,12 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
 				dto.getAlias(), dto.getPath());
 		Assert.isTrue(checkCatalogUnique, ContentCoreErrorCode.CONFLICT_CATALOG::exception);
 
+		//验证该栏目是否存在未完成的流程
+		boolean b = catalogApproveService.checkCannotEdit(dto.getCatalogId());
+		Assert.isTrue(b,() -> {
+			throw new RuntimeException("当前栏目存在正在进行的流程，无法修改");
+		});
+
 		String oldPath = catalog.getPath();
 		BeanUtils.copyProperties(dto, catalog);
 		// 发布通道数据处理
@@ -203,6 +220,32 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
 
 		this.clearCache(catalog);
 		this.applicationContext.publishEvent(new AfterCatalogSaveEvent(this, catalog, oldPath, dto.getParams()));
+
+		//修改栏目流程信息
+		LambdaQueryWrapper<CmsCatalogApprove> cq = new LambdaQueryWrapper<>();
+		cq.eq(CmsCatalogApprove::getCatalogId,catalog.getCatalogId());
+		CmsCatalogApprove oldRecord = catalogApproveService.getOne(cq);
+		if (Objects.isNull(dto.getApproveId())){
+			if (Objects.nonNull(oldRecord)){
+				catalogApproveService.remove(cq);
+			}
+		}else {
+			if (Objects.isNull(oldRecord)){
+				CmsCatalogApprove cmsCatalogApprove = new CmsCatalogApprove();
+				cmsCatalogApprove.setApproveId(dto.getApproveId());
+				cmsCatalogApprove.setCatalogId(catalog.getCatalogId());
+				cmsCatalogApprove.setCreateBy(dto.getOperator().getUsername());
+				cmsCatalogApprove.setCreateTime(LocalDateTime.now());
+				catalogApproveService.save(cmsCatalogApprove);
+			}else {
+				if (!oldRecord.getApproveId().equals(dto.getApproveId())){
+					oldRecord.setApproveId(dto.getApproveId());
+					oldRecord.setUpdateBy(dto.getOperator().getUsername());
+					oldRecord.setUpdateTime(LocalDateTime.now());
+					catalogApproveService.updateById(oldRecord);
+				}
+			}
+		}
 		return catalog;
 	}
 

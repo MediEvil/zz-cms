@@ -1,9 +1,16 @@
 package com.chestnut.contentcore.controller;
 
 import cn.dev33.satoken.annotation.SaMode;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.chestnut.contentcore.domain.*;
+import com.chestnut.contentcore.enums.ApproveStatus;
+import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.fixed.dict.ContentStatus;
+import com.chestnut.contentcore.service.*;
+import com.chestnut.contentcore.service.IContentApproveService;
 import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.domain.R;
 import com.chestnut.common.extend.annotation.XssIgnore;
@@ -18,9 +25,6 @@ import com.chestnut.common.utils.StringUtils;
 import com.chestnut.contentcore.core.IContent;
 import com.chestnut.contentcore.core.IContentType;
 import com.chestnut.contentcore.core.impl.InternalDataType_Content;
-import com.chestnut.contentcore.domain.CmsCatalog;
-import com.chestnut.contentcore.domain.CmsContent;
-import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.domain.dto.*;
 import com.chestnut.contentcore.domain.vo.ContentVO;
 import com.chestnut.contentcore.domain.vo.ListContentVO;
@@ -28,10 +32,6 @@ import com.chestnut.contentcore.fixed.dict.ContentAttribute;
 import com.chestnut.contentcore.listener.event.AfterContentEditorInitEvent;
 import com.chestnut.contentcore.perms.CatalogPermissionType.CatalogPrivItem;
 import com.chestnut.contentcore.perms.ContentCorePriv;
-import com.chestnut.contentcore.service.ICatalogService;
-import com.chestnut.contentcore.service.IContentService;
-import com.chestnut.contentcore.service.IPublishService;
-import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.user.preference.IncludeChildContentPreference;
 import com.chestnut.contentcore.user.preference.ShowContentSubTitlePreference;
 import com.chestnut.contentcore.util.CmsPrivUtils;
@@ -84,6 +84,10 @@ public class ContentController extends BaseRestController {
 
 	private final ApplicationContext applicationContext;
 
+	private final IContentApproveService contentApproveService;
+
+	private final IApproveService approveService;
+
 	/**
 	 * 内容列表
 	 */
@@ -123,6 +127,7 @@ public class ContentController extends BaseRestController {
 			q.orderByDesc(CmsContent::getTopFlag).orderByDesc(CmsContent::getSortFlag);
 		}
 		Page<CmsContent> page = q.page(new Page<>(pr.getPageNumber(), pr.getPageSize(), true));
+		Long catalogOrSiteApprove = contentService.getCatalogOrSiteApprove(catalogId);
 		List<ListContentVO> list = new ArrayList<>();
 		page.getRecords().forEach(content -> {
 			ListContentVO vo = new ListContentVO();
@@ -130,6 +135,7 @@ public class ContentController extends BaseRestController {
 			vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(content.getLogo()));
 			vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
 			vo.setInternalUrl(InternalUrlUtils.getInternalUrl(InternalDataType_Content.ID, content.getContentId()));
+			vo.setApproveId(catalogOrSiteApprove);
 			list.add(vo);
 		});
 		return this.bindDataTable(list, (int) page.getTotal());
@@ -174,6 +180,12 @@ public class ContentController extends BaseRestController {
 		IContentType ct = ContentCoreUtils.getContentType(contentType);
 
 		IContent<?> content = ct.readRequest(request);
+		//验证内容状态
+		CmsContent contentEntity = content.getContentEntity();
+		CmsContent byId = contentService.getById(contentEntity.getContentId());
+		if (byId.getStatus().equals("70")){
+			throw new RuntimeException("待审批的内容不可进行修改");
+		}
 		content.setOperator(StpAdminUtil.getLoginUser());
 		PermissionUtils.checkPermission(CatalogPrivItem.EditContent.getPermissionKey(content.getCatalogId()),
 				content.getOperator());
@@ -195,6 +207,16 @@ public class ContentController extends BaseRestController {
 	@Log(title = "发布内容", businessType = BusinessType.OTHER)
 	@PostMapping("/publish")
 	public R<String> publish(@RequestBody @Validated PublishContentDTO publishContentDTO) throws TemplateException, IOException {
+
+		//验证内容状态
+		if (Objects.nonNull(publishContentDTO.getApproveId())){
+			publishContentDTO.getContentIds().forEach(contentId -> {
+				CmsContent byId = contentService.getById(contentId);
+				if (!byId.getStatus().equals("20")){
+					throw new RuntimeException("内容只可在待发布状态下,进行发布");
+				}
+			});
+		}
 		this.publishService.publishContent(publishContentDTO.getContentIds(), StpAdminUtil.getLoginUser());
 		return R.ok();
 	}
@@ -279,6 +301,14 @@ public class ContentController extends BaseRestController {
 	@Log(title = "下线内容", businessType = BusinessType.UPDATE)
 	@PostMapping("/offline")
 	public R<?> offline(@RequestBody @NotEmpty List<Long> contentIds) {
+
+		contentIds.forEach(contentId -> {
+			CmsContent byId = contentService.getById(contentId);
+			if (byId.getStatus().equals(ContentStatus.DRAFT) || byId.getStatus().equals(ContentStatus.OFFLINE)){
+				throw new RuntimeException("初稿或已下线的内容不可重复下线");
+			}
+		});
+
 		this.contentService.offline(contentIds, StpAdminUtil.getLoginUser());
 		return R.ok();
 	}
@@ -322,4 +352,41 @@ public class ContentController extends BaseRestController {
 		});
 		return R.ok();
 	}
+
+	@Log(title = "发起审批")
+	@PostMapping("/approve")
+	public R<?> approveContent(@RequestBody List<ContentDTO> dtos){
+
+		dtos.forEach(dto -> {
+
+			dto.setCreateBy(StpAdminUtil.getLoginUser());
+			CmsContent byId = contentService.getById(dto.getContentId());
+			//验证内容状态
+			if (byId.getStatus().equals(ContentStatus.TO_PUBLISHED) ||byId.getStatus().equals(ContentStatus.PUBLISHED)) {
+				throw new RuntimeException("处在待发布或已发布状态的内容，无法提交审批");
+			}
+			//验证流程状态
+			Long catalogOrSiteApprove = contentService.getCatalogOrSiteApprove(byId.getCatalogId());
+			if (Objects.nonNull(catalogOrSiteApprove)){
+				CmsApprove approve = approveService.getById(catalogOrSiteApprove);
+				if (approve.getStatus() == ApproveStatus.FREEZE.getValue()){
+					throw new RuntimeException("当前绑定流程已冻结，无法提交审批");
+				}
+			}
+			//验证是否存在正在进行的流程
+			LambdaQueryWrapper<CmsContentApprove> cq = new LambdaQueryWrapper<>();
+			cq.eq(CmsContentApprove::getContentId,dto.getContentId());
+			cq.eq(CmsContentApprove::getStatus,ContentApproveStatus.WAITAPPROVED.getValue());
+			long count = contentApproveService.count(cq);
+			if (count > 0){
+				throw new RuntimeException("当前内容正在审批中，无法重复提交");
+			}
+
+		});
+
+		contentService.addContentApprove(dtos);
+
+		return R.ok();
+	}
+
 }
