@@ -180,6 +180,10 @@ public class ContentVO {
      * 下线时间
      */
     private LocalDateTime offlineDate;
+    /**
+     * 上线时间
+     */
+    private LocalDateTime onlineDate;
 
     /**
      * 发布通道

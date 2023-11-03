@@ -162,10 +162,14 @@
                     <el-date-picker v-model="form.publishDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
                       style="width:195px;" />
                   </el-form-item>
+                  <el-form-item label="上线时间" prop="onlineDate">
+                    <el-date-picker v-model="form.onlineDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" style="width:195px;" />
+                  </el-form-item>
                   <el-form-item :label="$t('CMS.Content.OfflineDate')" prop="offlineDate">
                     <el-date-picker v-model="form.offlineDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
                       style="width:195px;" />
                   </el-form-item>
+                
                   <el-form-item :label="$t('CMS.Content.StaticPath')">
                     <el-input v-model="form.staticPath" />
                   </el-form-item>
@@ -438,6 +442,7 @@ export default {
     /** 提交 */
     handleSave: function () {
       this.$refs["form"].validate(valid => {
+        console.log('==============',this.form)   
         if (valid) {
           this.form.template = {};
           this.publishPipeProps.map(item => {
@@ -447,7 +452,10 @@ export default {
             this.form.params = this.$refs.EXModelEditor.getDatas();
           }
           this.form.opType = this.opType;
+  
+
           if (this.opType == 'UPDATE') {
+
             saveContent(this.form).then(response => {
               this.taskId = response.data.taskId;
               this.openProgress = true;
@@ -456,6 +464,7 @@ export default {
           } else {
             this.form.catalogId = this.catalogId;
             this.form.contentType = this.contentType;
+           
             addContent(this.form).then(response => {
               this.taskId = response.data.taskId;
               this.openProgress = true;

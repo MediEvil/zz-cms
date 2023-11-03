@@ -140,6 +140,10 @@ public class ContentDTO {
      * 下线时间
      */
     private LocalDateTime offlineDate;
+	/**
+	 * 上线时间
+	 */
+	private LocalDateTime onlineDate;
 
 	/**
 	 * 点赞数

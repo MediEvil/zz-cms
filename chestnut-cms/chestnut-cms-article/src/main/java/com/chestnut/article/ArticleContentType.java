@@ -83,7 +83,6 @@ public class ArticleContentType implements IContentType {
     @Override
     public IContent<?> readRequest(HttpServletRequest request) throws IOException {
         ArticleDTO dto = JacksonUtils.from(request.getInputStream(), ArticleDTO.class);
-
         CmsContent contentEntity;
         if (dto.getOpType() == ContentOpType.UPDATE) {
             contentEntity = this.contentMapper.selectById(dto.getContentId());

@@ -1,9 +1,6 @@
 package com.chestnut.contentcore.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.chestnut.common.db.domain.BaseEntityWithLogicDelete;
@@ -209,7 +206,14 @@ public class CmsContent extends BaseEntityWithLogicDelete {
     /**
      * 下线时间
      */
+    @TableField(updateStrategy = FieldStrategy.IGNORED) // 设置字段策略为：忽略判断
     private LocalDateTime offlineDate;
+
+    /**
+     * 上线时间
+     */
+    @TableField(updateStrategy = FieldStrategy.IGNORED) // 设置字段策略为：忽略判断
+    private LocalDateTime onlineDate;
 
     /**
      * 点赞数
