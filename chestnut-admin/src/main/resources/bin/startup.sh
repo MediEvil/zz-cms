@@ -1,6 +1,6 @@
 #!/bin/sh
 # ./startup.sh start 启动 stop 停止 restart 重启 status 状态
-AppName=chestnut=admin.jar
+AppName=chestnut-admin.jar
 
 # JVM参数
 JVM_OPTS="-Dname=$AppName  -Duser.timezone=Asia/Shanghai -Xms512m -Xmx1024m -XX:MetaspaceSize=128m -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError -XX:+PrintGCDateStamps  -XX:+PrintGCDetails -XX:NewRatio=1 -XX:SurvivorRatio=30 -XX:+UseParallelGC -XX:+UseParallelOldGC"
@@ -26,7 +26,8 @@ function start()
 	if [ x"$PID" != x"" ]; then
 	    echo "$AppName is running..."
 	else
-		nohup java $JVM_OPTS -jar $AppName --spring.config.location=application-prod.yml > /dev/null 2>&1 &
+		nohup java -jar $AppName --spring.config.location=application-test.yml > nohup.out &
+#    nohup java $JVM_OPTS -jar $AppName --spring.config.location=application-test.yml > /dev/null 2>&1 &
 		echo "Start $AppName success..."
 	fi
 }
