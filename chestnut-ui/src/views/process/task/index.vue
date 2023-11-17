@@ -115,11 +115,10 @@ export default {
     this.getList();
   },
   methods: {
-    /** 查询请假列表 */
+    /** 查询列表 */
     getList() {
       this.loading = true;
       list(this.queryParams).then(response => {
-        console.log(response.data.rows);
         this.tastList = response.data.rows;
         this.total = Number(response.data.total);
         this.loading = false;

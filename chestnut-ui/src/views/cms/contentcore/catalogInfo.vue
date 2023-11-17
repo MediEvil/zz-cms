@@ -23,8 +23,8 @@
         </el-dropdown>
       </el-col>
       <el-col :span="1.5">
-        <el-button plain type="warning" :icon="catalogVisible ? 'el-icon-circle-close' : 'el-icon-circle-check'" size="mini"
-          :disabled="!this.catalogId" v-hasPermi="[$p('Catalog:ShowHide:{0}', [catalogId])]"
+        <el-button plain type="warning" :icon="catalogVisible ? 'el-icon-circle-close' : 'el-icon-circle-check'"
+          size="mini" :disabled="!this.catalogId" v-hasPermi="[$p('Catalog:ShowHide:{0}', [catalogId])]"
           @click="handleChangeVisible">{{ catalogVisible ? $t("Common.Hide") : $t("Common.Show") }}</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -105,15 +105,15 @@
 
 
         <el-form-item label="流程名称">
-          <el-input v-model="form_info.approveName" @focus="handleFocus()"  clearable @clear="handleClear()"/>
+          <el-input v-model="form_info.approveName" @focus="handleFocus()" clearable @clear="handleClear()" />
         </el-form-item>
 
       </el-card>
 
-      <el-dialog title="流程名称" :visible.sync="open2" width="60%" append-to-body style="margin-top: 10vh;">
-        <siteSearch ref="siteSearch" @changeParent="changeList"></siteSearch>
+      <el-dialog title="流程名称" :visible.sync="openProcessSearch" width="60%" append-to-body style="margin-top: 10vh;">
+        <processSearch ref="processSearch" @changeParent="changeList"></processSearch>
         <div slot="footer" class="dialog-footer">
-          <el-button @click="open2 = false">取 消</el-button>
+          <el-button @click="openProcessSearch = false">取 消</el-button>
         </div>
       </el-dialog>
 
@@ -218,7 +218,7 @@ import CMSTemplateSelector from '@/views/cms/contentcore/templateSelector';
 import CMSProgress from '@/views/components/Progress';
 import CMSLogoView from '@/views/cms/components/LogoView';
 import CMSEXModelEditor from '@/views/cms/components/EXModelEditor';
-import siteSearch from './siteSearch';
+import processSearch from './processSearch';
 
 
 export default {
@@ -230,7 +230,7 @@ export default {
     'cms-content-selector': CMSContentSelector,
     'cms-progress': CMSProgress,
     "cms-logo-view": CMSLogoView,
-    siteSearch
+    processSearch
 
   },
   dicts: ['CMSStaticSuffix', 'CMSContentStatus'],
@@ -252,7 +252,7 @@ export default {
   data() {
     return {
       // 遮罩层
-      open2: false,
+      openProcessSearch: false,
       loading: false,
       activeName: 'basicInfo',
       openCatalogSelector: false,
@@ -316,9 +316,9 @@ export default {
   methods: {
 
     handleFocus() {
-      this.open2 = true
+      this.openProcessSearch = true
       this.$nextTick(() => {
-        this.$refs['siteSearch'].getList()
+        this.$refs['processSearch'].getList()
       })
     },
     handleClear() {
@@ -326,7 +326,7 @@ export default {
       this.form_info.approveName = null
     },
     changeList(childData) {
-      this.open2 = false
+      this.openProcessSearch = false
       this.form_info.approveId = childData.id
       this.form_info.approveName = childData.name
     },

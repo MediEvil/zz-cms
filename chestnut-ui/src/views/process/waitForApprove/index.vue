@@ -29,7 +29,7 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
 
-          <el-button size="mini" type="text" icon="el-icon-edit" @click="historyFory(scope.row)">审批详情
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="historyDeatil(scope.row)">审批详情
           </el-button>
 
         </template>
@@ -111,7 +111,7 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询请假列表 */
+    /** 查询列表 */
     getList() {
       this.loading = true
       list(this.queryParams).then(response => {
@@ -140,8 +140,7 @@ export default {
       this.handleQuery()
     },
     /** 审批详情 */
-    historyFory(row) {
-      console.log(row);
+    historyDeatil(row) {
       this.historyList = row.historyList
       this.open = true
     },

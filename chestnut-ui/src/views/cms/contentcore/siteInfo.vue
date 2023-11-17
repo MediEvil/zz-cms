@@ -151,10 +151,10 @@
     </el-dialog>
 
 
-    <el-dialog title="流程名称" :visible.sync="open2" width="60%" append-to-body style="margin-top: 10vh;">
-      <siteSearch ref="siteSearch" @changeParent="changeList"></siteSearch>
+    <el-dialog title="流程名称" :visible.sync="openProcessSearch" width="60%" append-to-body style="margin-top: 10vh;">
+      <processSearch ref="processSearch" @changeParent="changeList"></processSearch>
       <div slot="footer" class="dialog-footer">
-        <el-button @click="open2 = false">取 消</el-button>
+        <el-button @click="openProcessSearch = false">取 消</el-button>
       </div>
     </el-dialog>
 
@@ -174,7 +174,7 @@ import CMSTemplateSelector from '@/views/cms/contentcore/templateSelector';
 import CMSProgress from '@/views/components/Progress';
 import CMSLogoView from '@/views/cms/components/LogoView';
 import CMSEXModelEditor from '@/views/cms/components/EXModelEditor';
-import siteSearch from './siteSearch';
+import processSearch from './processSearch.vue';
 
 export default {
   name: "CMSSiteInfo",
@@ -183,7 +183,7 @@ export default {
     'cms-progress': CMSProgress,
     "cms-logo-view": CMSLogoView,
     "cms-exmodel-editor": CMSEXModelEditor,
-    siteSearch
+    processSearch
   },
   dicts: ['CMSStaticSuffix'],
   computed: {
@@ -207,7 +207,7 @@ export default {
       progressTitle: "",
       // 是否显示弹出层
       open: false,
-      open2: false,
+      openProcessSearch: false,
       // 上传参数
       upload: {
         // 是否禁用上传
@@ -257,9 +257,9 @@ export default {
   methods: {
 
     handleFocus() {
-      this.open2 = true
+      this.openProcessSearch = true
       this.$nextTick(() => {
-        this.$refs['siteSearch'].getList()
+        this.$refs['processSearch'].getList()
       })
     },
     handleClear() {
@@ -267,7 +267,7 @@ export default {
       this.form_info.approveName = null
     },
     changeList(childData) {
-      this.open2 = false
+      this.openProcessSearch = false
       this.form_info.approveId = childData.id
       this.form_info.approveName = childData.name
     },

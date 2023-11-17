@@ -46,7 +46,7 @@
 
       <el-table-column label="类型" align="center" prop="type">
         <template slot-scope="scope">
-          <span>{{ scope.row.type == 0 ? '审批通过后立即发布' : '审批通过后立待发布' }}</span>
+          <span>{{ scope.row.type == 0 ? '审批完成后发布' : '审批完成后待发布' }}</span>
         </template>
       </el-table-column>
 
@@ -136,7 +136,6 @@ export default {
     getList() {
       this.loading = true;
       list(this.queryParams).then(response => {
-        // console.log(response)
         this.listData = response.data.rows;
         this.total = Number(response.data.total);
         this.loading = false;
@@ -161,7 +160,6 @@ export default {
     },
     // 点击修改
     handleChange(row) {
-      // console.log(row.id);
       this.open = true
       this.title = '修改流程'
       this.$nextTick(() => {
@@ -172,12 +170,10 @@ export default {
     // 提交
     submitFileForm() {
       let inputData = this.$refs['viewList'].checkInput()
-      // console.log('inputData', inputData);
       if (inputData.flag) {
         if (inputData.approveId == null) {
           this.open = false
           addList(inputData.form).then((res) => {
-            // console.log(res)
             if (res.code == 200) {
               this.$modal.msgSuccess('新增成功');
               this.getList();
@@ -188,7 +184,6 @@ export default {
         } else {
           this.open = false
           editList(inputData.form).then((res) => {
-            // console.log(res)
             if (res.code == 200) {
               this.$modal.msgSuccess('修改成功');
               this.getList();

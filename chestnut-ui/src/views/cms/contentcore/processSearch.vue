@@ -12,7 +12,7 @@
                         <li v-for="(item, index) in searchList" :key="item.id" class="infinite-list-item"
                             @click="chooseList(item)">
                             <div class="order">{{ index }}</div>
-                            <div class="companyName">{{ item.approveName }}</div>
+                            <div class="name">{{ item.approveName }}</div>
                             <div class="level">{{ item.approveLevel }}审</div>
                             <div>选择</div>
                         </li>
@@ -29,7 +29,7 @@ import { list } from "@/api/process/definition";
 
 
 export default {
-    name: 'siteSearch',
+    name: 'processSearch',
     data() {
         return {
             searchList: [],
@@ -44,7 +44,6 @@ export default {
     methods: {
         getList() {
             list(this.queryParams).then((res) => {
-                console.log(res);
                 this.searchList = res.data.rows
             })
         },
@@ -52,7 +51,6 @@ export default {
             this.getList()
         },
         chooseList(chooseInfo) {
-            console.log('选择', chooseInfo)
             let childData = {
                 id: chooseInfo.id,
                 name: chooseInfo.approveName,
@@ -89,7 +87,7 @@ export default {
             width: 50px;
         }
 
-        .companyName {
+        .name {
             flex: 1;
             text-align: center;
         }

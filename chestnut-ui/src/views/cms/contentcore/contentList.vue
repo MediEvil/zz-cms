@@ -87,6 +87,8 @@
         </el-dropdown>
       </el-col>
     </el-row>
+
+
     <el-row>
       <el-form :model="queryParams" ref="queryForm" size="small" class="el-form-search" style="text-align:left;"
         :inline="true">
@@ -104,8 +106,16 @@
           <el-form-item prop="status">
             <el-select v-model="queryParams.status" :placeholder="$t('CMS.Content.Status')" clearable
               style="width: 110px">
+
+
+              
+
               <el-option v-for="dict in dict.type.CMSContentStatus" :key="dict.value" :label="dict.label"
                 :value="dict.value" />
+
+
+
+
             </el-select>
           </el-form-item>
           <el-form-item>
@@ -136,6 +146,7 @@
       </el-form>
     </el-row>
 
+
     <el-table v-loading="loading" ref="tableContentList" size="small" :data="contentList" :height="tableHeight"
       :max-height="tableMaxHeight" @row-click="handleRowClick" @cell-dblclick="handleEdit"
       @selection-change="handleSelectionChange">
@@ -163,7 +174,7 @@
       <el-table-column :label="$t('CMS.Content.Status')" align="center" width="110">
         <template slot-scope="scope">
           <!-- <dict-tag :options="dict.type.CMSContentStatus" :value="scope.row.status" /> -->
-          <span v-if="scope.row.status == 0" style="color:#909399">出稿</span>
+          <span v-if="scope.row.status == 0" style="color:#909399">初稿</span>
           <span v-if="scope.row.status == 20" style="color:#409EFF">待发布</span>
           <span v-if="scope.row.status == 30" style="color:#67C23A">已发布</span>
           <span v-if="scope.row.status == 40" style="color:#F56C6C">已下线</span>
@@ -197,11 +208,11 @@
             @click="handleApprove(scope.row)">提交审批</el-button>
 
 
-          <el-dropdown size="small" >
+          <el-dropdown size="small">
             <el-link :underline="true" class="row-more-btn" icon="el-icon-more"></el-link>
             <el-dropdown-menu slot="dropdown">
               <el-dropdown-item icon="el-icon-edit" @click.native="handleEdit(scope.row)"
-                :disabled="(scope.row.status == 20 || scope.row.status == 30 || scope.row.status == 70)">{{
+                :disabled="(scope.row.status == 70)">{{
                   $t('Common.Edit')
                 }}</el-dropdown-item>
               <el-dropdown-item icon="el-icon-delete" @click.native="handleDelete(scope.row)">{{ $t('Common.Delete')
@@ -360,10 +371,8 @@ export default {
 
         if (this.contentList.length > 0 && this.contentList[0].approveId !== undefined) {
           this.approveButton = true
-          // console.log('按钮显示', this.approveButton);
         } else {
           this.approveButton = false
-          // console.log('按钮隐藏', this.approveButton);
         }
       });
     },
@@ -407,10 +416,20 @@ export default {
         this.$modal.msgError(this.$t("CMS.Content.SelectCatalogFirst"));
         return;
       }
-      this.openEditor(this.catalogId, 0, this.addContentType);
+      let id
+      if (this.contentList.length > 0 && this.contentList[0].approveId !== undefined) {
+        id = this.contentList[0].approveId
+      } else {
+        id = 0
+      }
+      this.openEditor(this.catalogId, 0, this.addContentType, id);
     },
+
     handleEdit(row) {
-      this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId);
+      // 待审批 状态不可以进入到修改页面
+      if (row.status != 70) {
+        this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId);
+      }
     },
 
     openEditor(catalogId, contentId, contentType, approveId = 0) {
@@ -436,7 +455,6 @@ export default {
       }).catch(function () { });
     },
     handlePublish(row) {
-
 
       const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId);
       if (contentIds.length == 0) {
@@ -602,23 +620,22 @@ export default {
 
     handleApprove(row) {
 
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+      const approveIds = row.approveId ? [row.approveId] : this.selectedRows.map(item => item.approveId);
       let data = []
-
-      if (this.selectedRows.length > 0) {
-        this.selectedRows.map((item, index) => {
+      if (contentIds.length > 0) {
+        for (let i = 0; i < contentIds.length; i++) {
           data.push({
-            contentId: item.contentId,
-            approveId: item.approveId,
+            contentId: contentIds[i],
+            approveId: approveIds[i],
           })
-        })
+        }
       } else {
-        data.push({
-          contentId: row.contentId,
-          approveId: row.approveId,
-        })
+        data = [{
+          contentId: contentIds,
+          approveId: approveIds,
+        }]
       }
-      // console.log(data);
-      console.log(data);
       toSubmitApprove(data).then(response => {
         this.$modal.msgSuccess('提交审批成功');
         this.loadContentList();

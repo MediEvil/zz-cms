@@ -79,12 +79,12 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="流程名称" :visible.sync="open2" width="60%" append-to-body style="margin-top: 10vh;">
+    <el-dialog title="流程名称" :visible.sync="openProcessSearch" width="60%" append-to-body style="margin-top: 10vh;">
 
-      <siteSearch ref="siteSearch" @changeParent="changeList"></siteSearch>
+      <processSearch ref="processSearch" @changeParent="changeList"></processSearch>
 
       <div slot="footer" class="dialog-footer">
-        <el-button @click="open2 = false">取 消</el-button>
+        <el-button @click="openProcessSearch = false">取 消</el-button>
       </div>
     </el-dialog>
 
@@ -98,19 +98,19 @@
 <script>
 import { delSite, addSite, listSite, publishSite } from "@/api/contentcore/site";
 import CMSProgress from '@/views/components/Progress';
-import siteSearch from './siteSearch';
+import processSearch from './processSearch.vue';
 
 
 export default {
   name: "Site",
   components: {
     'cms-progress': CMSProgress,
-    siteSearch
+    processSearch
   },
   data() {
     return {
       open: false,
-      open2: false,
+      openProcessSearch: false,
       siteList: undefined,
       siteListLoading: true,
       siteTotal: 0,
@@ -145,13 +145,13 @@ export default {
   methods: {
 
     handleFocus() {
-      this.open2 = true
+      this.openProcessSearch = true
       this.$nextTick(() => {
-        this.$refs['siteSearch'].getList()
+        this.$refs['processSearch'].getList()
       })
     },
     changeList(childData) {
-      this.open2 = false
+      this.openProcessSearch = false
       this.form.approveId = childData.id
       this.form.approveName = childData.name
     },

@@ -40,6 +40,8 @@ public class SecurityConfig {
         successHandler.setDefaultTargetUrl(this.adminServer.path("/"));
 
         http.authorizeHttpRequests((authorizeRequests) -> authorizeRequests //
+                .requestMatchers(new AntPathRequestMatcher(adminServer.path("/cms/content/upAndDownPages")))
+                .permitAll()
                 .requestMatchers(new AntPathRequestMatcher(this.adminServer.path("/assets/**")))
                 .permitAll()
                 .requestMatchers(new AntPathRequestMatcher(this.adminServer.path("/actuator/info")))

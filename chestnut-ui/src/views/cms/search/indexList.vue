@@ -4,35 +4,21 @@
       <el-col :span="12" class="mb12">
         <el-row :gutter="10">
           <el-col :span="1.5">
-            <el-button 
-              type="danger"
-              icon="el-icon-delete"
-              size="mini"
-              :disabled="multiple"
-              @click="handleDelete">{{ $t("Common.Delete") }}</el-button>
+            <el-button type="danger" icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete">{{
+              $t("Common.Delete") }}</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button 
-              icon="el-icon-refresh"
-              size="mini"
-              @click="handleRebuildIndex">{{ $t('CMS.ESIndex.RebuildAll') }}</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="handleRebuildIndex">{{ $t('CMS.ESIndex.RebuildAll')
+            }}</el-button>
           </el-col>
         </el-row>
       </el-col>
       <el-col :span="12">
-        <el-form 
-          :model="queryParams"
-          ref="queryForm"
-          :inline="true"
-          size="mini"
-          class="el-form-search">
+        <el-form :model="queryParams" ref="queryForm" :inline="true" size="mini" class="el-form-search">
           <el-form-item prop="contentType">
-            <el-select v-model="queryParams.contentType" :placeholder="$t('CMS.ContentCore.ContentType')" clearable style="width: 120px">
-              <el-option 
-                v-for="ct in contentTypeOptions"
-                :key="ct.id"
-                :label="ct.name"
-                :value="ct.id" />
+            <el-select v-model="queryParams.contentType" :placeholder="$t('CMS.ContentCore.ContentType')" clearable
+              style="width: 120px">
+              <el-option v-for="ct in contentTypeOptions" :key="ct.id" :label="ct.name" :value="ct.id" />
             </el-select>
           </el-form-item>
           <el-form-item prop="query">
@@ -44,13 +30,8 @@
           </el-form-item>
           <el-form-item>
             <el-button-group>
-              <el-button 
-                type="primary"
-                icon="el-icon-search"
-                @click="handleQuery">{{ $t("Common.Search") }}</el-button>
-              <el-button 
-                icon="el-icon-refresh"
-                @click="resetQuery">{{ $t("Common.Reset") }}</el-button>
+              <el-button type="primary" icon="el-icon-search" @click="handleQuery">{{ $t("Common.Search") }}</el-button>
+              <el-button icon="el-icon-refresh" @click="resetQuery">{{ $t("Common.Reset") }}</el-button>
             </el-button-group>
           </el-form-item>
         </el-form>
@@ -66,7 +47,8 @@
           <span v-html="scope.row.title"></span>
         </template>
       </el-table-column>
-      <el-table-column :label="$t('CMS.Content.ContentType')" width="110" align="center" prop="contentType" :formatter="contentTypeFormat" />
+      <el-table-column :label="$t('CMS.Content.ContentType')" width="110" align="center" prop="contentType"
+        :formatter="contentTypeFormat" />
       <el-table-column :label="$t('CMS.Content.Status')" width="110" align="center">
         <template slot-scope="scope">
           <el-tag :type="statusTagType(scope.row.status)">{{ statusFormat(scope.row, 'status') }}</el-tag>
@@ -85,31 +67,18 @@
       <el-table-column label="_score" align="left" prop="hitScore" width="70" :show-overflow-tooltip="true" />
       <el-table-column :label="$t('Common.Operation')" align="center" width="180" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button 
-            type="text"
-            icon="el-icon-search"
-            size="small"
-            @click="handleShowDetail(scope.row)">{{ $t("Common.Details") }}</el-button>
-          <el-button 
-            type="text"
-            icon="el-icon-delete"
-            size="small"
-            @click="handleDelete(scope.row)">{{ $t("Common.Delete") }}</el-button>
+          <el-button type="text" icon="el-icon-search" size="small" @click="handleShowDetail(scope.row)">{{
+            $t("Common.Details") }}</el-button>
+          <el-button type="text" icon="el-icon-delete" size="small" @click="handleDelete(scope.row)">{{
+            $t("Common.Delete") }}</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total>0"
-                :total="total"
-                :page.sync="queryParams.pageNum"
-                :limit.sync="queryParams.pageSize"
-                @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+      @pagination="getList" />
 
     <!-- 添加或修改资源对话框 -->
-    <el-dialog 
-      :title="$t('CMS.ESIndex.IndexDetails')"
-      :visible.sync="open"
-      width="960px"
-      append-to-body>
+    <el-dialog :title="$t('CMS.ESIndex.IndexDetails')" :visible.sync="open" width="960px" append-to-body>
       <el-row :gutter="15" class="data_row" v-for="(value, key, index) in showData" :key="index">
         <el-col :span="4" class="data_row_left">
           {{ key }}
@@ -119,13 +88,13 @@
           <span v-else>{{ value }}</span>
         </el-col>
       </el-row>
-      <div slot="footer"
-           class="dialog-footer">
+      <div slot="footer" class="dialog-footer">
         <el-button @click="cancel">{{ $t('Common.Close') }}</el-button>
       </div>
     </el-dialog>
     <!-- 进度条 -->
-    <cms-progress :title="$t('CMS.ESIndex.ProgressTitle')" :open.sync="openProgress" :taskId="taskId" @close="handleProgressClose"></cms-progress>
+    <cms-progress :title="$t('CMS.ESIndex.ProgressTitle')" :open.sync="openProgress" :taskId="taskId"
+      @close="handleProgressClose"></cms-progress>
   </div>
 </template>
 <script>
@@ -139,7 +108,7 @@ export default {
   components: {
     'cms-progress': CMSProgress
   },
-  data () {
+  data() {
     return {
       // 遮罩层
       loading: true,
@@ -173,7 +142,7 @@ export default {
       form: {}
     };
   },
-  created () {
+  created() {
     getContentTypes().then(response => {
       this.contentTypeOptions = response.data;
       this.addContentType = this.contentTypeOptions[0].id;
@@ -181,7 +150,7 @@ export default {
     this.getList();
   },
   methods: {
-    getList () {
+    getList() {
       this.loading = true;
       getContentIndexList(this.queryParams).then(response => {
         this.contentList = response.data.rows;
@@ -189,10 +158,10 @@ export default {
         this.loading = false;
       });
     },
-    isHtmlField (key) {
+    isHtmlField(key) {
       return key == 'title' || key == 'fullText';
     },
-    contentTypeFormat (row, column) {
+    contentTypeFormat(row, column) {
       var hitValue = [];
       this.contentTypeOptions.forEach(ct => {
         if (ct.id == ('' + row.contentType)) {
@@ -202,15 +171,16 @@ export default {
       });
       return hitValue;
     },
-    handleQuery () {
+    handleQuery() {
       this.queryParams.pageNum = 1;
       this.getList();
     },
-    resetQuery () {
+    resetQuery() {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    statusFormat (row, column) {
+    statusFormat(row, column) {
+      console.log(111111111111111111, row, colum);
       return this.selectDictLabel(this.dict.type.CMSContentStatus, row[column]);
     },
     statusTagType(status) {
@@ -223,7 +193,7 @@ export default {
       }
       return "";
     },
-    handleSelectionChange (selection) {
+    handleSelectionChange(selection) {
       this.ids = selection.map(item => item.contentId)
       this.single = selection.length != 1
       this.multiple = !selection.length
@@ -232,11 +202,11 @@ export default {
       this.showData = row;
       this.open = true;
     },
-    cancel () {
+    cancel() {
       this.open = false;
     },
-    handleDelete (row) {
-      const contentIds = row.contentId ? [ row.contentId ] : this.ids;
+    handleDelete(row) {
+      const contentIds = row.contentId ? [row.contentId] : this.ids;
       this.$modal.confirm(this.$t('Common.ConfirmDelete')).then(function () {
         return deleteContentIndex(contentIds);
       }).then(() => {
@@ -264,6 +234,7 @@ export default {
 .data_row {
   line-height: 28px;
 }
+
 .data_row_left {
   font-weight: 600;
   text-align: right;

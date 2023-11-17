@@ -7,18 +7,22 @@
           }}</el-button>
 
 
-          <!-- <el-button plain type="primary" v-if="!buttonShow" size="mini" icon="el-icon-timer" @click="handleToPublish">{{
-            $t('CMS.ContentCore.ToPublish') }}</el-button>
-          <el-button plain type="primary" v-if="!buttonShow" size="mini" icon="el-icon-s-promotion"
-            @click="handlePublish">{{
-              $t('CMS.ContentCore.Publish') }}</el-button> -->
-
-
-          <el-button plain type="primary" v-if="buttonShow" size="mini" icon="el-icon-timer"
+          <el-button plain type="primary" v-if="buttonShow1" size="mini" icon="el-icon-timer"
             @click="handleApprove()">提交审批</el-button>
 
-          <el-button plain type="primary" v-if="!buttonShow" size="mini" icon="el-icon-timer"
+          <el-button plain type="primary" v-if="buttonShow2" size="mini" icon="el-icon-timer"
             @click="handleFixed()">提交审批(修改)</el-button>
+
+
+
+          <el-button plain type="primary" v-if="buttonShow3" size="mini" icon="el-icon-timer" @click="handleToPublish">{{
+            $t('CMS.ContentCore.ToPublish') }}</el-button>
+          <el-button plain type="primary" v-if="buttonShow3" size="mini" icon="el-icon-s-promotion"
+            @click="handlePublish">{{
+              $t('CMS.ContentCore.Publish') }}</el-button>
+
+
+
 
 
           <el-button plain type="primary" size="mini" @click="handlePreview"><svg-icon icon-class="eye-open"
@@ -162,14 +166,28 @@
                     <el-date-picker v-model="form.publishDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
                       style="width:195px;" />
                   </el-form-item>
+
+                  <!-- 上线下线时间 -->
+
                   <el-form-item label="上线时间" prop="onlineDate">
-                    <el-date-picker v-model="form.onlineDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime" style="width:195px;" />
+                    <el-date-picker v-model="form.onlineDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
+                      style="width:195px;"  />
                   </el-form-item>
+
                   <el-form-item :label="$t('CMS.Content.OfflineDate')" prop="offlineDate">
-                    <el-date-picker v-model="form.offlineDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
+                    <el-date-picker v-model="form.offlineDate" value-format="yyyy-MM-dd HH:mm:ss" @change="handleChange(form.offlineDate)" type="datetime"
                       style="width:195px;" />
                   </el-form-item>
-                
+
+                  <!-- <el-form-item label="时间" prop="offlineDate">
+                    <el-date-picker v-model="form.offlineDate" type="datetimerange"  range-separator="至"
+                      start-placeholder="开始日期" end-placeholder="结束日期" @change="handleChange(form.offlineDate)">
+                    </el-date-picker>
+                  </el-form-item> -->
+
+
+
+
                   <el-form-item :label="$t('CMS.Content.StaticPath')">
                     <el-input v-model="form.staticPath" />
                   </el-form-item>
@@ -305,28 +323,60 @@ export default {
       selectExTemplate: false,
       publishAfterSave: false,
       toPublishAfterSave: false,
-      buttonShow: false
+      buttonShow1: false,
+      buttonShow2: false,
+      buttonShow3: false,
     };
   },
   created() {
     this.initData();
 
-    console.log(this.$route.query.approveId);
-    //  如果approveId不等于0，说明是来修改的
-    if (this.$route.query.approveId == 0) {
-      this.buttonShow = true
+
+    //  如果contentId不等于0，说明是来修改的
+    // if (this.$route.query.approveId == 0 && this.$route.query.approveId ==) {
+    //   this.buttonShow1 = true
+    // } else {
+    //   this.buttonShow1 = false
+    // }
+
+    // //  如果approveId不等于0，说明已经绑定流程定义了，需要显示待发布和发布
+    // if (this.$route.query.approveId == 0) {
+    //   this.buttonShow2 = true
+    // } else {
+    //   this.buttonShow2 = false
+    // }
+
+    // buttonShow1 提交审批 新增
+    // buttonShow2 提交审批 修改
+    // buttonShow3 待发布和发布
+    if (this.$route.query.approveId != 0) {
+      if (this.$route.query.id != 0) {
+        this.buttonShow2 = true
+        this.buttonShow1 = false
+        this.buttonShow3 = false
+      } else {
+        this.buttonShow1 = true
+        this.buttonShow2 = false
+        this.buttonShow3 = false
+      }
     } else {
-      this.buttonShow = false
+      this.buttonShow3 = true
+      this.buttonShow1 = false
+      this.buttonShow2 = false
     }
   },
   methods: {
+
+
+    handleChange(val) {
+      console.log(val);
+    },
     handleTabClick(tab, event) {
     },
     toggleOtherTitle() {
       this.showOtherTitle = !this.showOtherTitle;
     },
     onEditorReady(editor) {
-      // console.log("ckeditor", "onready");
       // 设置下编辑器最小高度
       editor.editing.view.change(writer => {
         writer.setStyle('min-height', '800px', editor.editing.view.document.getRoot());
@@ -367,9 +417,7 @@ export default {
 
     handleGoBack() {
       const that = this;
-      console.log(this.isFormChanged());
       if (this.isFormChanged()) {
-        console.log('if');
         this.$confirm(this.$t('CMS.Content.CloseContentEditorTip'), this.$t('Common.SystemTip'), {
           confirmButtonText: this.$t('Common.Confirm'),
           cancelButtonText: this.$t('Common.Cancel'),
@@ -379,7 +427,6 @@ export default {
           that.$tab.closeOpenPage(obj);
         })
       } else {
-        console.log('else');
         const obj = { path: "/configs/content" };
         this.$tab.closeOpenPage(obj);
       }
@@ -432,7 +479,6 @@ export default {
       this.openTemplateSelector = false;
     },
     handleSetLogo(path, src) {
-      console.log(path, src)
       this.$set(this.form, "logoSrc", src);
       this.form.logo = path;
     },
@@ -442,7 +488,6 @@ export default {
     /** 提交 */
     handleSave: function () {
       this.$refs["form"].validate(valid => {
-        console.log('==============',this.form)   
         if (valid) {
           this.form.template = {};
           this.publishPipeProps.map(item => {
@@ -452,7 +497,7 @@ export default {
             this.form.params = this.$refs.EXModelEditor.getDatas();
           }
           this.form.opType = this.opType;
-  
+
 
           if (this.opType == 'UPDATE') {
 
@@ -464,7 +509,7 @@ export default {
           } else {
             this.form.catalogId = this.catalogId;
             this.form.contentType = this.contentType;
-           
+
             addContent(this.form).then(response => {
               this.taskId = response.data.taskId;
               this.openProgress = true;
@@ -474,7 +519,7 @@ export default {
         }
       });
     },
-
+    // 
     handleToPublish() {
       if (this.opType == 'ADD' || this.isFormChanged()) {
         this.handleSave();
@@ -483,6 +528,17 @@ export default {
       }
       this.doToPublishContent();
     },
+
+    handlePublish() {
+      if (this.opType == 'ADD' || this.isFormChanged()) {
+        this.handleSave();
+        this.toPublishAfterSave = true;
+        return;
+      }
+      this.doToPublishContent();
+    },
+
+
     doToPublishContent() {
       toPublishContent([this.form.contentId]).then(response => {
         this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'));
@@ -492,7 +548,6 @@ export default {
     // 修改的提交
     handleFixed() {
       if (this.opType == 'ADD' || this.isFormChanged()) {
-        console.log('修改', this.opType);
 
         this.handleSave();
         this.publishAfterSave = true;
@@ -504,7 +559,6 @@ export default {
     // 新增的提交
     handleApprove() {
       if (this.opType == 'ADD' || this.isFormChanged()) {
-        console.log('新增', this.opType);
 
         this.handleSave();
         this.publishAfterSave = true;
@@ -513,13 +567,11 @@ export default {
       this.doPublishContent();
     },
 
-
     doPublishContent() {
       let data = [{
         contentId: this.form.contentId,
       }]
       toSubmitApprove(data).then(response => {
-        console.log(response);
         this.$modal.msgSuccess('提交审批成功');
         // this.loadContentList();
       });

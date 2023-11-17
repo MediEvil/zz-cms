@@ -59,12 +59,12 @@
 
 
 
-    <el-dialog title="流程名称" :visible.sync="open2" width="60%" append-to-body style="margin-top: 10vh;">
+    <el-dialog title="流程名称" :visible.sync="openProcessSearch" width="60%" append-to-body style="margin-top: 10vh;">
 
-      <siteSearch ref="siteSearch" @changeParent="changeList"></siteSearch>
+      <processSearch ref="processSearch" @changeParent="changeList"></processSearch>
 
       <div slot="footer" class="dialog-footer">
-        <el-button @click="open2 = false">取 消</el-button>
+        <el-button @click="openProcessSearch = false">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -73,14 +73,14 @@
 import { getCatalogTypes, getCatalogTreeData, addCatalog } from "@/api/contentcore/catalog";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
-import siteSearch from './siteSearch';
+import processSearch from './processSearch';
 
 
 export default {
   name: "CMSCatalogTree",
   components: {
     Treeselect,
-    siteSearch
+    processSearch
   },
   props: {
     newBtn: {
@@ -96,7 +96,7 @@ export default {
   },
   data() {
     return {
-      open2: false,
+      openProcessSearch: false,
       loading: false,
       // 是否显示新增栏目按钮
       showNewBtn: this.newBtn,
@@ -154,13 +154,13 @@ export default {
 
 
     handleFocus() {
-      this.open2 = true
+      this.openProcessSearch = true
       this.$nextTick(() => {
-        this.$refs['siteSearch'].getList()
+        this.$refs['processSearch'].getList()
       })
     },
     changeList(childData) {
-      this.open2 = false
+      this.openProcessSearch = false
       this.form.approveId = childData.id
       this.form.approveName = childData.name
     },

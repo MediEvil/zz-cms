@@ -17,10 +17,6 @@
                     </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                    <!-- <el-form-item v-for="(approveStepsDTO, index) in form.approveStepsDTOList" label="审批人" :key="index">
-                        <el-input v-model="approveStepsDTO.objectName" placeholder="请选择审批人" 
-                            size="small" />
-                    </el-form-item> -->
                     <el-form-item label="审核层级" prop="approveLevel">
                         <el-select v-model="form.approveLevel" placeholder="请选择审核层级" style="width: 100%;" @change="change">
                             <el-option v-for="item in options2" :key="item.value" :label="item.label" :value="item.value">
@@ -138,31 +134,9 @@ export default {
     created() {
 
     },
-    watch: {
-        // 'form.approveLevel': function (newVal, oldVal) {
-        //     // 通过父组件传递来的approveId，判断是否是修改
-        //     // console.log(this.approveId);
-        //     // console.log(newVal, oldVal)
-        //     if (this.approveId == null) {
-        //         this.form.approveStepsDTOList = []
-        //         for (let i = 0; i < newVal; i++) {
-        //             this.form.approveStepsDTOList.push({
-        //                 objectType: '0',
-        //                 objectId: '',
-        //                 objectLevel: i + 1,
-        //                 objectName: '111111'
-        //             })
-        //         }
-        //     }
-        // },
-    },
     methods: {
         change(newVal) {
             // 通过父组件传递来的approveId，判断是否是修改
-            // console.log(this.approveId);
-            // console.log(newVal, oldVal)
-            console.log(newVal)
-            console.log(this.approveId)
             // if (this.approveId == null) {
             this.form.approveStepsDTOList = []
             for (let i = 0; i < newVal; i++) {
@@ -173,15 +147,12 @@ export default {
                     objectName: ''
                 })
             }
-            console.log(this.form)
             // }
         },
         init(approveId) {
-            // console.log('父组件传递的', approveId);
             this.approveId = approveId
             if (approveId !== null) {
                 reviewList(approveId).then((res) => {
-                    // console.log(res);
                     this.form = res.data
                 })
             } else {
@@ -195,7 +166,6 @@ export default {
             }
         },
         handleFocus(index, item) {
-            console.log(index, item)
             this.parentType = {
                 type: item.objectType,
                 index: index
@@ -204,8 +174,7 @@ export default {
         },
         changeList(childData) {
             this.open = false
-            console.log('childData', childData);
-            console.log('test', this.form.approveStepsDTOList)
+
             this.form.approveStepsDTOList[childData.index].objectId = childData.id
             this.form.approveStepsDTOList[childData.index].objectName = childData.name
         },

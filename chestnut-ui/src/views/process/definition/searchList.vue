@@ -13,7 +13,7 @@
                         <li v-for="(item, index) in searchList" :key="item.id" class="infinite-list-item"
                             @click="chooseList(item)">
                             <div class="order">{{ index }}</div>
-                            <div class="companyName">{{ item.roleName }}</div>
+                            <div class="name">{{ item.roleName }}</div>
                             <div>选择</div>
                         </li>
                     </ul>
@@ -31,7 +31,7 @@
                         <li v-for="(item, index) in searchList" :key="item.id" class="infinite-list-item"
                             @click="chooseList(item)">
                             <div class="order">{{ index }}</div>
-                            <div class="companyName">{{ item.nickName }}</div>
+                            <div class="name">{{ item.nickName }}</div>
                             <div>选择</div>
                         </li>
                     </ul>
@@ -69,12 +69,10 @@ export default {
             immediate: true,   //
             deep: true,
             handler(val) {
-                console.log('父组件传递的参数', val);
                 this.parentData = {
                     index: val.index,
                     type: Number(val.type)
                 }
-                console.log('转换', Number(this.parentData.type));
                 if (Number(this.parentData.type) == 0) {
                     this.getUserList()
                 } else {
@@ -88,7 +86,6 @@ export default {
             roleList({
                 roleName: this.choose.roleName
             }).then((res) => {
-                // console.log(res);
                 this.searchList = res.data.rows
             })
         },
@@ -96,7 +93,6 @@ export default {
             userList({
                 nickName: this.choose.nickName
             }).then((res) => {
-                // console.log(res);
                 this.searchList = res.data.rows
             })
         },
@@ -108,7 +104,6 @@ export default {
             }
         },
         chooseList(chooseInfo) {
-            // console.log('选择', chooseInfo)
             let childData = {
                 id: '',
                 index: this.parentData.index,
@@ -155,7 +150,7 @@ export default {
             width: 50px;
         }
 
-        .companyName {
+        .name {
             flex: 1;
             text-align: center;
         }
