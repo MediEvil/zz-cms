@@ -4,21 +4,21 @@
 
 	<groupId>com.chestnut</groupId>
 	<artifactId>chestnut</artifactId>
-	<version>1.2.3</version>
+	<version>${revision}</version>
 	<packaging>pom</packaging>
 
 	<name>ZZCMS</name>
 	<description>中昭内容管理系统</description>
 
 	<properties>
-		<chestnut.version>1.2.3</chestnut.version>
+		<revision>1.2.4</revision>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<maven.compiler.source>17</maven.compiler.source>
 		<maven.compiler.target>17</maven.compiler.target>
 		<java.version>17</java.version>
 		<maven-jar-plugin.version>3.1.1</maven-jar-plugin.version>
-		<lombok.version>1.18.26</lombok.version>
+		<lombok.version>1.18.30</lombok.version>
 		<mysql.version>8.0.33</mysql.version>
 		<spring-boot.version>3.1.3</spring-boot.version>
 		<spring-boot-admin.version>3.1.5</spring-boot-admin.version>
@@ -308,119 +308,119 @@
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-common-core</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- Redis -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-common-redis</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- mybatisplus -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-common-datasource</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 安全 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-common-security</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 日志 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-common-log</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 静态化 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-common-staticize</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 存储 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-common-storage</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 瞎扩展 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-common-extend</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 代码生成 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-generator</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 系统模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-system</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 元数据模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-meta</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 			
 			<!-- 词汇基础模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-word</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 数据统计模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-stat</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 搜索模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-search</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 会员模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-member</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 			
 			<!-- 投票调查模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-vote</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 			
 			<!-- 评论模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-comment</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- CMS Modules Start -->
@@ -428,105 +428,105 @@
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-contentcore</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 文章 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-article</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 广告 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-advertisement</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 页面区块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-block</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 扩展模型 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-exmodel</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 图集 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-image</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 音视频集 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-media</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 友链 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-link</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 词汇 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-word</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- 内容索引 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-search</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 			
 			<!-- CMS评论模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-comment</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 			
 			<!-- CMS投票调查模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-vote</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 			
 			<!-- CMS访问统计模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-stat</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- CMS自定义表单模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-customform</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 
 			<!-- CMS会员扩展模块 -->
 			<dependency>
 				<groupId>com.chestnut</groupId>
 				<artifactId>chestnut-cms-member</artifactId>
-				<version>${chestnut.version}</version>
+				<version>${revision}</version>
 			</dependency>
 			<!-- CMS Modules End -->
 		</dependencies>

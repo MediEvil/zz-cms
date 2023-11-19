@@ -1,2 +1,2 @@
-Application Version: ${chestnut.version}
+Application Version: ${revision}
 Spring Boot Version: ${spring-boot.version}

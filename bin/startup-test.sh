@@ -1,5 +1,5 @@
 #!/bin/sh
-# ./startup.sh start 启动 stop 停止 restart 重启 status 状态
+# ./startup-test.sh start 启动 stop 停止 restart 重启 status 状态
 AppName=chestnut-admin.jar
 
 # JVM参数
@@ -19,6 +19,11 @@ then
     exit 1
 fi
 
+if [ "$2" != "" ];
+then
+    AppName=$2
+fi
+
 function start()
 {
     PID=`ps -ef |grep java|grep $AppName|grep -v grep|awk '{print $2}'`
@@ -27,7 +32,6 @@ function start()
 	    echo "$AppName is running..."
 	else
 		nohup java -jar $AppName --spring.config.location=application-test.yml > nohup.out &
-#    nohup java $JVM_OPTS -jar $AppName --spring.config.location=application-test.yml > /dev/null 2>&1 &
 		echo "Start $AppName success..."
 	fi
 }
