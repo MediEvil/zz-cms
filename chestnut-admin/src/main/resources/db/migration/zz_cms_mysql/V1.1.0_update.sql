@@ -161,4 +161,33 @@ ALTER TABLE cms_site ADD is_delete int DEFAULT 0 NULL COMMENT '逻辑删除（0�
 ALTER TABLE cms_publishpipe ADD source_dir varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '源文件夹路径';
 ALTER TABLE cms_publishpipe ADD dest_dir varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '目标文件夹路径';
 
+-- sys-menu增加菜单属性
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+VALUES(475046387515461, '审批流程', 0, 1, 'approve', NULL, NULL, 'N', 'Y', 'M', 'Y', '0', 'approve', 'clipboard', 'admin', '2023-10-24 10:28:44', 'admin', '2023-10-25 10:15:39', '');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+VALUES(475046974562373, '流程定义', 475046387515461, 1, 'process/definition', 'process/definition/index', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:define:view', 'cascader', 'admin', '2023-10-24 10:31:07', 'admin', '2023-10-30 16:20:40', '');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+VALUES(475047251263557, '待办事项', 475046387515461, 2, 'process/task', 'process/task/index', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:waitFromApprove:view', 'excel', 'admin', '2023-10-24 10:32:15', 'admin', '2023-10-30 16:20:49', '');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+VALUES(475047435132997, '历史流程', 475046387515461, 3, 'process/waitForApprove', 'process/waitForApprove/index', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:approveHistory:view', 'monitor', 'admin', '2023-10-24 10:33:00', 'admin', '2023-10-30 16:21:14', '');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+VALUES(477256751050821, '新增流程', 475046974562373, 0, '', NULL, NULL, 'N', 'Y', 'F', 'Y', '0', 'approve:define:add', '#', 'admin', '2023-10-30 16:22:43', '', NULL, '');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+VALUES(477256996794437, '冻结流程', 475046974562373, 1, '', NULL, NULL, 'N', 'Y', 'F', 'Y', '0', 'approve:define:freeze', '#', 'admin', '2023-10-30 16:23:43', '', NULL, '');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+VALUES(477257087565893, '删除流程', 475046974562373, 2, '', NULL, NULL, 'N', 'Y', 'F', 'Y', '0', 'approve:define:delete', '#', 'admin', '2023-10-30 16:24:06', '', NULL, '');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+VALUES(477257238093893, '修改流程', 475046974562373, 3, '', NULL, NULL, 'N', 'Y', 'F', 'Y', '0', 'approve:define:edit', '#', 'admin', '2023-10-30 16:24:42', '', NULL, '');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
+VALUES(477257594908741, '审批', 475047251263557, 0, '', NULL, NULL, 'N', 'Y', 'F', 'Y', '0', 'approve:waitFromApprove:doApprove', '#', 'admin', '2023-10-30 16:26:10', '', NULL, '');
+
 
