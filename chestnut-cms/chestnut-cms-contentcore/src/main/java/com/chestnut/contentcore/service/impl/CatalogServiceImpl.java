@@ -35,6 +35,7 @@ import com.chestnut.contentcore.mapper.CmsContentMapper;
 import com.chestnut.contentcore.perms.CatalogPermissionType;
 import com.chestnut.contentcore.service.ICatalogService;
 import com.chestnut.contentcore.service.ISiteService;
+import com.chestnut.contentcore.service.ISystemCommonService;
 import com.chestnut.contentcore.util.*;
 import com.chestnut.system.enums.PermissionOwnerType;
 import com.chestnut.system.fixed.dict.YesOrNo;
@@ -72,6 +73,8 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
 	private final AsyncTaskManager asyncTaskManager;
 
 	private final ICatalogApproveService catalogApproveService;
+
+	private final ISystemCommonService systemCommonService;
 
 	@Override
 	public CmsCatalog getCatalog(Long catalogId) {
@@ -153,6 +156,15 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
 		catalog.setPath(dto.getPath());
 		catalog.setCatalogType(dto.getCatalogType());
 		catalog.setTreeLevel(1);
+		//设置是否为信息公开栏目标识，若是，设置索引号规则
+		catalog.setInformationDisclosureFlag(dto.getInformationDisclosureFlag());
+		if (dto.getInformationDisclosureFlag().equals("Y")){
+			catalog.setIndexCode(dto.getIndexCode());
+			//新增系统通用表信息公开相关信息
+			if (!systemCommonService.findDisclosureSiteExist(dto.getSiteId())){
+				systemCommonService.saveDisclosureSiteValue(dto.getSiteId(), dto.getOperator());
+			}
+		}
 		String parentAncestors = StringUtils.EMPTY;
 		if (catalog.getParentId() > 0) {
 			CmsCatalog parentCatalog = this.getById(catalog.getParentId());
@@ -204,10 +216,15 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
 		Assert.isTrue(checkCatalogUnique, ContentCoreErrorCode.CONFLICT_CATALOG::exception);
 
 		//验证该栏目是否存在未完成的流程
-		boolean b = catalogApproveService.checkCannotEdit(dto.getCatalogId());
-		Assert.isTrue(b,() -> {
-			throw new RuntimeException("当前栏目存在正在进行的流程，无法修改");
-		});
+		LambdaQueryWrapper<CmsCatalogApprove> ccq = new LambdaQueryWrapper<>();
+		ccq.eq(CmsCatalogApprove::getCatalogId,dto.getCatalogId());
+		CmsCatalogApprove one = catalogApproveService.getOne(ccq);
+		if (Objects.nonNull(one) && !Objects.equals(one.getApproveId(),dto.getApproveId())){
+			boolean b = catalogApproveService.checkCannotEdit(dto.getCatalogId());
+			Assert.isTrue(b,() -> {
+				throw new RuntimeException("当前栏目存在正在进行的流程，无法修改");
+			});
+		}
 
 		String oldPath = catalog.getPath();
 		BeanUtils.copyProperties(dto, catalog);

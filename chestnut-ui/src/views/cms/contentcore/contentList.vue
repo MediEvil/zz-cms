@@ -174,13 +174,13 @@
       <el-table-column :label="$t('CMS.Content.Status')" align="center" width="110">
         <template slot-scope="scope">
           <!-- <dict-tag :options="dict.type.CMSContentStatus" :value="scope.row.status" /> -->
-          <span v-if="scope.row.status == 0" style="color:#909399">初稿</span>
-          <span v-if="scope.row.status == 20" style="color:#409EFF">待发布</span>
-          <span v-if="scope.row.status == 30" style="color:#67C23A">已发布</span>
-          <span v-if="scope.row.status == 40" style="color:#F56C6C">已下线</span>
-          <span v-if="scope.row.status == 60" style="color:#E6A23C">重新编辑</span>
-          <span v-if="scope.row.status == 70" style="color:#409EFF">待审批</span>
-          <span v-if="scope.row.status == 90" style="color:#F56C6C">审批驳回</span>
+          <el-tag v-if="scope.row.status == 0" type="info">初稿</el-tag>
+          <el-tag v-if="scope.row.status == 20">待发布</el-tag>
+          <el-tag v-if="scope.row.status == 30" type="success">已发布</el-tag>
+          <el-tag v-if="scope.row.status == 40" type="danger">已下线</el-tag>
+          <el-tag v-if="scope.row.status == 60" type="warning">重新编辑</el-tag>
+          <el-tag v-if="scope.row.status == 70">待审批</el-tag>
+          <el-tag v-if="scope.row.status == 90" type="danger">审批驳回</el-tag>
         </template>
       </el-table-column>
 

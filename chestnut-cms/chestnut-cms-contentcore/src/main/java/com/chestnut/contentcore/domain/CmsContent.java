@@ -177,6 +177,36 @@ public class CmsContent extends BaseEntityWithLogicDelete {
     private Long sortFlag;
 
     /**
+     * 引题
+     */
+    private String quoteTitle;
+
+    /**
+     * 链接标题
+     */
+    private String linkTitle;
+
+    /**
+     * 显示时间
+     */
+    private LocalDateTime displayTime;
+
+    /**
+     * 是否是政府信息公开类型信息，Y-是、N-否
+     */
+    private String informationDisclosureFlag;
+
+    /**
+     * 显示时间类型，0-创建时间、1-审核时间、2-发布时间、3-自定义
+     */
+    private Integer displayTimeType;
+
+    /**
+     * 公开索引号
+     */
+    private String publicIndex;
+
+    /**
      * 关键词
      */
     @TableField(typeHandler = JacksonTypeHandler.class)

@@ -135,6 +135,8 @@ public class VideoContentType implements IContentType {
 				}
 			});
 			vo = VideoAlbumVO.newInstance(contentEntity, list);
+			vo.setInformationDisclosureFlag(contentEntity.getInformationDisclosureFlag());
+			vo.setPublicIndex(contentEntity.getPublicIndex());
 			if (StringUtils.isNotEmpty(vo.getLogo())) {
 				vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(vo.getLogo()));
 			}

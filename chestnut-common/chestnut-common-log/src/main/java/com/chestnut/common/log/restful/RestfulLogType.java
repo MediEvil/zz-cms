@@ -134,7 +134,7 @@ public class RestfulLogType implements ILogType {
 				}
 			});
 		} catch (Exception ex) {
-			logger.error("Log.Restful.afterProceed: ", e.getMessage());
+			logger.error("Log.Restful.afterProceed: ", ex.getMessage());
 			ex.printStackTrace();
 		}
 	}

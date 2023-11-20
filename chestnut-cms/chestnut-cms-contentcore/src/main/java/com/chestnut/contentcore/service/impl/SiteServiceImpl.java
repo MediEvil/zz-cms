@@ -141,13 +141,18 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 		boolean checkSiteUnique = this.checkSiteUnique(dto.getName(), dto.getPath(), dto.getSiteId());
 		Assert.isTrue(checkSiteUnique, () -> CommonErrorCode.DATA_CONFLICT.exception("name", "path"));
 
-		//验证该站点是否存在未完成的流程
-		boolean b = siteApproveService.checkCannotEdit(dto.getSiteId());
-		Assert.isTrue(b,() -> {
-			throw new RuntimeException("当前站点存在正在审批的流程，无法修改");
-		});
-		CmsSite site = this.getById(dto.getSiteId());
+		//验证该站点是否是否修改流程，若修改，是否有正在进行的流程
+		LambdaQueryWrapper<CmsSiteApprove> csq = new LambdaQueryWrapper<>();
+		csq.eq(CmsSiteApprove::getSiteId,dto.getSiteId());
+		CmsSiteApprove one = siteApproveService.getOne(csq);
+		if (Objects.nonNull(one) && !Objects.equals(one.getApproveId(), dto.getApproveId())){
+			boolean b = siteApproveService.checkCannotEdit(dto.getSiteId());
+			Assert.isTrue(b,() -> {
+				throw new RuntimeException("当前站点存在正在审批的流程，无法修改");
+			});
+		}
 
+		CmsSite site = this.getById(dto.getSiteId());
 		BeanUtils.copyProperties(dto, site, "path");
 		if (StringUtils.isNotEmpty(site.getResourceUrl()) && !site.getResourceUrl().endsWith("/")) {
 			site.setResourceUrl(site.getResourceUrl() + "/");

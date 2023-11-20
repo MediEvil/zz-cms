@@ -48,4 +48,8 @@ public class CatalogAddDTO extends BaseDTO {
     private String catalogType;
 
     private Long approveId;
+
+    private String informationDisclosureFlag;
+
+    private Integer indexCode;
 }

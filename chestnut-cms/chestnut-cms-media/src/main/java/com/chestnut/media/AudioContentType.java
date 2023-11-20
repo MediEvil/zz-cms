@@ -132,6 +132,8 @@ public class AudioContentType implements IContentType {
 				audio.setFileSizeName(FileUtils.byteCountToDisplaySize(audio.getFileSize()));
 			});
 			vo = AudioAlbumVO.newInstance(contentEntity, list);
+			vo.setInformationDisclosureFlag(contentEntity.getInformationDisclosureFlag());
+			vo.setPublicIndex(contentEntity.getPublicIndex());
 			if (StringUtils.isNotEmpty(vo.getLogo())) {
 				vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(vo.getLogo()));
 			}

@@ -116,6 +116,7 @@ public class ResourceServiceImpl extends ServiceImpl<CmsResourceMapper, CmsResou
 		resource.setStatus(EnableOrDisable.ENABLE);
 		resource.createBy(dto.getOperator().getUsername());
 		resource.setRemark(dto.getRemark());
+		resource.setClassPath(dto.getClassPath());
 		// 处理资源
 		this.processResource(resource, resourceType, dto.getSite(), dto.getFile().getBytes());
 		return resource;

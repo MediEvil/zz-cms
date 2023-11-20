@@ -38,6 +38,7 @@
         </div>
       </el-col>
     </el-row>
+
     <el-row class="art-editor-container" :gutter="10" v-loading="loading">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-col :span="16">
@@ -84,6 +85,8 @@
               </el-card>
             </el-col>
           </el-row>
+
+
           <el-row v-if="this.form.linkFlag !== 'Y' && this.contentType === 'article'">
             <el-col class="pr10">
               <el-card shadow="always">
@@ -116,6 +119,8 @@
             </el-col>
           </el-row>
         </el-col>
+
+
         <el-col :span="8">
           <div class="bg-purple-white">
             <el-card shadow="always">
@@ -162,6 +167,7 @@
                     <el-input v-model="form.sourceUrl" placeholder="http(s)://" />
                   </el-form-item>
                   <el-divider></el-divider>
+
                   <el-form-item :label="$t('CMS.Content.PublishDate')" prop="publishDate">
                     <el-date-picker v-model="form.publishDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
                       style="width:195px;" />
@@ -178,15 +184,6 @@
                     <el-date-picker v-model="form.offlineDate" value-format="yyyy-MM-dd HH:mm:ss" @change="handleChange(form.offlineDate)" type="datetime"
                       style="width:195px;" />
                   </el-form-item>
-
-                  <!-- <el-form-item label="时间" prop="offlineDate">
-                    <el-date-picker v-model="form.offlineDate" type="datetimerange"  range-separator="至"
-                      start-placeholder="开始日期" end-placeholder="结束日期" @change="handleChange(form.offlineDate)">
-                    </el-date-picker>
-                  </el-form-item> -->
-
-
-
 
                   <el-form-item :label="$t('CMS.Content.StaticPath')">
                     <el-input v-model="form.staticPath" />

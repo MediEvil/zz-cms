@@ -209,6 +209,16 @@ public class ContentVO {
 	 * 创建时间
 	 */
 	private LocalDateTime createTime;
+
+    /**
+     * 是否是政府信息公开类型信息，Y-是、N-否
+     */
+    private String informationDisclosureFlag;
+
+    /**
+     * 公开索引码
+     */
+    private String publicIndex;
 	
 	/**
 	 * 栏目扩展配置

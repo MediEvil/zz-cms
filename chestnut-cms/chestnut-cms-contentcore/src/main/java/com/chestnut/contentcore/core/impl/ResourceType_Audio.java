@@ -26,7 +26,7 @@ public class ResourceType_Audio implements IResourceType {
 	
 	public static final  String NAME = "{CMS.CONTENTCORE.RESOURCE_TYPE." + ID + "}";
 
-	public final static String[] SuffixArray = { "mp3", "wav", "wma", "ogg", "aiff", "aac", "flac", "mid" };
+	public final static String[] SuffixArray = { "mp3","ogg" };
 
 	@Override
 	public String getId() {

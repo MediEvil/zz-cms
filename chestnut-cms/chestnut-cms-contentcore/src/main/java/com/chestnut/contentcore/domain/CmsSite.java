@@ -112,6 +112,11 @@ public class CmsSite extends BaseEntity {
     private Integer isDelete;
 
     /**
+     * 站点识别码
+     */
+    private String identificationCode;
+
+    /**
      * 发布通道配置
      */
     @TableField(typeHandler = JacksonTypeHandler.class)

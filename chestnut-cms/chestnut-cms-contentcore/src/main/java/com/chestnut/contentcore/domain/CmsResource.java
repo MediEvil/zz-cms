@@ -104,6 +104,11 @@ public class CmsResource extends BaseEntity {
      * 引用关系
      */
     private String usageInfo;
+
+    /**
+     * 分类路径
+     */
+    private String classPath;
     
     @TableField(exist = false)
     private String src;

@@ -142,11 +142,12 @@ public class ResourceController extends BaseRestController {
 
 	@Log(title = "上传素材", businessType = BusinessType.INSERT)
 	@PostMapping("/upload")
-	public R<CmsResource> uploadFile(@RequestParam("file") MultipartFile multipartFile) throws Exception {
+	public R<CmsResource> uploadFile(@RequestParam("file") MultipartFile multipartFile,
+									 @RequestParam("classPath")String classPath) throws Exception {
 		Assert.notNull(multipartFile, () -> CommonErrorCode.NOT_EMPTY.exception("file"));
 
 		CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
-		ResourceUploadDTO dto = ResourceUploadDTO.builder().site(site).file(multipartFile).build();
+		ResourceUploadDTO dto = ResourceUploadDTO.builder().site(site).file(multipartFile).classPath(classPath).build();
 		dto.setOperator(StpAdminUtil.getLoginUser());
 		CmsResource resource = this.resourceService.addResource(dto);
 		resource.setSrc(InternalUrlUtils.getActualPreviewUrl(resource.getInternalUrl()));

@@ -127,6 +127,8 @@ public class ArticleContentType implements IContentType {
 
             CmsArticleDetail extendEntity = this.articleMapper.selectById(contentId);
             vo = ArticleVO.newInstance(contentEntity, extendEntity);
+            vo.setInformationDisclosureFlag(contentEntity.getInformationDisclosureFlag());
+            vo.setPublicIndex(contentEntity.getPublicIndex());
             if (StringUtils.isNotEmpty(vo.getLogo())) {
                 vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(vo.getLogo()));
             }

@@ -24,7 +24,7 @@ public class ResourceType_Video implements IResourceType {
 	
 	public static final  String NAME = "{CMS.CONTENTCORE.RESOURCE_TYPE." + ID + "}";
 
-	public final static String[] SuffixArray = { "mp4", "mpg", "mpeg", "rmvb", "rm", "avi", "wmv", "mov", "flv" };
+	public final static String[] SuffixArray = { "mp4" };
 
 	@Override
 	public String getId() {

@@ -129,4 +129,9 @@ public class ListContentVO {
 	 * 审批Id
 	 */
 	private Long approveId;
+
+	/**
+	 * 公开索引号
+	 */
+	private String publicIndex;
 }

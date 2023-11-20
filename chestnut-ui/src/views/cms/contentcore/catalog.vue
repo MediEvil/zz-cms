@@ -20,6 +20,7 @@
               @remove="handleCatalogDelete"
             ></cms-catalog-info>
           </el-tab-pane>
+          
           <el-tab-pane :label="$t('CMS.Catalog.Tab.Extend')" name="extend" :disabled="!selectedCatalog">
             <cms-catalog-extend v-if="this.activeName=='extend'" :cid="selectedCatalogId"></cms-catalog-extend>
           </el-tab-pane>

@@ -35,7 +35,7 @@ import 'codemirror/addon/dialog/dialog.css'
 import 'codemirror/addon/search/searchcursor.js'
 import 'codemirror/addon/search/search.js'
 
-import { readFile, editFile } from "@/api/contentcore/file";
+// import { readFile, editFile } from "@/api/contentcore/file";
 
 export default {
   name: "CmsFileEditor",

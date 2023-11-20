@@ -101,4 +101,14 @@ public class CatalogUpdateDTO extends BaseDTO {
      * 流程Id
      */
     private Long approveId;
+
+    /**
+     * 栏目是否开启信息公开，Y-开启、N-关闭
+     */
+    private String informationDisclosureFlag;
+
+    /**
+     * 索引号规则，0-国标、1-其他
+     */
+    private Integer indexCode;
 }

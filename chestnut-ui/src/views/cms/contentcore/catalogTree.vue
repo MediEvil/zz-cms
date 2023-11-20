@@ -50,6 +50,20 @@
           <el-input v-model="form.approveName" @focus="handleFocus()" />
         </el-form-item>
 
+        <!-- <el-form-item label="信息公开栏目">
+          <el-radio v-model="form.radio" label="0">否</el-radio>
+          <el-radio v-model="form.radio" label="1">是</el-radio>
+        </el-form-item>
+
+
+        <el-form-item label="索引号规则" v-if="indexRule">
+          <el-radio v-model="form.index" label="0">国标</el-radio>
+          <el-radio v-model="form.index" label="1">其他</el-radio>
+        </el-form-item> -->
+
+
+
+
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="handleAddSave">{{ $t("Common.Confirm") }}</el-button>
@@ -120,7 +134,10 @@ export default {
       },
       // 新增栏目表单参数
       form: {
+        // radio: 0,
+        // index: 0
       },
+      indexRule: false,
       // 表单校验
       rules: {
         name: [
@@ -141,7 +158,14 @@ export default {
   watch: {
     filterCatalogName(val) {
       this.$refs.tree.filter(val);
-    }
+    },
+    // 'form.radio': function (val) {
+    //   if (val == 1) {
+    //     this.indexRule = true
+    //   } else {
+    //     this.indexRule = false
+    //   }
+    // }
   },
   created() {
     this.loadCatalogTreeData();
@@ -151,8 +175,6 @@ export default {
     });
   },
   methods: {
-
-
     handleFocus() {
       this.openProcessSearch = true
       this.$nextTick(() => {

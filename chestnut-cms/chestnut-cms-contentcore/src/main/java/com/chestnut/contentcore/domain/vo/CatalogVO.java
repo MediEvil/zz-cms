@@ -161,6 +161,16 @@ public class CatalogVO {
     private Long approveId;
 
     private String approveName;
+
+    /**
+     * 栏目是否开启信息公开，Y-开启、N-关闭
+     */
+    private String informationDisclosureFlag;
+
+    /**
+     * 索引号规则，0-国标、1-其他
+     */
+    private Integer indexCode;
     
     /*
      * 栏目扩展配置

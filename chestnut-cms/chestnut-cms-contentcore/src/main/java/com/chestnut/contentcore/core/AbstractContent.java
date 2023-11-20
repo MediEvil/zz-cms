@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.chestnut.contentcore.domain.*;
+import com.chestnut.contentcore.enums.CatalogIndexCode;
 import com.chestnut.contentcore.service.*;
 import org.springframework.beans.BeanUtils;
 
@@ -47,6 +48,8 @@ public abstract class AbstractContent<T> implements IContent<T> {
 	private Map<String, Object> params;
 
 	private LoginUser operator;
+
+	private ISystemCommonService systemCommonService;
 
 	@Override
 	public CmsSite getSite() {
@@ -123,6 +126,10 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		if (this.getContentService().checkSameTitle(catalog.getSiteId(), catalog.getCatalogId(),
 				this.getContentEntity().getContentId(), this.getContentEntity().getTitle())) {
 			throw ContentCoreErrorCode.TITLE_REPLEAT.exception();
+		}
+		content.setInformationDisclosureFlag(catalog.getInformationDisclosureFlag());
+		if (catalog.getInformationDisclosureFlag().equals("Y") && catalog.getIndexCode().equals(CatalogIndexCode.STANDARD.getValue())){
+			content.setPublicIndex(this.getSystemCommonService().buildPublicIndex(catalog.getSiteId(),this.operator));
 		}
 		content.setSiteId(catalog.getSiteId());
 		content.setCatalogAncestors(catalog.getAncestors());
@@ -416,5 +423,12 @@ public abstract class AbstractContent<T> implements IContent<T> {
 			this.publishService = SpringUtils.getBean(IPublishService.class);
 		}
 		return this.publishService;
+	}
+
+	public ISystemCommonService getSystemCommonService() {
+		if (this.systemCommonService == null) {
+			this.systemCommonService = SpringUtils.getBean(ISystemCommonService.class);
+		}
+		return this.systemCommonService;
 	}
 }

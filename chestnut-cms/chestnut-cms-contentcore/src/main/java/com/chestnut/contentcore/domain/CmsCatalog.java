@@ -1,5 +1,6 @@
 package com.chestnut.contentcore.domain;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -174,6 +175,46 @@ public class CmsCatalog extends BaseEntity {
 	 * SEO标题
 	 */
 	private String seoTitle;
+
+	/**
+	 * 发布时间
+	 */
+	private LocalDateTime publishDate;
+
+	/**
+	 * 栏目是否启用，Y-启用、N-禁用
+	 */
+	private String enableFlag;
+
+	/**
+	 * 栏目下的信息发布类型，0-立即发布、1-定时发布、2-手工发布
+	 */
+	private Integer publishType;
+
+	/**
+	 * 信息同步时,同步的方式,要审核的栏目才有此选项，0-录入时同步、1-审核时发布
+	 */
+	private Integer syncType;
+
+	/**
+	 * 同步过来的未审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过
+	 */
+	private Integer unapprovedItemAuditType;
+
+	/**
+	 * 同步过来的已审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过
+	 */
+	private Integer approvedItemAuditType;
+
+	/**
+	 * 栏目是否开启信息公开，Y-开启、N-关闭
+	 */
+	private String informationDisclosureFlag;
+
+	/**
+	 * 索引号规则，0-国标、1-其他
+	 */
+	private Integer indexCode;
 
 	/**
 	 * 链接（非表字段）

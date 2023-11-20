@@ -16,6 +16,18 @@ export function getResrouceList(query) {
   })
 }
 
+
+// 获取资源列表
+export function getResource(query) {
+  return request({
+    url: '/cms/resourceClass/getResource',
+    method: 'get',
+    params: query
+  })
+}
+
+
+
 // 获取资源详情
 export function getResourceDetail(resourceId) {
   return request({
@@ -53,3 +65,6 @@ export function delResource(resourceIds) {
     data: resourceIds
   })
 }
+
+
+

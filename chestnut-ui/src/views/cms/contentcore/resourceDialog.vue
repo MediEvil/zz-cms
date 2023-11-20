@@ -1,109 +1,88 @@
 <template>
   <div class="app-container" style="padding: 0;">
-    <el-dialog 
-      class="resource-dialog"
-      :title="$t('CMS.Resource.SelectorTitle')"
-      :visible.sync="visible"
-      width="1010px"
-      :close-on-click-modal="false"
-      append-to-body>
+    <el-dialog class="resource-dialog" :title="$t('CMS.Resource.SelectorTitle')" :visible.sync="visible" width="1010px"
+      :close-on-click-modal="false" append-to-body>
       <el-tabs v-model="activeName" @tab-click="handleTabClick">
+
+
         <el-tab-pane :label="$t('CMS.Resource.LocalUpload')" name="local">
-          <el-form 
-            ref="formUpload"
-            :model="form_upload"
-            v-loading="upload.isUploading"
-            label-width="130px">
-            <el-form-item :label="$t('CMS.Resource.Source')" prop="source">
-               <el-radio-group v-model="form_upload.source" size="small">
-                 <el-radio-button label="local">{{ $t('CMS.Resource.LocalUpload') }}</el-radio-button>
-                 <el-radio-button label="net">{{ $t('CMS.Resource.RemoteLink') }}</el-radio-button>
+          <el-form ref="formUpload" :model="form_upload" v-loading="upload.isUploading" label-width="130px">
+
+            <!-- <el-form-item :label="$t('CMS.Resource.Source')" prop="source">
+              <el-radio-group v-model="form_upload.source" size="small">
+                <el-radio-button label="local">{{ $t('CMS.Resource.LocalUpload') }}</el-radio-button>
+                <el-radio-button label="net">{{ $t('CMS.Resource.RemoteLink') }}</el-radio-button>
               </el-radio-group>
-            </el-form-item>
+            </el-form-item> -->
+
+
             <el-form-item v-show="showLocal" :label="$t('CMS.Resource.Upload')" prop="path">
-              <el-upload
-                ref="upload"
-                list-type="picture-card"
-                :accept="upload.accept"
-                :limit="upload.limit"
-                :multiple="upload.limit>1"
-                :action="upload.url"
-                :headers="upload.headers"
-                :data="upload.data"
-                :file-list="upload.fileList"
-                :before-upload="handleFileBeforeUpload"
-                :on-progress="handleFileUploadProgress"
-                :on-success="handleFileUploadSuccess"
-                :on-error="handleFileUploadError"
-                :on-exceed="handleFileUloadExceed"
-                :auto-upload="false">
+              <el-upload ref="upload" list-type="picture-card" :accept="upload.accept" :limit="1" :action="upload.url"
+                :headers="upload.headers" :data="upload.data" :file-list="upload.fileList"
+                :before-upload="handleFileBeforeUpload" :on-progress="handleFileUploadProgress"
+                :on-success="handleFileUploadSuccess" :on-error="handleFileUploadError" :on-exceed="handleFileUloadExceed"
+                :auto-upload="false" :before-remove="handleUploadRemove" :on-change="handleUploadChange" :class="{ disabled: uploadMax }">
+
                 <i class="el-icon-plus"></i>
-                <div slot="tip" class="el-upload__tip">{{ $t('CMS.Resource.UPloadTip', [ upload.accept, fileSizeName ]) }}</div>
+
+                <!-- <div slot="tip" class="el-upload__tip">{{ $t('CMS.Resource.UPloadTip', [upload.accept, fileSizeName]) }}
+                </div> -->
               </el-upload>
             </el-form-item>
+
             <el-form-item v-show="showNet" :label="$t('CMS.Resource.RemoteLink')" prop="path">
               <el-input v-model="form_upload.path" size="small" placeholder="http(s)://"></el-input>
             </el-form-item>
-            <el-form-item :label="$t('CMS.Resource.Tag')" prop="tags">
-              <el-tag
-                :key="tag"
-                v-for="tag in form_upload.tags"
-                closable
-                :disable-transitions="false"
+
+            <!-- <el-form-item :label="$t('CMS.Resource.Tag')" prop="tags">
+              <el-tag :key="tag" v-for="tag in form_upload.tags" closable :disable-transitions="false"
                 @close="handleDeleteTag(tag)">
-                {{tag}}
+                {{ tag }}
               </el-tag>
-              <el-input
-                class="input-new-tag"
-                v-if="tagInputVisible"
-                v-model="tagInputValue"
-                ref="tagInput"
-                size="small"
-                @keyup.enter.native="handleTagInputConfirm"
-                @blur="handleTagInputConfirm">
+              <el-input class="input-new-tag" v-if="tagInputVisible" v-model="tagInputValue" ref="tagInput" size="small"
+                @keyup.enter.native="handleTagInputConfirm" @blur="handleTagInputConfirm">
               </el-input>
               <el-button v-else class="button-new-tag" size="small" @click="showTagInput">+ New Tag</el-button>
+            </el-form-item> -->
+
+            <el-form-item label="选择分类" prop="type">
+              <el-cascader v-model="form_upload.classPath" :options="directoryTreeData" :props="defaultProps"
+                :show-all-levels="false" node-key="id" ref="tree" @change="handleChange"></el-cascader>
             </el-form-item>
+
           </el-form>
         </el-tab-pane>
+
+
         <el-tab-pane :label="$t('CMS.Resource.MaterialLibrary')" name="resources">
           <el-container style="height: 500px; border: 1px solid #eee">
             <el-aside width="200px">
               <el-row>
-                <el-link icon="el-icon-user" @click="loadMyResources">{{ $t('CMS.Resource.MyMaterial') }}</el-link>
+                <el-link icon="el-icon-user" @click="loadMyResources">我的素材</el-link>
+                <el-scrollbar>
+                  <el-tree style="background-color: #eef1f6;" :data="directoryTreeData" :props="defaultProps"
+                    :expand-on-click-node="false" node-key="id" ref="tree" highlight-current
+                    @node-click="handleNodeClick">
+                  </el-tree>
+                </el-scrollbar>
               </el-row>
             </el-aside>
             <el-container>
               <el-header height="50px">
-                <el-form :model="filterQuery"
-                ref="queryForm"
-                :inline="true"
-                size="small"
-                label-width="68px"
-                class="el-form-search">
+                <el-form :model="filterQuery" ref="queryForm" :inline="true" size="small" label-width="68px"
+                  class="el-form-search">
                   <el-form-item :label="$t('CMS.Resource.Name')" prop="name">
                     <el-input v-model="filterQuery.name" style="width: 170px;"></el-input>
                   </el-form-item>
                   <el-form-item :label="$t('Common.CreateTime')" style="margin-top:1px;">
-                    <el-date-picker 
-                      v-model="dateRange"
-                      style="width: 240px"
-                      value-format="yyyy-MM-dd"
-                      type="daterange"
-                      range-separator="-"
-                      :start-placeholder="$t('Common.BeginDate')"
+                    <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
+                      range-separator="-" :start-placeholder="$t('Common.BeginDate')"
                       :end-placeholder="$t('Common.EndDate')"></el-date-picker>
                   </el-form-item>
                   <el-form-item>
-                    <el-button 
-                      type="primary"
-                      icon="el-icon-search"
-                      plain
-                      @click="handleQuery">{{ $t("Common.Search") }}</el-button>
-                    <el-button 
-                      plain
-                      icon="el-icon-refresh"
-                      @click="resetQuery">{{ $t("Common.Reset") }}</el-button>
+                    <el-button type="primary" icon="el-icon-search" plain @click="handleQuery">{{ $t("Common.Search")
+                    }}</el-button>
+                    <el-button plain icon="el-icon-refresh" @click="resetQuery">{{ $t("Common.Reset") }}</el-button>
                     <!-- <el-button 
                       plain
                       icon="el-icon-scissors"
@@ -113,18 +92,15 @@
               </el-header>
               <el-main v-loading="loadingList">
                 <el-card shadow="never" v-for="(r, index) in resourceList" :key="r.resourceId">
-                  <el-image v-if="isImageResource(r.src)" class="item-img" fit="scale-down" :src="r.src" @click="handleResourceChecked(index)"></el-image>
+                  <el-image v-if="isImageResource(r.src)" class="item-img" fit="scale-down" :src="r.src"
+                    @click="handleResourceChecked(index)"></el-image>
                   <svg-icon v-else :icon-class="getResourceFileIconClass(r.path)" class="item-svg" />
                   <div class="r-name" :title="r.name"><el-checkbox v-model="r.selected">{{ r.name }}</el-checkbox></div>
                 </el-card>
               </el-main>
               <el-footer>
-                <pagination 
-                  v-show="resourceTotal>0"
-                  :total="resourceTotal"
-                  :page.sync="filterQuery.pageNum"
-                  :limit.sync="filterQuery.pageSize"
-                  @pagination="loadResources" />
+                <pagination v-show="resourceTotal > 0" :total="resourceTotal" :page.sync="filterQuery.pageNum"
+                  :limit.sync="filterQuery.pageSize" @pagination="loadResources" />
               </el-footer>
             </el-container>
           </el-container>
@@ -140,7 +116,9 @@
 <script>
 import { isImage, getFileSvgIconClass } from "@/utils/chestnut";
 import { getToken } from "@/utils/auth";
-import { getResrouceList, getResourceTypes } from "@/api/contentcore/resource";
+import { getResource, getResourceTypes } from "@/api/contentcore/resource";
+import { getDirectoryTreeData } from "@/api/contentcore/resourceClass";
+
 export default {
   name: "CMSResourceDialog",
   props: {
@@ -160,7 +138,7 @@ export default {
       required: false
     }
   },
-  data () {
+  data() {
     return {
       visible: false,
       activeName: 'local',
@@ -171,16 +149,18 @@ export default {
       },
       tagInputVisible: false,
       tagInputValue: '',
+      uploadMax: false,
       // 上传参数
       upload: {
         isUploading: false, // 上传按钮loading
         accept: ".jpg,.png,.mp3,.mp4,.flv,.pdf", // 文件类型限制
         acceptSize: 20 * 1024 * 1024,
-        limit: this.uploadLimit, // 文件数限制
+        // limit: this.uploadLimit, // 文件数限制
+        limit: 1, // 文件数限制
         headers: { Authorization: "Bearer " + getToken(), CurrentSite: this.$cache.local.get("CurrentSite") },
         url: process.env.VUE_APP_BASE_API + "/cms/resource/upload", // 上传的地址
         fileList: [], // 上传的文件列表
-        data : {} // 附带参数
+        data: {} // 附带参数
       },
       uploadedCount: 0, // 已上传文件数量
       results: [], // 返回的上传/选择的文件结果
@@ -193,28 +173,40 @@ export default {
         pageNum: 1,
         pageSize: 10,
         resourceType: this.rtype,
-        owner: false,
-        name: undefined
+        // owner: false,
+        name: undefined,
+        classPath: '/'
       },
       dateRange: [],
+      // 树状图
+      directoryTreeData: [],
+      // 树结构默认配置
+      defaultProps: {
+        children: "children",
+        label: "label",
+        value: 'id',
+        emitPath: false,
+        checkStrictly: true,
+      },
+
     };
   },
   computed: {
-    showLocal () {
-      return this.form_upload.source=='local';
+    showLocal() {
+      return this.form_upload.source == 'local';
     },
-    showNet () {
-      return this.form_upload.source=='net'
+    showNet() {
+      return this.form_upload.source == 'net'
     },
     fileSizeName() {
       return this.upload.acceptSize / 1024 / 1024 + " MB"
     }
   },
   watch: {
-    open (newVal) {
+    open(newVal) {
       this.visible = newVal;
     },
-    visible (newVal) {
+    visible(newVal) {
       if (!newVal) {
         this.noticeClose();
       } else {
@@ -222,18 +214,34 @@ export default {
         this.uploadedCount = 0;
       }
     },
-    rtype (newVal) {
+    rtype(newVal) {
       this.loadResourceTypes();
     }
   },
+  created() {
+    this.loadDirectory();
+  },
   methods: {
+    // 树状图初始化
+    loadDirectory() {
+      getDirectoryTreeData().then(response => {
+        this.directoryTreeData = response.data.rows;
+      });
+    },
+    handleChange(val) {
+    },
+    // 点击树列表
+    handleNodeClick(data) {
+      this.filterQuery.classPath = data.props.classPath
+      this.loadResources();
+    },
     isImageResource(src) {
       return isImage(src);
     },
     getResourceFileIconClass(path) {
       return getFileSvgIconClass(path)
     },
-    handleTabClick (tab, event) {
+    handleTabClick(tab, event) {
       if (this.activeName == "resources" && !this.resourcesLoaded) {
         this.loadResources();
       }
@@ -266,67 +274,80 @@ export default {
         })
       });
     },
-    loadMyResources () {
-      this.filterQuery.owner = true;
+    loadMyResources() {
+      this.filterQuery.classPath = '/';
       this.loadResources();
     },
-    loadResources () {
+    loadResources() {
       this.loadingList = true;
       if (this.dateRange && this.dateRange.length == 2) {
         this.filterQuery.beginTime = this.dateRange[0];
         this.filterQuery.endTime = this.dateRange[1];
       }
       this.filterQuery.resourceType = this.rtype || ''
-      getResrouceList(this.filterQuery).then(response => {
+
+      getResource(this.filterQuery).then(response => {
         this.resourceList = response.data.rows;
-        this.resourceList.forEach(r => this.$set(r,'selected',false));
+        this.resourceList.forEach(r => this.$set(r, 'selected', false));
         this.resourceTotal = parseInt(response.data.total);
         this.loadingList = false;
       });
     },
     handleResourceChecked(index) {
-      this.$set(this.resourceList[index],'selected',!this.resourceList[index].selected)
+      this.$set(this.resourceList[index], 'selected', !this.resourceList[index].selected)
     },
     /** 搜索按钮操作 */
-    handleQuery () {
+    handleQuery() {
       this.filterQuery.pageNum = 1;
       this.loadResources();
     },
     /** 重置按钮操作 */
-    resetQuery () {
+    resetQuery() {
       this.resetForm("queryForm");
       this.dateRange = [];
-      this.filterQuery.owner = false;
+      // this.filterQuery.owner = false;
       this.handleQuery();
     },
-    handleFileBeforeUpload (file) {
+    handleFileBeforeUpload(file) {
       if (this.upload.acceptSize > 0 && file.size > this.upload.acceptSize) {
-        this.$message.error(this.$t('CMS.Resource.UploadFileSizeLimit', [ this.fileSizeName ]));
+        this.$message.error(this.$t('CMS.Resource.UploadFileSizeLimit', [this.fileSizeName]));
         return false;
       }
       return true;
     },
-    handleFileUloadExceed (files, fileList) {
-      this.$modal.msgWarning(this.$t('CMS.Resource.UploadLimit', [ this.upload.limit ]));
+    handleUploadChange(file) {
+      if (file.status == "ready" && file.name) {
+        this.uploadMax = true
+      }
     },
-    handleFileUploadProgress (event, file, fileList) {
+    handleUploadRemove(file) {
+       this.uploadMax = false
+    },
+    handleFileUloadExceed(files, fileList) {
+      this.$modal.msgWarning(this.$t('CMS.Resource.UploadLimit', [this.upload.limit]));
+    },
+    handleFileUploadProgress(event, file, fileList) {
       this.upload.isUploading = true;
     },
-    handleFileUploadSuccess (response, file, fileList) {
+    handleFileUploadSuccess(response, file, fileList) {
+
+      if (fileList.length > 0) {
+        this.uploadDisabled = true;
+      }
       this.onFileUploaded(response.code == 200, fileList, response.code == 200 ? response.data : response.msg);
     },
-    handleFileUploadError (err, file, fileList) {
+    handleFileUploadError(err, file, fileList) {
       this.onFileUploaded(false, fileList, "Upload failed.");
     },
     onFileUploaded(isSuccess, fileList, result) {
       if (isSuccess) {
         this.uploadedCount++;
-        this.results.push({ 
-          path: result.internalUrl, 
-          name: result.name, 
-          src: result.src, 
-          width: result.width, 
-          height: result.height, 
+        this.results.push({
+          path: result.internalUrl,
+          name: result.name,
+          src: result.src,
+          width: result.width,
+          height: result.height,
           fileSize: result.fileSize,
           fileSizeName: result.fileSizeName,
           resourceType: result.resourceType
@@ -339,11 +360,12 @@ export default {
         this.upload.isUploading = false;
       }
     },
-    handleOk () {
+    handleOk() {
       if (this.activeName === "local") {
         if (this.form_upload.source === 'local') {
           Object.keys(this.form_upload).forEach(key => this.upload.data[key] = this.form_upload[key]);
-          this.$refs.upload.submit();
+
+          // this.$refs.upload.submit();
         } else {
           const url = this.form_upload.path;
           if (!url || (!url.startsWith("http://") && !url.startsWith("https://"))) {
@@ -351,12 +373,12 @@ export default {
             return;
           }
           const name = url.substring(url.lastIndexOf("/") + 1);
-          this.results.push({ 
-            path: url, 
-            name: name, 
-            src: url, 
-            width: 0, 
-            height: 0, 
+          this.results.push({
+            path: url,
+            name: name,
+            src: url,
+            width: 0,
+            height: 0,
             fileSize: 0,
             fileSizeName: "0",
             resourceType: "unknown",
@@ -365,14 +387,14 @@ export default {
           this.noticeOk();
         }
       } else {
-        this.resourceList.forEach((item)=>{
+        this.resourceList.forEach((item) => {
           if (item.selected) {
-            this.results.push({ 
-              path: item.internalUrl, 
-              name: item.name, 
-              src: item.src, 
-              width: item.width, 
-              height: item.height, 
+            this.results.push({
+              path: item.internalUrl,
+              name: item.name,
+              src: item.src,
+              width: item.width,
+              height: item.height,
               fileSize: item.fileSize,
               fileSizeName: item.fileSizeName,
               resourceType: item.resourceType
@@ -386,38 +408,38 @@ export default {
         this.noticeOk();
       }
     },
-    handleCancel () {
+    handleCancel() {
       this.visible = false;
     },
-    noticeOk () {
+    noticeOk() {
       if (this.visible) {
         this.$emit("ok", this.results);
         this.visible = false;
       }
     },
-    noticeClose () {
+    noticeClose() {
       if (!this.visible) {
         this.$emit('update:open', false);
         this.$emit("close");
         this.reset();
       }
     },
-    reset () {
-        this.activeName = "local";
-        this.form_upload = { source: 'local', tags: [] };
-        this.tagInputVisible = false,
+    reset() {
+      this.activeName = "local";
+      this.form_upload = { source: 'local', tags: [] };
+      this.tagInputVisible = false,
         this.tagInputValue = '',
         this.upload.fileList = [];
-        this.upload.data = {};
-        this.uploadedCount = 0;
-        this.results = [];
-        this.resourcesLoaded = false;
-        this.resourceList = [];
-        this.resourceTotal = 0;
-        this.filterQuery.pageNum = 1;
-        this.filterQuery.owner = false;
-        this.filterQuery.name = undefined;
-        this.dateRange = [];
+      this.upload.data = {};
+      this.uploadedCount = 0;
+      this.results = [];
+      this.resourcesLoaded = false;
+      this.resourceList = [];
+      this.resourceTotal = 0;
+      this.filterQuery.pageNum = 1;
+      // this.filterQuery.owner = false;
+      this.filterQuery.name = undefined;
+      this.dateRange = [];
     }
   }
 };
@@ -426,15 +448,18 @@ export default {
 .resource-dialog .el-aside {
   height: 500px;
 }
+
 .resource-dialog .el-header {
   padding: 5px;
   background-color: #f7f7f7;
 }
+
 .resource-dialog .el-main {
   overflow-y: hidden;
   background-color: #fff;
   padding: 0 4px;
 }
+
 .resource-dialog .el-card {
   width: 150px;
   text-align: center;
@@ -442,20 +467,24 @@ export default {
   border: none;
   padding: 0;
 }
+
 .resource-dialog .el-card__body {
   padding: 15px;
 }
+
 .resource-dialog .el-card .r-name {
   height: 28px;
   line-height: 28px;
   overflow: hidden;
 }
+
 .resource-dialog .el-card .item-img {
   width: 120px;
   height: 120px;
   background-color: #f7f7f7;
   cursor: pointer;
 }
+
 .resource-dialog .el-card .item-svg {
   width: 120px;
   height: 120px;
@@ -463,26 +492,36 @@ export default {
   cursor: pointer;
   padding: 20px;
 }
+
 .resource-dialog .el-tag {
   margin-right: 10px;
 }
+
 .resource-dialog .button-new-tag {
   height: 32px;
   line-height: 30px;
   padding-top: 0;
   padding-bottom: 0;
 }
+
 .resource-dialog .input-new-tag {
   width: 120px;
   vertical-align: bottom;
 }
+
 .resource-dialog .el-upload-list--picture-card .el-upload-list__item {
   width: 68px;
   height: 68px;
 }
+
 .resource-dialog .el-upload--picture-card {
   line-height: 78px;
   width: 68px;
   height: 68px;
+}
+
+
+.disabled .el-upload{
+  display: none !important;
 }
 </style>
