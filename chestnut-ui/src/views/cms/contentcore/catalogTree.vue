@@ -50,16 +50,16 @@
           <el-input v-model="form.approveName" @focus="handleFocus()" />
         </el-form-item>
 
-        <!-- <el-form-item label="信息公开栏目">
-          <el-radio v-model="form.radio" label="0">否</el-radio>
-          <el-radio v-model="form.radio" label="1">是</el-radio>
+        <el-form-item label="信息公开栏目">
+          <el-radio v-model="form.informationDisclosureFlag" label="N">否</el-radio>
+          <el-radio v-model="form.informationDisclosureFlag" label="Y">是</el-radio>
         </el-form-item>
 
 
         <el-form-item label="索引号规则" v-if="indexRule">
-          <el-radio v-model="form.index" label="0">国标</el-radio>
-          <el-radio v-model="form.index" label="1">其他</el-radio>
-        </el-form-item> -->
+          <el-radio v-model="form.indexCode" :label="0">国标</el-radio>
+          <el-radio v-model="form.indexCode" :label="1">其他</el-radio>
+        </el-form-item>
 
 
 
@@ -134,8 +134,7 @@ export default {
       },
       // 新增栏目表单参数
       form: {
-        // radio: 0,
-        // index: 0
+        informationDisclosureFlag: 'N',
       },
       indexRule: false,
       // 表单校验
@@ -159,13 +158,15 @@ export default {
     filterCatalogName(val) {
       this.$refs.tree.filter(val);
     },
-    // 'form.radio': function (val) {
-    //   if (val == 1) {
-    //     this.indexRule = true
-    //   } else {
-    //     this.indexRule = false
-    //   }
-    // }
+    'form.informationDisclosureFlag': function (val) {
+      if (val == 'Y') {
+        this.indexRule = true
+        this.form.indexCode = 0
+      } else {
+        this.indexRule = false
+        delete this.form.indexCode
+      }
+    }
   },
   created() {
     this.loadCatalogTreeData();

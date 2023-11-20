@@ -197,6 +197,15 @@
                       <el-button slot="append" icon="el-icon-folder-opened" @click="handleSelectTemplate(pp)"></el-button>
                     </el-input>
                   </el-form-item>
+
+
+                  <el-divider></el-divider>
+
+                  <el-form-item label="公开索引号" prop="publicIndex" v-if="form.informationDisclosureFlag !== 'N'">
+                    <el-input v-model="form.publicIndex" :disabled="true" />
+                  </el-form-item>
+
+
                 </el-tab-pane>
                 <el-tab-pane :label="$t('CMS.Content.ExtendConfig')" name="extend">
                   <el-divider content-position="left">{{ $t('CMS.Content.ExtendTemplate') }}</el-divider>

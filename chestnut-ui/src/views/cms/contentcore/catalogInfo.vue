@@ -106,6 +106,17 @@
 
         <el-form-item label="流程名称">
           <el-input v-model="form_info.approveName" @focus="handleFocus()" clearable @clear="handleClear()" />
+
+        </el-form-item>
+
+        <el-form-item label="信息公开栏目">
+          <el-radio v-model="form_info.informationDisclosureFlag" label="N">否</el-radio>
+          <el-radio v-model="form_info.informationDisclosureFlag" label="Y">是</el-radio>
+        </el-form-item>
+
+        <el-form-item label="索引号规则" v-if="form_info.indexCode >= 0 && indexRule">
+          <el-radio v-model="form_info.indexCode" :label="0">国标</el-radio>
+          <el-radio v-model="form_info.indexCode" :label="1">其他</el-radio>
         </el-form-item>
 
       </el-card>
@@ -277,6 +288,7 @@ export default {
       form_info: {
         siteId: ""
       },
+      indexRule: true,
       catalogTypeOptions: [],
       publishPipes: [], // 栏目发布通道数据
       // 表单校验
@@ -310,6 +322,15 @@ export default {
         this.loadCatalogInfo();
       } else {
         this.form_info = { siteId: "" };
+      }
+    },
+    'form_info.informationDisclosureFlag': function (val) {
+      if (val == 'Y') {
+        this.indexRule = true
+        this.form_info.indexCode = 0
+      } else {
+        this.indexRule = false
+        delete this.form_info.indexCode
       }
     }
   },
