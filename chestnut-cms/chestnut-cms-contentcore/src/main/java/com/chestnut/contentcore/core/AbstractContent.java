@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.chestnut.contentcore.domain.*;
 import com.chestnut.contentcore.enums.CatalogIndexCode;
 import com.chestnut.contentcore.service.*;
@@ -29,6 +30,7 @@ import com.chestnut.system.fixed.dict.YesOrNo;
 
 public abstract class AbstractContent<T> implements IContent<T> {
 
+	private ICatalogApproveService catalogApproveService;
 	private CmsContent content;
 
 	private T extendEntity;
@@ -40,6 +42,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 	private ISiteService siteService;
 
 	private ICatalogService catalogService;
+
 
 	private IContentService contentService;
 
@@ -213,6 +216,82 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		return true;
 	}
 
+	/**
+	 * 拉取文件方法
+	 *
+	 * @param toCatalog
+	 * @param copyType
+	 * @return
+	 */
+	@Override
+	public CmsContent pullTo(CmsCatalog toCatalog, Integer copyType) {
+		// 检查内容是否被锁定
+		checkLock();
+		// 检查目标栏目下是否存在相同标题的内容
+		if (this.getContentService().checkSameTitle(toCatalog.getSiteId(), toCatalog.getCatalogId(), null,
+				this.getContentEntity().getTitle())) {
+			throw ContentCoreErrorCode.TITLE_REPLEAT.exception();
+		}
+		// 创建新的内容实体
+		CmsContent newContent = new CmsContent();
+		// 复制原内容实体的属性到新的内容实体，排除部分字段
+		BeanUtils.copyProperties(this.getContentEntity(), newContent, "contentId", "template", "staticPath", "topFlag",
+				"topDate", "isLock", "lockUser");
+		// 设置新的内容实体的属性值
+		newContent.setContentId(IdUtils.getSnowflakeId());  // 设置新的内容ID
+		newContent.setCatalogId(toCatalog.getCatalogId()); // 设置目标栏目ID
+		newContent.setCatalogAncestors(toCatalog.getAncestors()); // 设置目标栏目的所有祖先栏目
+		newContent.setSiteId(toCatalog.getSiteId()); // 设置目标栏目所属站点ID
+		newContent.setTopCatalog(CatalogUtils.getTopCatalog(toCatalog)); // 设置目标栏目的顶级栏目
+		newContent.setDeptCode(toCatalog.getDeptCode()); // 设置目标栏目所属部门代码
+		newContent.setSortFlag(SortUtils.getDefaultSortValue()); // 设置默认排序值
+		newContent.createBy(this.getOperator().getUsername()); // 设置创建者用户名
+		newContent.setPublishDate(content.getPublishDate()); // 设置发布日期
+		newContent.setOnlineDate(content.getOnlineDate());//设置上线时间
+		newContent.setOfflineDate(content.getOfflineDate()); // 设置下线日期
+		newContent.setStatus(content.getStatus());//设置内容状态
+		newContent.setCopyType(copyType); // 设置复制类型
+		//查看目标栏目是否绑定审核流程
+		QueryWrapper<CmsCatalogApprove> cmsCatalogApproveQueryWrapper = new QueryWrapper<>();
+		cmsCatalogApproveQueryWrapper.eq("catalog_id",toCatalog.getCatalogId());
+		CmsCatalogApprove one = getCatalogApproveService().getOne(cmsCatalogApproveQueryWrapper);
+		if(one != null){
+			String auditType = content.getStatus().equals("20") || content.getStatus().equals("30") ?
+					toCatalog.getApprovedItemAuditType() : toCatalog.getUnapprovedItemAuditType();
+			if (StringUtils.isNotEmpty(auditType)) {
+				if (auditType.equals("0")) {
+					// 不申请就将状态设置为0
+					newContent.setStatus("0");
+				} else if (auditType.equals("1")) {
+					// 申请审核将状态设置为70
+					newContent.setStatus("70");
+				}
+			}
+		}
+		if (content.getCopyId() > 0 && content.getCopyType()>2) {
+			// 如果当前内容是引用或链接设置引用内容溯源
+			newContent.setCopyId(content.getCopyId());
+		} else {
+			newContent.setCopyId(content.getContentId());
+		}
+		if(copyType == 4){
+			//查看是否是连接属性如果是链接就把新内容设置为链接
+			newContent.setLinkFlag("Y");
+			//获取本体对象的发布链接
+			newContent.setRedirectUrl("iurl://content?id="+newContent.getCopyId());
+		}
+		// 保存新的内容实体到数据库
+		this.getContentService().save(newContent);
+
+		// 将新内容的ID保存到参数中
+		this.getParams().put("NewContentId", newContent.getContentId());
+
+		// 更新目标栏目的内容数
+		toCatalog.setContentCount(toCatalog.getContentCount() + 1);
+		this.getCatalogService().updateById(toCatalog);
+		return newContent;
+	}
+
 	@Override
 	public void copyTo(CmsCatalog toCatalog, Integer copyType) {
 		checkLock();
@@ -227,11 +306,13 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		newContent.setContentId(IdUtils.getSnowflakeId());
 		newContent.setCatalogId(toCatalog.getCatalogId());
 		newContent.setCatalogAncestors(toCatalog.getAncestors());
+		newContent.setSiteId(toCatalog.getSiteId());
 		newContent.setTopCatalog(CatalogUtils.getTopCatalog(toCatalog));
 		newContent.setDeptCode(toCatalog.getDeptCode());
 		newContent.setSortFlag(SortUtils.getDefaultSortValue());
 		newContent.createBy(this.getOperator().getUsername());
 		newContent.setCopyType(copyType);
+		System.out.println(content.toString());
 		if (content.getCopyId() > 0 && ContentCopyType.isMapping(content.getCopyType())) {
 			newContent.setCopyId(content.getCopyId()); // 映射内容溯源
 		} else {
@@ -423,6 +504,12 @@ public abstract class AbstractContent<T> implements IContent<T> {
 			this.publishService = SpringUtils.getBean(IPublishService.class);
 		}
 		return this.publishService;
+	}
+	public ICatalogApproveService getCatalogApproveService() {
+		if (this.catalogApproveService == null) {
+			this.catalogApproveService = SpringUtils.getBean(ICatalogApproveService.class);
+		}
+		return this.catalogApproveService;
 	}
 
 	public ISystemCommonService getSystemCommonService() {

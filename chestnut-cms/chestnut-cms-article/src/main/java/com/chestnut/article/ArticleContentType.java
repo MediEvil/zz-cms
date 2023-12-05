@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.servlet.ServletInputStream;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
@@ -114,6 +115,32 @@ public class ArticleContentType implements IContentType {
         }
         return content;
     }
+
+        /**
+         * 修改内容时初始化被引用的数据
+         *
+         * @return
+         */
+        @Override
+        public  IContent<?> readContent( IContent<?> content, CmsContent cmsContent, HttpServletRequest request)throws IOException{
+        CmsContent contentEntity = content.getContentEntity();
+        //设置不需要被同步的属性
+        contentEntity.setContentId(cmsContent.getContentId());
+        contentEntity.setSiteId(cmsContent.getSiteId());
+        contentEntity.setCatalogId(cmsContent.getCatalogId());
+        contentEntity.setCatalogAncestors(cmsContent.getCatalogAncestors());
+        contentEntity.setTopCatalog(cmsContent.getTopCatalog());
+        contentEntity.setStatus(cmsContent.getStatus());
+        contentEntity.setSortFlag(cmsContent.getSortFlag());
+        contentEntity.setCopyId(cmsContent.getCopyId());
+        contentEntity.setCopyType(cmsContent.getCopyType());
+        ArticleContent newContent = (ArticleContent)content;
+        CmsArticleDetail extendEntity = (CmsArticleDetail)content.getExtendEntity();
+        extendEntity.setContentId(cmsContent.getContentId());
+        newContent.setContentEntity(contentEntity);
+        newContent.setExtendEntity(extendEntity);
+        return newContent;
+        }
 
     @Override
     public ContentVO initEditor(Long catalogId, Long contentId) {

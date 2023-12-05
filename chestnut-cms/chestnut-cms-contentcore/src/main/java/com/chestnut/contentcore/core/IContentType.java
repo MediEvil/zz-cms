@@ -72,8 +72,19 @@ public interface IContentType extends Comparable<IContentType> {
      * @throws IOException
      */
     IContent<?> readRequest(HttpServletRequest request) throws IOException;
-    
-    /**
+
+	/**
+	 * 更新内容
+	 *
+	 * @param
+	 * @return
+	 * @throws IOException
+	 */
+	default IContent<?> readContent(IContent<?> content, CmsContent cmsContent, HttpServletRequest request) throws IOException {
+		return content;
+	}
+
+	/**
      * 初始化内容编辑页面数据
      * 
      * @param catalogId

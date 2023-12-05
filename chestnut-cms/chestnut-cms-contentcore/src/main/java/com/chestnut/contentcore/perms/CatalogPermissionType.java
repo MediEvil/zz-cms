@@ -67,13 +67,23 @@ public class CatalogPermissionType implements IPermissionType {
 	public Set<String> convert(String json) {
 		Set<String> set = new HashSet<>();
 		CatalogPrivItem[] values = CatalogPrivItem.values();
-		CmsPrivUtils.deserializeBitSetPermission(json).forEach((catalogId, bitSet) -> {
+		Map<String, BitSet> stringBitSetMap = CmsPrivUtils.deserializeBitSetPermission(json);
+		for (Map.Entry<String, BitSet> entry : stringBitSetMap.entrySet()) {
+			String catalogId = entry.getKey();
+			BitSet bitSet = entry.getValue();
 			for (CatalogPrivItem item : values) {
 				if (bitSet.get(item.bitIndex())) {
 					set.add(item.getPermissionKey(Long.valueOf(catalogId)));
 				}
 			}
-		});
+		}
+//		CmsPrivUtils.deserializeBitSetPermission(json).forEach((catalogId, bitSet) -> {
+//			for (CatalogPrivItem item : values) {
+//				if (bitSet.get(item.bitIndex())) {
+//					set.add(item.getPermissionKey(Long.valueOf(catalogId)));
+//				}
+//			}
+//		});
 		return set;
 	}
 
@@ -124,7 +134,11 @@ public class CatalogPermissionType implements IPermissionType {
 
 		EditContent(8, "编辑内容"),
 
-		DeleteContent(9, "删除内容");
+		DeleteContent(9, "删除内容"),
+		Share(10,"共享"),
+		Obtain(11,"获取"),
+		ForwardOrSend(12,"呈送"),
+		Pulling(13,"拉取");
 
 		/**
 		 * 权限项在bitset中的位置序号，从0开始，不可随意变更，变更后会导致原权限信息错误

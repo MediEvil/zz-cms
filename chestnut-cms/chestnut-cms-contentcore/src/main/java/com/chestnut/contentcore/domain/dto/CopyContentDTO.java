@@ -20,11 +20,18 @@ public class CopyContentDTO extends BaseDTO {
 	 */
 	@NotNull
 	public Integer copyType;
-	
+	/**
+	 * 0 = 当前想要进行拉取
+	 * 1 = 当前想要进行呈送
+	 */
+
+
+	public Long sourceCatalogId;
+
+	public Long targetSiteId;
 	/**
 	 * 复制内容IDs
 	 */
-	@NotEmpty
 	public List<Long> contentIds;
 	
 	/**

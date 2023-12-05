@@ -1,11 +1,11 @@
 package com.chestnut.contentcore.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.chestnut.contentcore.domain.*;
-import com.chestnut.contentcore.enums.ApproveOpe;
-import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.enums.*;
 import com.chestnut.contentcore.service.*;
 import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.async.AsyncTaskManager;
@@ -20,6 +20,10 @@ import com.chestnut.contentcore.core.IInternalDataType;
 import com.chestnut.contentcore.core.impl.CatalogType_Common;
 import com.chestnut.contentcore.core.impl.InternalDataType_Content;
 import com.chestnut.contentcore.domain.dto.*;
+import com.chestnut.contentcore.domain.dto.CopyContentDTO;
+import com.chestnut.contentcore.domain.dto.MoveContentDTO;
+import com.chestnut.contentcore.domain.dto.SetTopContentDTO;
+import com.chestnut.contentcore.domain.dto.SortContentDTO;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.listener.event.*;
@@ -45,6 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -53,6 +58,7 @@ import java.util.Objects;
 public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent> implements IContentService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ContentServiceImpl.class);
+	private final ICmsSynchronousService cmsSynchronousService;
 
 	private final ApplicationContext applicationContext;
 
@@ -201,6 +207,55 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 	}
 
 	@Override
+	public void synchronousAddition(IContent<?> content, Long catalogId, LoginUser loginUser) {
+		ArrayList<Long> contIds = new ArrayList<>();
+		contIds.add(content.getContentEntity().getContentId());
+		// 查找当前栏目是否绑定审核流程
+		CmsCatalogApprove one = catalogApproveService.lambdaQuery().eq(CmsCatalogApprove::getCatalogId, catalogId).one();
+		CmsCatalog catalogById = this.catalogService.getById(catalogId);
+		if (one != null) {
+			// 有审核流程
+			if (catalogById.getSyncType().equals(CatalogSyncType.WHEN_ADD.getValue())) {
+				// 并且录入后 同步先同步呈送的再同步接收的
+				handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(),  contIds,loginUser);
+				handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds,loginUser);
+			}
+		} else {
+			// 没有审核流程直接同步同步先同步呈送的再同步接收的
+			handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(), contIds,loginUser);
+			handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds,loginUser);
+		}
+	}
+	private void handleSynchronous(Long catalogId, String synchronousType, List<Long> contIds,LoginUser loginUser) {
+		//查询有没有当前站点的同步属性记录
+		List<CmsSynchronous> targetSynchronous = targetIds(catalogId, synchronousType);
+		if(!targetSynchronous.isEmpty()){
+			for (CmsSynchronous synchronous : targetSynchronous) {
+				ArrayList<Long> catalogIds = new ArrayList<>();
+				if (synchronousType.equals(SynchronousModeType.FORWARD_OR_SEND.getValue())) {
+					catalogIds.add(synchronous.getTargetCatalogId());
+				} else {
+					catalogIds.add(synchronous.getSourceCatalogId());
+				}
+				CopyContentDTO copyContentDTO = new CopyContentDTO();
+				copyContentDTO.setOperator(loginUser);
+				copyContentDTO.setCatalogIds(catalogIds);
+				copyContentDTO.setCopyType(Integer.valueOf(synchronous.getSynchronousType()));
+				copyContentDTO.setContentIds(contIds);
+				ArrayList<Long> pulling = this.pulling(copyContentDTO);
+			}
+		}
+
+	}
+	public List<CmsSynchronous> targetIds(Long catalogId,String type){
+		return cmsSynchronousService.lambdaQuery()
+				.eq(CmsSynchronous::getEnabledFlag, Status.ENABLE.getValue())
+				.eq(CmsSynchronous::getSynchronousMode, type)
+				.eq(type.equals(SynchronousModeType.FORWARD_OR_SEND.getValue()), CmsSynchronous::getSourceCatalogId, catalogId)
+				.eq(type.equals(SynchronousModeType.OBTAIN.getValue()), CmsSynchronous::getTargetCatalogId, catalogId)
+				.list();
+	}
+	@Override
 	public AsyncTask addContent(IContent<?> content) {
 		ContentServiceImpl aopProxy = SpringUtils.getAopProxy(this);
 		AsyncTask task = new AsyncTask() {
@@ -244,7 +299,46 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 		applicationContext.publishEvent(new AfterContentSaveEvent(this, content, false));
 		AsyncTaskManager.setTaskPercent(100);
 	}
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public ArrayList<Long> pulling(CopyContentDTO dto) {
+		ArrayList<Long> longs = new ArrayList<>();
+		List<Long> ids = dto.getContentIds();
+		for (Long contentId : ids) {
+			//获取需要拉取的所有内容id并查到内容
+			CmsContent cmsContent = this.getById(contentId);
+			Assert.notNull(cmsContent, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", contentId));
+			//获取所有目标栏目的id 并过滤出()
+			Long[] catalogIds = dto.getCatalogIds().stream().filter(id -> id != cmsContent.getCatalogId())
+					.toArray(Long[]::new);
+			for (Long catalogId : catalogIds) {
+				CmsCatalog catalog = this.catalogService.getById(catalogId);
+				if (catalog == null) {
+					continue; // 目标栏目错误直接跳过
+				}
+				if (!catalog.getCatalogType().equals(CatalogType_Common.ID)) {
+					continue; // 非普通栏目不能拉取
+				}
+				IContentType ct = ContentCoreUtils.getContentType(cmsContent.getContentType());
+				IContent<?> content = ct.loadContent(cmsContent);
+				content.setOperator(dto.getOperator());
+				//查询目标站点是否需要审核
+				CmsContent newcontent = content.pullTo(catalog, dto.getCopyType());
+				//查询已经拉取的内容是否是已发布如果是就走发布流程
+				if(newcontent.getStatus().equals("30")){
+					longs.add(newcontent.getContentId());
+				}
+				if(newcontent.getStatus().equals("70")){
+					//查询所属栏目是否绑定流程
+					Long approveId = getCatalogOrSiteApprove(newcontent.getCatalogId());
+					//绑定审核流程
+					contentApproveService.addContentApprove(newcontent.getContentId(), approveId, newcontent.getCreateBy());
+				}
 
+			}
+		}
+		return longs;
+	}
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void copy(CopyContentDTO dto) {
@@ -261,7 +355,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 					continue; // 目标栏目错误直接跳过
 				}
 				if (!catalog.getCatalogType().equals(CatalogType_Common.ID)) {
-					continue; // 非普通栏目不能复制
+					continue; // 非普通栏目不能拉取
 				}
 				IContentType ct = ContentCoreUtils.getContentType(cmsContent.getContentType());
 				IContent<?> content = ct.loadContent(cmsContent);

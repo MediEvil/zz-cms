@@ -155,6 +155,25 @@ public class CmsCatalog extends BaseEntity {
 	 * 状态
 	 */
 	private String status;
+	/**
+	 * 信息同步时,同步的方式,要审核的栏目才有此选项0=录入时同步1=审核时发布
+	 */
+	private String syncType;
+	/**
+	 * 同步过来的已审核信息是否需要进行再次审核
+	 * 0=不需要1申请审核2=直接通过
+	 */
+	private String approvedItemAuditType;
+	/**
+	 * 同步过来的未审核信息是否需要进行再次审核
+	 * 0=不需要1=申请审核2=直接通过
+	 */
+	private String unapprovedItemAuditType;
+	/**
+	 * 拉取状态
+	 */
+	private String pullInformationStatus;
+
 
 	/**
 	 * 点击量

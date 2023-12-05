@@ -1,21 +1,21 @@
 package com.chestnut.contentcore.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.chestnut.contentcore.domain.CmsApprove;
-import com.chestnut.contentcore.domain.CmsContent;
-import com.chestnut.contentcore.domain.CmsContentApprove;
-import com.chestnut.contentcore.domain.CmsContentApproveHistory;
+import com.chestnut.common.security.domain.LoginUser;
+import com.chestnut.contentcore.domain.*;
 import com.chestnut.contentcore.domain.dto.ContentApproveDTO;
+import com.chestnut.contentcore.domain.dto.CopyContentDTO;
 import com.chestnut.contentcore.domain.dto.WaitForApproveDTO;
-import com.chestnut.contentcore.enums.ApproveOpe;
-import com.chestnut.contentcore.enums.ApproveType;
-import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.enums.*;
 import com.chestnut.contentcore.mapper.CmsContentApproveMapper;
 import com.chestnut.contentcore.service.*;
+import com.chestnut.system.security.StpAdminUtil;
 import freemarker.template.TemplateException;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,7 +28,10 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapper, CmsContentApprove> implements IContentApproveService {
-
+    @Resource
+    private ICmsSynchronousService cmsSynchronousService;
+    private final ICatalogService catalogService;
+    private final ICatalogApproveService catalogApproveService;
     @Resource
     private IContentService contentService;
 
@@ -72,15 +75,34 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
             //更新内容审批流程表
             this.baseMapper.updateContentApprove(contentApprove.getId(), approveLevel,ope, contentApprove.getVersion(), dto.getOperator().getUserId(),dto.getRemark(), LocalDateTime.now());
             //更新内容表
-            if (ope == ApproveOpe.PASS.getValue()){
+            if (ope == ApproveOpe.PASS.getValue()) {
                 List<Long> contentIdList = new ArrayList<>();
                 contentIdList.add(contentApprove.getContentId());
                 //判断流程的类型
-                if(approve.getType() == ApproveType.WAIT.getValue()){
-                    contentService.toPublish(contentIdList,dto.getOperator());
-                }else {
-                    publishService.publishContent(contentIdList,dto.getOperator());
+                if (approve.getType() == ApproveType.WAIT.getValue()) {
+                    contentService.toPublish(contentIdList, dto.getOperator());
+                } else {
+                    publishService.publishContent(contentIdList, dto.getOperator());
                 }
+
+                CmsContent content = this.contentService.getById(contentApprove.getContentId());
+                if (content != null) {
+                    Long catalogId = content.getCatalogId();
+                    CmsCatalogApprove catalogApprove = catalogApproveService.getOne(new QueryWrapper<CmsCatalogApprove>().eq("catalog_id", catalogId));
+                    if (catalogApprove != null) {
+                        CmsCatalog catalog = this.catalogService.getById(catalogId);
+                        if (CatalogSyncType.DURING_REVIEW.getValue().equals(catalog.getSyncType())) {
+                            ArrayList<Long> contIds = new ArrayList<>();
+                            contIds.add(content.getContentId());
+                            LoginUser loginUser = StpAdminUtil.getLoginUser();
+                            handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(), contIds, loginUser); // 呈送
+                            handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds, loginUser); // 接收
+                        }
+                    }
+
+
+                }
+
             }else {
                 //修改内容表状态字段
                 CmsContent content = contentService.getById(contentApprove.getContentId());
@@ -115,6 +137,46 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
         }
         contentApproveHistoryService.save(history);
     }
+    private void handleSynchronous(Long catalogId, String synchronousType, List<Long> contIds, LoginUser loginUser) throws TemplateException, IOException {
+        //查询有没有当前站点的同步属性记录
+        List<CmsSynchronous> targetSynchronous = targetIds(catalogId, synchronousType);
+        if(!targetSynchronous.isEmpty()){
+            for (CmsSynchronous synchronous : targetSynchronous) {
+                ArrayList<Long> catalogIds = new ArrayList<>();
+                if (synchronousType.equals(SynchronousModeType.FORWARD_OR_SEND.getValue())) {
+                    catalogIds.add(synchronous.getTargetCatalogId());
+                } else {
+                    catalogIds.add(synchronous.getSourceCatalogId());
+                }
+                CopyContentDTO copyContentDTO = new CopyContentDTO();
+                copyContentDTO.setOperator(loginUser);
+                copyContentDTO.setCatalogIds(catalogIds);
+                copyContentDTO.setCopyType(Integer.valueOf(synchronous.getSynchronousType()));
+                copyContentDTO.setContentIds(contIds);
+                ArrayList<Long> pulling = this.contentService.pulling(copyContentDTO);
+                if(!pulling.isEmpty()){
+                    this.publishService.publishContent(pulling, loginUser);
+                }
+            }
+        }
 
+    }
+    public List<CmsSynchronous> targetIds(Long catalogId,String type){
+        return cmsSynchronousService.lambdaQuery()
+                .eq(CmsSynchronous::getEnabledFlag, 0)
+                .eq(CmsSynchronous::getSynchronousMode, type)
+                .eq(type.equals("0"), CmsSynchronous::getSourceCatalogId, catalogId)
+                .eq(type.equals("1"), CmsSynchronous::getTargetCatalogId, catalogId)
+                .list();
+//		QueryWrapper<CmsSynchronous> cmsSynchronousQueryWrapper = new QueryWrapper<>();
+//		cmsSynchronousQueryWrapper.eq("enabled_flag",0)
+//				.eq("synchronous_mode",type);
+//				if(type.equals("1")){
+//					cmsSynchronousQueryWrapper.eq("target_catalog_id",catalogId);
+//				}else {
+//					cmsSynchronousQueryWrapper.eq("source_catalog_id",catalogId);
+//				}
+//		return cmsSynchronousService.getBaseMapper().selectList(cmsSynchronousQueryWrapper);
+    }
 
 }

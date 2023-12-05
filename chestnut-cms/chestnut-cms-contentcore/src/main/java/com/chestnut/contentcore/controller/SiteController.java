@@ -1,6 +1,7 @@
 package com.chestnut.contentcore.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.chestnut.contentcore.domain.CmsApprove;
 import com.chestnut.contentcore.service.*;
@@ -119,7 +120,21 @@ public class SiteController extends BaseRestController {
         });
         return this.bindDataTable(list, page.getTotal());
     }
-
+    /**
+     * 开放本站点权限时获取其他站点信息（除了传入站点Id的所有站点信息）
+     *
+     * @param siteId 站点id
+     */
+    @Priv(type = AdminUserType.TYPE, value = ContentCorePriv.SiteView)
+    @GetMapping("/openSitePermissions")
+    public R<?> openSitePermissions(@RequestParam(value = "siteId", required = false) Long siteId) {
+        PageRequest pr = this.getPageRequest();
+        QueryWrapper<CmsSite> q = new QueryWrapper<>();
+        q.ne("site_id",siteId);
+        Page<CmsSite> page = siteService.page(new Page<>(pr.getPageNumber(), pr.getPageSize(), true), q);
+        List<CmsSite> list = page.getRecords().stream().toList();
+        return this.bindDataTable(list, page.getTotal());
+    }
     /**
      * 获取站点详情
      *

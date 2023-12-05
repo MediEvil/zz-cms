@@ -2,15 +2,14 @@ package com.chestnut.contentcore.controller;
 
 import cn.dev33.satoken.annotation.SaMode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.chestnut.contentcore.domain.*;
-import com.chestnut.contentcore.enums.ApproveStatus;
-import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.enums.*;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.service.*;
-import com.chestnut.contentcore.service.IContentApproveService;
 import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.domain.R;
 import com.chestnut.common.extend.annotation.XssIgnore;
@@ -30,6 +29,7 @@ import com.chestnut.contentcore.domain.vo.ContentVO;
 import com.chestnut.contentcore.domain.vo.ListContentVO;
 import com.chestnut.contentcore.fixed.dict.ContentAttribute;
 import com.chestnut.contentcore.listener.event.AfterContentEditorInitEvent;
+import com.chestnut.contentcore.mapper.CmsCopyAuthMapper;
 import com.chestnut.contentcore.perms.CatalogPermissionType.CatalogPrivItem;
 import com.chestnut.contentcore.perms.ContentCorePriv;
 import com.chestnut.contentcore.user.preference.IncludeChildContentPreference;
@@ -42,10 +42,12 @@ import com.chestnut.system.security.AdminUserType;
 import com.chestnut.system.security.StpAdminUtil;
 import com.chestnut.system.validator.LongId;
 import freemarker.template.TemplateException;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort.Direction;
@@ -53,10 +55,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 /**
  * 内容管理控制器
@@ -73,6 +74,12 @@ import java.util.Objects;
 @RestController
 @RequestMapping("/cms/content")
 public class ContentController extends BaseRestController {
+	private final ICatalogApproveService catalogApproveService;
+	@Resource
+	private IApproveService approveService;
+
+	private final ICmsCopyAuthService cmsCopyAuthService;
+	private final IContentApproveService contentApproveService;
 
 	private final ISiteService siteService;
 
@@ -83,10 +90,6 @@ public class ContentController extends BaseRestController {
 	private final IPublishService publishService;
 
 	private final ApplicationContext applicationContext;
-
-	private final IContentApproveService contentApproveService;
-
-	private final IApproveService approveService;
 
 	/**
 	 * 内容列表
@@ -104,7 +107,6 @@ public class ContentController extends BaseRestController {
 		PageRequest pr = getPageRequest();
 		CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
 		boolean includeChild = IncludeChildContentPreference.getValue(StpAdminUtil.getLoginUser());
-
 		LambdaQueryChainWrapper<CmsContent> q = this.contentService.lambdaQuery()
 				.eq(CmsContent::getSiteId, site.getSiteId())
 				.eq(StringUtils.isNotEmpty(contentType), CmsContent::getContentType, contentType)
@@ -127,7 +129,6 @@ public class ContentController extends BaseRestController {
 			q.orderByDesc(CmsContent::getTopFlag).orderByDesc(CmsContent::getSortFlag);
 		}
 		Page<CmsContent> page = q.page(new Page<>(pr.getPageNumber(), pr.getPageSize(), true));
-		Long catalogOrSiteApprove = contentService.getCatalogOrSiteApprove(catalogId);
 		List<ListContentVO> list = new ArrayList<>();
 		page.getRecords().forEach(content -> {
 			ListContentVO vo = new ListContentVO();
@@ -135,7 +136,6 @@ public class ContentController extends BaseRestController {
 			vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(content.getLogo()));
 			vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
 			vo.setInternalUrl(InternalUrlUtils.getInternalUrl(InternalDataType_Content.ID, content.getContentId()));
-			vo.setApproveId(catalogOrSiteApprove);
 			list.add(vo);
 		});
 		return this.bindDataTable(list, (int) page.getTotal());
@@ -151,6 +151,10 @@ public class ContentController extends BaseRestController {
 		// 获取初始化数据
 		ContentVO vo = ct.initEditor(catalogId, contentId);
 		vo.setShowSubTitle(ShowContentSubTitlePreference.getValue(StpAdminUtil.getLoginUser()));
+		//当前信息为引用或链接内容时不可编辑
+		if(vo.getCopyType()!=null && ContentCopyType.IsQuote(vo.getCopyType()) ||  ContentCopyType.IsLinkd(vo.getCopyType())){
+			return R.fail("当前信息不可编辑");
+		}
 		// 事件扩展
 		this.applicationContext.publishEvent(new AfterContentEditorInitEvent(this, vo));
 		return R.ok(vo);
@@ -162,15 +166,21 @@ public class ContentController extends BaseRestController {
 	public R<?> addContent(@RequestParam("contentType") String contentType, HttpServletRequest request)
 			throws IOException {
 		IContentType ct = ContentCoreUtils.getContentType(contentType);
-
 		IContent<?> content = ct.readRequest(request);
+		Long catalogId = content.getContentEntity().getCatalogId();
 		content.setOperator(StpAdminUtil.getLoginUser());
 		PermissionUtils.checkPermission(CatalogPrivItem.AddContent.getPermissionKey(content.getCatalogId()),
 				content.getOperator());
-
+		LoginUser loginUser = StpAdminUtil.getLoginUser();
 		AsyncTask task = this.contentService.addContent(content);
+		CompletableFuture<AsyncTask> callback = new CompletableFuture<>();
+		task.setCallback(callback);
+		callback.thenAccept((t) -> {
+			contentService.synchronousAddition(content,catalogId,loginUser);
+		});
 		return R.ok(Map.of("taskId", task.getTaskId()));
-	}
+		}
+
 
 	@Log(title = "编辑内容", businessType = BusinessType.UPDATE)
 	@XssIgnore
@@ -178,19 +188,33 @@ public class ContentController extends BaseRestController {
 	public R<?> saveContent(@RequestParam("contentType") String contentType, HttpServletRequest request)
 			throws IOException {
 		IContentType ct = ContentCoreUtils.getContentType(contentType);
-
 		IContent<?> content = ct.readRequest(request);
-		//验证内容状态
-		CmsContent contentEntity = content.getContentEntity();
-		CmsContent byId = contentService.getById(contentEntity.getContentId());
-		if (byId.getStatus().equals("70")){
-			throw new RuntimeException("待审批的内容不可进行修改");
-		}
 		content.setOperator(StpAdminUtil.getLoginUser());
+		//权限校验
 		PermissionUtils.checkPermission(CatalogPrivItem.EditContent.getPermissionKey(content.getCatalogId()),
 				content.getOperator());
-
 		AsyncTask task = this.contentService.saveContent(content);
+				//查寻当前内容是否被引用
+		QueryWrapper<CmsContent> cmsContentQueryWrapper = new QueryWrapper<>();
+		cmsContentQueryWrapper.in("copy_type",ContentCopyType.Quote,ContentCopyType.Linkd)
+				.eq("deleted",Status.ENABLE.getValue())
+				.eq("copy_id",content.getContentEntity().getContentId());
+		List<CmsContent> cmsContents = contentService.getContentMapper().selectList(cmsContentQueryWrapper);
+		if(!cmsContents.isEmpty()){
+			//同步信息
+			for (CmsContent cmsContent : cmsContents) {
+				if(cmsContent.getCopyType() == ContentCopyType.Quote){
+					//是被引用的
+					IContentType NewCT = ContentCoreUtils.getContentType(contentType);
+					IContent<?> iContent = NewCT.readContent(content,cmsContent,request);
+					AsyncTask asyncTask = this.contentService.saveContent(iContent);
+				}else {
+					//是被连接的只需要同步标题
+					cmsContent.setTitle(content.getContentEntity().getTitle());
+					this.contentService.updateById(cmsContent);
+				}
+			}
+		}
 		return R.ok(Map.of("taskId", task.getTaskId()));
 	}
 
@@ -207,8 +231,6 @@ public class ContentController extends BaseRestController {
 	@Log(title = "发布内容", businessType = BusinessType.OTHER)
 	@PostMapping("/publish")
 	public R<String> publish(@RequestBody @Validated PublishContentDTO publishContentDTO) throws TemplateException, IOException {
-
-		//验证内容状态
 		if (Objects.nonNull(publishContentDTO.getApproveId())){
 			publishContentDTO.getContentIds().forEach(contentId -> {
 				CmsContent byId = contentService.getById(contentId);
@@ -240,7 +262,85 @@ public class ContentController extends BaseRestController {
 		this.contentService.unLock(contentId, StpAdminUtil.getLoginUser().getUsername());
 		return R.ok();
 	}
+	/**
+	 * 拉取内容
+	 */
+	@Log(title = "拉取内容", businessType = BusinessType.UPDATE)
+	@PostMapping("/pullContent")
+	public R<?> pullContent(@RequestBody @Validated CopyContentDTO dto) throws TemplateException, IOException {
+		if (dto.getContentIds() == null) {
+			//拉取或呈送栏目下全部内容（栏目操作）
+			Long sourceCatalogId = dto.getSourceCatalogId();
+			dto.setContentIds(retrieveAllContentIds(sourceCatalogId));
+		}
+		//查看有没有呈送或拉取权限（单个或多个内容操作）
+		CmsCatalog catalog = catalogService.getById(dto.getCatalogIds().get(0));
+		CmsContent content = contentService.getById(dto.getContentIds().get(0));
+		List<CmsCopyAuth> cmsCopyAuths = cmsCopyAuthService.lambdaQuery()
+				.eq(CmsCopyAuth::getShareAndAcceptType, ShareAndAcceptType.SHARE.getValue())
+				.eq(CmsCopyAuth::getEnabledFlag, Status.ENABLE.getValue())
+				//当前内容拉取 查看当前栏目有没有共享目标站点
+				.eq(CmsCopyAuth::getTargetSiteId,catalog.getSiteId())
+				.eq(CmsCopyAuth::getSourceCatalogId,content.getCatalogId())
+				.list();
+		if(cmsCopyAuths.isEmpty()){
+			return R.fail("该栏目没有对本站点开放共享权限");
+		}
+		dto.setOperator(StpAdminUtil.getLoginUser());
+		ArrayList<Long> pulling = this.contentService.pulling(dto);
+		if(!pulling.isEmpty()){
+			this.publishService.publishContent(pulling, StpAdminUtil.getLoginUser());
+		}
 
+		return R.ok();
+	}
+
+	/**
+	 * 根据栏目Id获取栏目下的所有内容id
+	 * @param sourceCatalogId
+	 * @return
+	 */
+	private List<Long> retrieveAllContentIds(Long sourceCatalogId) {
+		CmsCatalog byId = catalogService.getById(sourceCatalogId);
+		List<CmsContent> contentList = contentService.lambdaQuery()
+				.eq(CmsContent::getCatalogId, sourceCatalogId)
+				.eq(CmsContent::getDeleted, Status.ENABLE.getValue())
+				.eq(CmsContent::getSiteId, byId.getSiteId())
+				.list();
+		return contentList.stream().map(CmsContent::getContentId).collect(Collectors.toList());
+	}
+
+	/**
+	 * 呈送内容
+	 */
+	@Log(title = "呈送内容", businessType = BusinessType.UPDATE)
+	@PostMapping("/SubmitContent")
+	public R<?> SubmitContent(@RequestBody @Validated CopyContentDTO dto) throws TemplateException, IOException {
+		if (dto.getContentIds() == null) {
+			//拉取或呈送栏目下全部内容（栏目操作）
+			Long sourceCatalogId = dto.getSourceCatalogId();
+			dto.setContentIds(retrieveAllContentIds(sourceCatalogId));
+		}
+		//查看有没有呈送或拉取权限（单个或多个内容操作）
+		CmsCatalog catalog = catalogService.getById(dto.getCatalogIds().get(0));
+		CmsContent content = contentService.getById(dto.getContentIds().get(0));
+		List<CmsCopyAuth> cmsCopyAuths = cmsCopyAuthService.lambdaQuery()
+				.eq(CmsCopyAuth::getShareAndAcceptType, ShareAndAcceptType.ACCEPT.getValue())
+				.eq(CmsCopyAuth::getEnabledFlag, Status.ENABLE.getValue())
+				//当前内容呈送 查看当前站点有没有接收目标栏目
+				.eq(CmsCopyAuth::getTargetSiteId,content.getSiteId())
+				.eq(CmsCopyAuth::getSourceCatalogId,catalog.getCatalogId())
+				.list();
+		if(cmsCopyAuths.isEmpty()){
+			return R.fail("该站点没有对本栏目开放接受权限");
+		}
+		dto.setOperator(StpAdminUtil.getLoginUser());
+		ArrayList<Long> pulling = this.contentService.pulling(dto);
+		if(!pulling.isEmpty()){
+			this.publishService.publishContent(pulling, StpAdminUtil.getLoginUser());
+		}
+		return R.ok();
+	}
 	/**
 	 * 复制内容
 	 */
@@ -251,7 +351,6 @@ public class ContentController extends BaseRestController {
 		this.contentService.copy(dto);
 		return R.ok();
 	}
-
 	/**
 	 * 转移内容
 	 */
@@ -301,14 +400,12 @@ public class ContentController extends BaseRestController {
 	@Log(title = "下线内容", businessType = BusinessType.UPDATE)
 	@PostMapping("/offline")
 	public R<?> offline(@RequestBody @NotEmpty List<Long> contentIds) {
-
 		contentIds.forEach(contentId -> {
 			CmsContent byId = contentService.getById(contentId);
 			if (byId.getStatus().equals(ContentStatus.DRAFT) || byId.getStatus().equals(ContentStatus.OFFLINE)){
 				throw new RuntimeException("初稿或已下线的内容不可重复下线");
 			}
 		});
-
 		this.contentService.offline(contentIds, StpAdminUtil.getLoginUser());
 		return R.ok();
 	}
@@ -388,5 +485,4 @@ public class ContentController extends BaseRestController {
 
 		return R.ok();
 	}
-
 }

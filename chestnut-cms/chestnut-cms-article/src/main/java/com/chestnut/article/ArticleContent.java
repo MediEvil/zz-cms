@@ -2,6 +2,12 @@ package com.chestnut.article;
 
 import java.util.regex.Matcher;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.chestnut.contentcore.domain.CmsCatalogApprove;
+import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.service.ICatalogApproveService;
+import com.chestnut.contentcore.service.IContentApproveService;
+import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 
 import com.chestnut.article.domain.CmsArticleDetail;
@@ -15,10 +21,13 @@ import com.chestnut.common.utils.StringUtils;
 import com.chestnut.contentcore.core.AbstractContent;
 import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.system.fixed.dict.YesOrNo;
+import org.springframework.context.annotation.Lazy;
 
 public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 
 	private IArticleService articleService;
+
+
 
 	@Override
 	public Long add() {
@@ -101,7 +110,20 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 			this.getArticleService().removeById(this.getContentEntity().getContentId());
 		}
 	}
+	@Override
+	public CmsContent pullTo(CmsCatalog toCatalog, Integer copyType) {
+		CmsContent content = super.pullTo(toCatalog, copyType);
 
+
+		if (this.hasExtendEntity()) {
+			Long newContentId = (Long) this.getParams().get("NewContentId");
+			CmsArticleDetail newArticleDetail = new CmsArticleDetail();
+			BeanUtils.copyProperties(this.getExtendEntity(), newArticleDetail, "contentId");
+			newArticleDetail.setContentId(newContentId);
+			this.getArticleService().save(newArticleDetail);
+		}
+		return content;
+	}
 	@Override
 	public void copyTo(CmsCatalog toCatalog, Integer copyType) {
 		super.copyTo(toCatalog, copyType);

@@ -93,6 +93,14 @@ public interface IContent<T> {
 	 * @return
 	 */
 	void copyTo(CmsCatalog catalog, Integer copyType);
+	/**
+     * 拉取内容到指定栏目
+     *
+     * @param catalog
+     * @param copyType
+     * @return
+     */
+	CmsContent pullTo(CmsCatalog catalog, Integer copyType);
 
 	/**
 	 * 转移内容到指定栏目

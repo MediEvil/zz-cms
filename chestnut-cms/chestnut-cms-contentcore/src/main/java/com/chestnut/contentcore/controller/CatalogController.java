@@ -98,6 +98,7 @@ public class CatalogController extends BaseRestController {
 	@Priv(type = AdminUserType.TYPE, value = "Catalog:View:${#catalogId}")
 	@GetMapping("/{catalogId}")
 	public R<?> catalogInfo(@PathVariable @LongId Long catalogId) {
+		// todo 在查询栏目的时候，同步关系作为一部分属性带出去!!!
 		CmsCatalog catalog = catalogService.getById(catalogId);
 		Assert.notNull(catalog, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("catalogId", catalogId));
 

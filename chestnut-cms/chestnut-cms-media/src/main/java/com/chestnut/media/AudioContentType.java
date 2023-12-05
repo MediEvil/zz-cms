@@ -115,6 +115,8 @@ public class AudioContentType implements IContentType {
 		return content;
 	}
 
+
+
 	@Override
 	public ContentVO initEditor(Long catalogId, Long contentId) {
 		CmsCatalog catalog = this.catalogService.getCatalog(catalogId);

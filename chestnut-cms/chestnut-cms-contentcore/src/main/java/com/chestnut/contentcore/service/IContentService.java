@@ -10,10 +10,17 @@ import com.chestnut.contentcore.domain.dto.*;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public interface IContentService extends IService<CmsContent> {
-
+	/**
+	 * 新增时同步内容
+	 *
+	 *
+	 * @return
+	 */
+	public void synchronousAddition(IContent<?> content,Long catalogId,LoginUser loginUser);
 	/**
 	 * 添加内容
 	 * 
@@ -93,6 +100,13 @@ public interface IContentService extends IService<CmsContent> {
 	 * @return
 	 */
 	public void copy(CopyContentDTO dto);
+	/**
+     * 复制内容
+     *
+     * @param dto
+     * @return
+     */
+	public ArrayList<Long> pulling(CopyContentDTO dto);
 
 	/**
 	 * 转移内容

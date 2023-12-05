@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chestnut.contentcore.mapper.CmsSynchronousMapper">
+    
+    <resultMap type="CmsSynchronous" id="CmsSynchronousResult">
+        <result property="id"    column="id"    />
+        <result property="sourceSiteId"    column="source_site_id"    />
+        <result property="sourceSiteName"    column="source_site_name"    />
+        <result property="sourceCatalogId"    column="source_catalog_id"    />
+        <result property="sourceCatalogName"    column="source_catalog_name"    />
+        <result property="targetSiteId"    column="target_site_id"    />
+        <result property="targetSiteName"    column="target_site_name"    />
+        <result property="targetCatalogId"    column="target_catalog_id"    />
+        <result property="targetCatalogName"    column="target_catalog_name"    />
+        <result property="synchronousType"    column="synchronous_type"    />
+        <result property="synchronousMode"    column="synchronous_mode"    />
+        <result property="enabledFlag"    column="enabled_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCmsSynchronousVo">
+        select id, source_site_id, source_site_name, source_catalog_id, source_catalog_name, target_site_id, target_site_name, target_catalog_id, target_catalog_name, synchronous_type, synchronous_mode, enabled_flag, create_by, create_time, update_by, update_time from cms_synchronous
+    </sql>
+
+    <select id="selectCmsSynchronousList" parameterType="CmsSynchronous" resultMap="CmsSynchronousResult">
+        <include refid="selectCmsSynchronousVo"/>
+        <where>  
+            <if test="sourceSiteId != null "> and source_site_id = #{sourceSiteId}</if>
+            <if test="sourceSiteName != null  and sourceSiteName != ''"> and source_site_name like concat('%', #{sourceSiteName}, '%')</if>
+            <if test="sourceCatalogId != null "> and source_catalog_id = #{sourceCatalogId}</if>
+            <if test="sourceCatalogName != null  and sourceCatalogName != ''"> and source_catalog_name like concat('%', #{sourceCatalogName}, '%')</if>
+            <if test="targetSiteId != null "> and target_site_id = #{targetSiteId}</if>
+            <if test="targetSiteName != null  and targetSiteName != ''"> and target_site_name like concat('%', #{targetSiteName}, '%')</if>
+            <if test="targetCatalogId != null "> and target_catalog_id = #{targetCatalogId}</if>
+            <if test="targetCatalogName != null  and targetCatalogName != ''"> and target_catalog_name like concat('%', #{targetCatalogName}, '%')</if>
+            <if test="synchronousType != null  and synchronousType != ''"> and synchronous_type = #{synchronousType}</if>
+            <if test="synchronousMode != null  and synchronousMode != ''"> and synchronous_mode = #{synchronousMode}</if>
+            <if test="enabledFlag != null  and enabledFlag != ''"> and enabled_flag = #{enabledFlag}</if>
+        </where>
+    </select>
+    
+    <select id="selectCmsSynchronousById" parameterType="Long" resultMap="CmsSynchronousResult">
+        <include refid="selectCmsSynchronousVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertCmsSynchronous" parameterType="CmsSynchronous" useGeneratedKeys="true" keyProperty="id">
+        insert into cms_synchronous
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sourceSiteId != null">source_site_id,</if>
+            <if test="sourceSiteName != null">source_site_name,</if>
+            <if test="sourceCatalogId != null">source_catalog_id,</if>
+            <if test="sourceCatalogName != null">source_catalog_name,</if>
+            <if test="targetSiteId != null">target_site_id,</if>
+            <if test="targetSiteName != null">target_site_name,</if>
+            <if test="targetCatalogId != null">target_catalog_id,</if>
+            <if test="targetCatalogName != null">target_catalog_name,</if>
+            <if test="synchronousType != null">synchronous_type,</if>
+            <if test="synchronousMode != null">synchronous_mode,</if>
+            <if test="enabledFlag != null">enabled_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sourceSiteId != null">#{sourceSiteId},</if>
+            <if test="sourceSiteName != null">#{sourceSiteName},</if>
+            <if test="sourceCatalogId != null">#{sourceCatalogId},</if>
+            <if test="sourceCatalogName != null">#{sourceCatalogName},</if>
+            <if test="targetSiteId != null">#{targetSiteId},</if>
+            <if test="targetSiteName != null">#{targetSiteName},</if>
+            <if test="targetCatalogId != null">#{targetCatalogId},</if>
+            <if test="targetCatalogName != null">#{targetCatalogName},</if>
+            <if test="synchronousType != null">#{synchronousType},</if>
+            <if test="synchronousMode != null">#{synchronousMode},</if>
+            <if test="enabledFlag != null">#{enabledFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCmsSynchronous" parameterType="CmsSynchronous">
+        update cms_synchronous
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sourceSiteId != null">source_site_id = #{sourceSiteId},</if>
+            <if test="sourceSiteName != null">source_site_name = #{sourceSiteName},</if>
+            <if test="sourceCatalogId != null">source_catalog_id = #{sourceCatalogId},</if>
+            <if test="sourceCatalogName != null">source_catalog_name = #{sourceCatalogName},</if>
+            <if test="targetSiteId != null">target_site_id = #{targetSiteId},</if>
+            <if test="targetSiteName != null">target_site_name = #{targetSiteName},</if>
+            <if test="targetCatalogId != null">target_catalog_id = #{targetCatalogId},</if>
+            <if test="targetCatalogName != null">target_catalog_name = #{targetCatalogName},</if>
+            <if test="synchronousType != null">synchronous_type = #{synchronousType},</if>
+            <if test="synchronousMode != null">synchronous_mode = #{synchronousMode},</if>
+            <if test="enabledFlag != null">enabled_flag = #{enabledFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCmsSynchronousById" parameterType="Long">
+        delete from cms_synchronous where id = #{id}
+    </delete>
+
+    <delete id="deleteCmsSynchronousByIds" parameterType="String">
+        delete from cms_synchronous where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
