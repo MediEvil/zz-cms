@@ -10,12 +10,12 @@
         </div>
       </el-tooltip>
     </el-form-item>
-    <el-form-item :label="$t('AccountCenter.ConfirmPwd')" prop="confirmPassword">
+    <el-form-item label="再次输入" prop="confirmPassword">
       <el-input v-model="user.confirmPassword" :placeholder="$t('AccountCenter.ConfirmPwdPlaceHolder')" style="width:240px" type="password" show-password/>
     </el-form-item>
     <el-form-item>
-      <el-button type="primary" @click="submit">{{ $t('Common.Save') }}</el-button>
-      <el-button type="danger" @click="close">{{ $t('Common.Close') }}</el-button>
+      <el-button type="primary" size="small" @click="submit">{{ $t('Common.Save') }}</el-button>
+      <!-- <el-button type="danger" @click="close">退出</el-button> -->
     </el-form-item>
   </el-form>
 </template>

@@ -97,7 +97,7 @@ public class ContentDTO {
     private String author;
 
     /**
-     * 编辑
+     * 录入人
      */
     private String editor;
 	
@@ -210,6 +210,31 @@ public class ContentDTO {
 	private LoginUser createBy;
 
 	private Long approveId;
+
+	/**
+	 * 标题样式
+	 */
+	private String titleHtml;
+
+	/**
+	 * 引题
+	 */
+	private String quoteTitle;
+
+	/**
+	 * 链接标题
+	 */
+	private String linkTitle;
+
+	/**
+	 * 视频
+	 */
+	private String audio;
+
+	/**
+	 * 附件
+	 */
+	private String file;
 	
 	public static ContentDTO newInstance(CmsContent cmsContent) {
 		ContentDTO dto = new ContentDTO();

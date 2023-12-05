@@ -122,7 +122,7 @@ public class CmsContent extends BaseEntityWithLogicDelete {
     private String author;
 
     /**
-     * 编辑
+     * 录入人
      */
     private String editor;
 
@@ -205,6 +205,26 @@ public class CmsContent extends BaseEntityWithLogicDelete {
      * 公开索引号
      */
     private String publicIndex;
+
+    /**
+     * 标题样式
+     */
+    private String titleHtml;
+
+    /**
+     * 视频
+     */
+    private String audio;
+
+    /**
+     * 附件
+     */
+    private String file;
+
+    /**
+     * 审核时间
+     */
+    private LocalDateTime approveTime;
 
     /**
      * 关键词

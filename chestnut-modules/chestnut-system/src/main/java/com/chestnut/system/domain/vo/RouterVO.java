@@ -1,6 +1,7 @@
 package com.chestnut.system.domain.vo;
 
 import java.util.List;
+import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -62,4 +63,9 @@ public class RouterVO {
 	 * 子路由
 	 */
 	private List<RouterVO> children;
+
+	/**
+	 * 其他参数
+	 */
+	private Map<String,Object> others;
 }

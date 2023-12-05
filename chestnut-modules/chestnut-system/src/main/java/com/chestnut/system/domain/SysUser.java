@@ -78,6 +78,34 @@ public class SysUser extends BaseEntity implements ISecurityUser {
 	@ExcelProperty
 	private String phoneNumber;
 
+	/** 固定电话号码 */
+	@ExcelProperty
+	private String landlineNumber;
+
+	/** 传真 */
+	@ExcelProperty
+	private String fax;
+
+	/** QQ */
+	@ExcelProperty
+	private String qqNumber;
+
+	/** 身份证 */
+	@ExcelProperty
+	private String idCard;
+
+	/** 默认复制文本自动清除格式开关 */
+	private String copyTextAutoClearFlag;
+
+	/** 默认设置首张图片开关 */
+	private String firstImageFlag;
+
+	/** 默认图片插入换行开关 */
+	private String imageWrapFlag;
+
+	/** 默认信息来源自动填充 */
+	private String sourceAutoFillFlag;
+
 	/** 用户性别 */
 	@ExcelProperty(converter = DictConverter.class)
 	@ExcelDictField(Gender.TYPE)
@@ -190,6 +218,18 @@ public class SysUser extends BaseEntity implements ISecurityUser {
 	 */
 	@TableField(exist = false)
 	private boolean modified;
+
+	/**
+	 * 岗位名称
+	 */
+	@TableField(exist = false)
+	private String postName;
+
+	/**
+	 * 岗位ID
+	 */
+	@TableField(exist = false)
+	private Long postId;
 
 	@Override
 	public String getType() {

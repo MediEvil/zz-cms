@@ -45,7 +45,12 @@ public class SysPostServiceImpl extends ServiceImpl<SysPostMapper, SysPost> impl
 		}
 		return post;
 	}
-	
+
+	@Override
+	public SysPost getUserPostInfo(Long userId) {
+		return this.baseMapper.getUserPostInfo(userId);
+	}
+
 	/**
 	 * 根据用户ID获取岗位选择框列表
 	 * 

@@ -1,25 +1,33 @@
 <template>
   <div v-if="!item.hidden">
-    <template v-if="hasOneShowingChild(item.children,item) && (!onlyOneChild.children||onlyOneChild.noShowingChildren)&&!item.alwaysShow">
-      <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path, onlyOneChild.query)">
-        <el-menu-item :index="resolvePath(onlyOneChild.path)" :class="{'submenu-title-noDropdown':!isNest}">
-          <item :icon="onlyOneChild.meta.icon||(item.meta&&item.meta.icon)" :title="onlyOneChild.meta.title" />
-        </el-menu-item>
-      </app-link>
+    <template
+      v-if="hasOneShowingChild(item.children, item) && (!onlyOneChild.children || onlyOneChild.noShowingChildren) && !item.alwaysShow">
+      <el-menu-item v-if="item.others.childType == 'M' || item.others == undefined"
+        :index="resolvePath(onlyOneChild.path)" :class="{ 'submenu-title-noDropdown': !isNest }">
+        <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path, onlyOneChild.query)">
+          {{ onlyOneChild.meta.title }}
+        </app-link>
+      </el-menu-item>
+
+      <el-submenu v-if="item.others.childType == 'C' || item.others.childType == 'R'" :index="resolvePath(item.path)"
+        :class="{ 'submenu-title-noDropdown': !isNest }" popper-append-to-body>
+        <template slot="title">
+          <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path, onlyOneChild.query)">
+
+            {{ onlyOneChild.meta.title }}
+          </app-link>
+        </template>
+        <sub-menu-tree-item :childType="item.others.childType" :basePath='basePath'
+          :resolved-path="resolvePath(item.path)" />
+      </el-submenu>
     </template>
 
     <el-submenu v-else ref="subMenu" :index="resolvePath(item.path)" popper-append-to-body>
       <template slot="title">
         <item v-if="item.meta" :icon="item.meta && item.meta.icon" :title="item.meta.title" />
       </template>
-      <sidebar-item
-        v-for="child in item.children"
-        :key="child.path"
-        :is-nest="true"
-        :item="child"
-        :base-path="resolvePath(child.path)"
-        class="nest-menu"
-      />
+      <sidebar-item v-for="child in item.children" :key="child.path" :is-nest="true" :item="child"
+        :base-path="resolvePath(child.path)" class="nest-menu" />
     </el-submenu>
   </div>
 </template>
@@ -30,10 +38,11 @@ import { isExternal } from '@/utils/validate'
 import Item from './Item'
 import AppLink from './Link'
 import FixiOSBug from './FixiOSBug'
+import SubMenuTreeItem from "./SubMenuTreeItem.vue"
 
 export default {
   name: 'SidebarItem',
-  components: { Item, AppLink },
+  components: { Item, AppLink, SubMenuTreeItem },
   mixins: [FixiOSBug],
   props: {
     // route object
@@ -48,13 +57,18 @@ export default {
     basePath: {
       type: String,
       default: ''
-    }
+    },
   },
   data() {
-    this.onlyOneChild = null
-    return {}
+    this.onlyOneChild = null;
+    return {
+
+    }
   },
   methods: {
+    handleClick(item) {
+      this.$router.push(item.path)
+    },
     hasOneShowingChild(children = [], parent) {
       if (!children) {
         children = [];
@@ -76,7 +90,7 @@ export default {
 
       // Show parent if there are no child router to display
       if (showingChildren.length === 0) {
-        this.onlyOneChild = { ... parent, path: '', noShowingChildren: true }
+        this.onlyOneChild = { ...parent, path: '', noShowingChildren: true }
         return true
       }
 

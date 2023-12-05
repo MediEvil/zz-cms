@@ -1,50 +1,84 @@
 <template>
   <div class="navbar">
-    <hamburger id="hamburger-container" :is-active="sidebar.opened" class="hamburger-container" @toggleClick="toggleSideBar" />
 
-    <breadcrumb id="breadcrumb-container" class="breadcrumb-container" v-if="!topNav"/>
-    <top-nav id="topmenu-container" class="topmenu-container" v-if="topNav"/>
+    <div class="project_title">CMS集群管理系统</div>
+
+    <!-- <hamburger id="hamburger-container" :is-active="sidebar.openChangeSiteed" class="hamburger-container" /> -->
+
+    <!-- <breadcrumb id="breadcrumb-container" class="breadcrumb-container" /> -->
+
+    <top-nav id="topmenu-container" class="topmenu-container" />
 
     <div class="right-menu">
-      <template v-if="device!=='mobile'">
-        <publish-task class="right-menu-item hover-effect"></publish-task>
-        <search id="header-search" class="right-menu-item" />
-
-        <el-tooltip :content="$t('Component.Layout.Navbar.FullScreen')" effect="dark" placement="bottom">
-          <screenfull id="screenfull" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
-        <el-tooltip :content="$t('Component.Layout.Navbar.LayoutSize')" effect="dark" placement="bottom">
-          <size-select id="size-select" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
-        <el-tooltip :content="$t('Component.Layout.Navbar.Language')" effect="dark" placement="bottom">
-          <language-select id="language-select" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
-        <current-site id="current-site" class="right-menu-item" />
-      </template>
-
-      <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="click">
+      <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="click" style="margin-right: 8px;">
         <div class="avatar-wrapper">
-          <img :src="avatar" class="user-avatar">
-          <i class="el-icon-caret-bottom" />
+          <i class="el-icon-message"></i>
         </div>
+
         <el-dropdown-menu slot="dropdown">
-          <router-link to="/user/profile">
-            <el-dropdown-item>{{ $t('Router.AccountCenter') }}</el-dropdown-item>
-          </router-link>
-          <router-link to="/user/preference">
-            <el-dropdown-item>{{ $t('Router.UserPreference') }}</el-dropdown-item>
-          </router-link>
           <el-dropdown-item @click.native="setting = true">
-            <span>{{ $t('Router.LayoutSetting') }}</span>
+            <span>公告</span>
           </el-dropdown-item>
+
           <el-dropdown-item divided @click.native="logout">
-            <span>{{ $t('Router.Logout') }}</span>
+            <span>短消息</span>
           </el-dropdown-item>
         </el-dropdown-menu>
       </el-dropdown>
+    </div>
+
+    <div class="right-menu">
+
+      <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="click">
+        <div class="avatar-wrapper">
+          <i class="el-icon-user-solid"></i>
+          <span class="user_name">{{ this.$store.getters.name }}</span>
+          <i class="el-icon-caret-bottom" />
+        </div>
+
+        <el-dropdown-menu slot="dropdown">
+          <router-link to="/user/profile">
+            <el-dropdown-item>用户中心</el-dropdown-item>
+          </router-link>
+
+          <el-dropdown-item @click.native="handleClick('online')">
+            在线用户
+          </el-dropdown-item>
+
+          <router-link to="/user/profile">
+            <el-dropdown-item>数据屏</el-dropdown-item>
+          </router-link>
+
+          <el-dropdown-item @click.native="handleClick('currentSite')">
+            切换网站
+          </el-dropdown-item>
+
+          <!-- <router-link to="/user/preference">
+            <el-dropdown-item>{{ $t('Router.UserPreference') }}</el-dropdown-item>
+          </router-link> -->
+
+          <!-- <el-dropdown-item @click.native="setting = true">
+            <span>{{ $t('Router.LayoutSetting') }}</span>
+          </el-dropdown-item> -->
+
+          <!-- <el-dropdown-item @click.native="setting = true">
+            <span>{{ $t('Router.LayoutSetting') }}</span>
+          </el-dropdown-item> -->
+
+          <el-dropdown-item divided @click.native="logout">
+            <span>{{ $t('Router.Logout') }}</span>
+          </el-dropdown-item>
+
+        </el-dropdown-menu>
+      </el-dropdown>
+
+      <el-dialog title="切换网站" :visible.sync="openChangeSite" :modal-append-to-body='false' width="800px">
+        <current-site id="current-site" ref="currentSite" :closeDialog.sync="openChangeSite" style="margin-top: -30px;" />
+      </el-dialog>
+
+      <el-dialog title="在线用户" :visible.sync="openOnline" :modal-append-to-body='false' width="1000px">
+        <online id="online" ref="online" :openType.sync="openType" style="margin-top: -50px;" />
+      </el-dialog>
     </div>
   </div>
 </template>
@@ -62,6 +96,7 @@ import ChestnutCMSDoc from '@/components/ChestnutCMS/Doc'
 import LanguageSelect from '@/components/LanguageSelect'
 import CurrentSite from '@/components/CurrentSite'
 import PublishTask from '@/components/PublishTask'
+import online from '@/views/monitor/online'
 
 export default {
   components: {
@@ -75,7 +110,16 @@ export default {
     ChestnutCMSDoc,
     LanguageSelect,
     CurrentSite,
-    PublishTask
+    PublishTask,
+    online
+  },
+  data() {
+    return {
+      openOnline: false,
+      openChangeSite: false,
+      user_name: undefined,
+      openType: 'dialog'
+    }
   },
   computed: {
     ...mapGetters([
@@ -101,8 +145,16 @@ export default {
     }
   },
   methods: {
-    toggleSideBar() {
-      this.$store.dispatch('app/toggleSideBar')
+    handleClick(name) {
+      if (name == 'online') {
+        this.openOnline = true
+      }
+      if (name == 'currentSite') {
+        this.openChangeSite = true
+        this.$nextTick(() => {
+          this.$refs[name].initSite()
+        })
+      }
     },
     async logout() {
       this.$confirm(this.$t('Component.Layout.Navbar.ConfirmLogoutTip'), this.$t('Common.SystemTip'), {
@@ -114,19 +166,29 @@ export default {
           location.href = process.env.VUE_APP_PATH + 'index';
           // location.reload();
         })
-      }).catch(() => {});
+      }).catch(() => { });
     }
   }
 }
 </script>
 
 <style lang="scss" scoped>
+.project_title{
+  color: #303133;
+  margin-left: 20px;
+  font-weight: 700;
+}
 .navbar {
+  width: 100%;
   height: 50px;
   overflow: hidden;
-  position: relative;
+  position: fixed;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  box-shadow: 0 1px 4px rgba(0, 21, 41, .08);
+  display: flex;
+  top: 0;
+  align-items: center;
+  z-index: 1002;
 
   .hamburger-container {
     line-height: 46px;
@@ -134,7 +196,7 @@ export default {
     float: left;
     cursor: pointer;
     transition: background .3s;
-    -webkit-tap-highlight-color:transparent;
+    -webkit-tap-highlight-color: transparent;
 
     &:hover {
       background: rgba(0, 0, 0, .025)
@@ -146,8 +208,10 @@ export default {
   }
 
   .topmenu-container {
-    position: absolute;
-    left: 50px;
+    flex: 1;
+    display: flex;
+    justify-content: right;
+    margin-right: 4px;
   }
 
   .errLog-container {
@@ -156,7 +220,6 @@ export default {
   }
 
   .right-menu {
-    float: right;
     height: 100%;
     line-height: 50px;
 
@@ -186,8 +249,11 @@ export default {
       margin-right: 30px;
 
       .avatar-wrapper {
-        margin-top: 5px;
-        position: relative;
+
+        .user_name {
+          margin-left: 14px;
+          font-size: 16px;
+        }
 
         .user-avatar {
           cursor: pointer;
@@ -199,7 +265,7 @@ export default {
         .el-icon-caret-bottom {
           cursor: pointer;
           position: absolute;
-          right: -20px;
+          right: -15px;
           top: 25px;
           font-size: 12px;
         }

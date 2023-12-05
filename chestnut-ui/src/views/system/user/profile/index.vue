@@ -1,60 +1,59 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="20">
-      <el-col :span="6" :xs="24">
-        <el-card class="box-card">
-          <div slot="header" class="clearfix">
-            <span>{{ $t('AccountCenter.PersonInfo') }}</span>
-          </div>
-          <div>
-            <div class="text-center">
-              <userAvatar :user="user" />
+    <el-tabs tab-position="left" style="height: 100%;">
+      <el-tab-pane label="个人资料">
+        <el-col :span="18" :xs="24">
+          <el-card>
+            <div slot="header" class="clearfix">
+              <span>个人资料</span>
             </div>
-            <ul class="list-group list-group-striped">
-              <li class="list-group-item">
-                <svg-icon icon-class="user" />{{ $t('AccountCenter.Account') }}
-                <div class="pull-right">{{ user.userName }}</div>
-              </li>
-              <li class="list-group-item">
-                <svg-icon icon-class="phone" />{{ $t('AccountCenter.PhoneNumber') }}
-                <div class="pull-right">{{ user.phoneNumber }}</div>
-              </li>
-              <li class="list-group-item">
-                <svg-icon icon-class="email" />{{ $t('AccountCenter.Email') }}
-                <div class="pull-right">{{ user.email }}</div>
-              </li>
-              <li class="list-group-item">
-                <svg-icon icon-class="tree" />{{ $t('AccountCenter.Dept') }}
-                <div class="pull-right" v-if="user.dept">{{ user.dept.deptName }} / {{ postGroup }}</div>
-              </li>
-              <li class="list-group-item">
-                <svg-icon icon-class="peoples" />{{ $t('AccountCenter.Roles') }}
-                <div class="pull-right">{{ roleGroup }}</div>
-              </li>
-              <li class="list-group-item">
-                <svg-icon icon-class="date" />{{ $t('AccountCenter.CreateTime') }}
-                <div class="pull-right">{{ user.createTime }}</div>
-              </li>
-            </ul>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :span="18" :xs="24">
-        <el-card>
-          <div slot="header" class="clearfix">
-            <span>{{ $t('AccountCenter.Basic') }}</span>
-          </div>
-          <el-tabs v-model="activeTab">
-            <el-tab-pane :label="$t('AccountCenter.Basic')" name="userinfo">
-              <userInfo :user="user" />
-            </el-tab-pane>
-            <el-tab-pane :label="$t('AccountCenter.ResetPassword')" name="resetPwd">
-              <resetPwd />
-            </el-tab-pane>
-          </el-tabs>
-        </el-card>
-      </el-col>
-    </el-row>
+            <userInfo :userInfoData="userInfoData" />
+          </el-card>
+        </el-col>
+      </el-tab-pane>
+
+      <el-tab-pane label="修改密码">
+        <el-col :span="18" :xs="24">
+          <el-card>
+            <div slot="header" class="clearfix">
+              <span>修改密码</span>
+            </div>
+            <resetPwd />
+          </el-card>
+        </el-col>
+      </el-tab-pane>
+      <el-tab-pane label="个人菜单">
+
+        <el-col :span="18" :xs="24">
+          <el-card>
+            <div slot="header" class="clearfix">
+              <span>个人菜单</span>
+            </div>
+            <userMenu></userMenu>
+          </el-card>
+        </el-col>
+      </el-tab-pane>
+
+      <el-tab-pane label="个人待办">
+        <el-col :span="18" :xs="24">
+          <el-card>
+            <div slot="header" class="clearfix">
+              <span>个人待办</span>
+            </div>
+          </el-card>
+        </el-col></el-tab-pane>
+
+      <el-tab-pane label="个人设置">
+        <el-col :span="18" :xs="24">
+          <el-card>
+            <div slot="header" class="clearfix">
+              <span>个人设置</span>
+            </div>
+            <userSet :userSetData="userSetData"></userSet>
+          </el-card>
+        </el-col>
+      </el-tab-pane>
+    </el-tabs>
   </div>
 </template>
 
@@ -63,16 +62,17 @@ import userAvatar from "./userAvatar";
 import userInfo from "./userInfo";
 import resetPwd from "./resetPwd";
 import { getUserProfile } from "@/api/system/user";
+import userMenu from "./userMenu.vue";
+import userSet from "./userSet.vue";
 
 export default {
   name: "Profile",
-  components: { userAvatar, userInfo, resetPwd },
+  components: { userAvatar, userInfo, resetPwd, userMenu, userSet },
   data() {
     return {
-      user: {},
-      roleGroup: {},
-      postGroup: {},
-      activeTab: "userinfo"
+      userInfoData: {}, 
+      userSetData: {},
+
     };
   },
   created() {
@@ -81,9 +81,13 @@ export default {
   methods: {
     getUser() {
       getUserProfile().then(response => {
-        this.user = response.data.user;
-        this.roleGroup = response.data.roleGroup;
-        this.postGroup = response.data.postGroup;
+        this.userInfoData = response.data;
+        this.userSetData = {
+          copyTextAutoClearFlag: response.data.user.copyTextAutoClearFlag,
+          firstImageFlag: response.data.user.firstImageFlag,
+          imageWrapFlag: response.data.user.imageWrapFlag,
+          sourceAutoFillFlag: response.data.user.sourceAutoFillFlag,
+        };
       });
     }
   }

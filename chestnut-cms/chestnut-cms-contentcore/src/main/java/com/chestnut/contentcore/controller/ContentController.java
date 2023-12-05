@@ -450,6 +450,25 @@ public class ContentController extends BaseRestController {
 		return R.ok();
 	}
 
+	/**
+	 * 检查重复
+	 * @param
+	 * @return
+	 */
+	@GetMapping("/checkRepeat")
+	public R<?> checkTitleRepeat(@RequestParam("title") String title){
+
+		CmsSite currentSite = siteService.getCurrentSite(ServletUtils.getRequest());
+		LambdaQueryWrapper<CmsContent> cq = new LambdaQueryWrapper<>();
+		cq.eq(CmsContent::getTitle,title)
+				.eq(CmsContent::getSiteId,currentSite.getSiteId());
+		long count = contentService.count(cq);
+		if (count > 0){
+			return R.fail("当前标题已经存在！");
+		}
+		return R.ok("当前标题没有重复！");
+	}
+
 	@Log(title = "发起审批")
 	@PostMapping("/approve")
 	public R<?> approveContent(@RequestBody List<ContentDTO> dtos){

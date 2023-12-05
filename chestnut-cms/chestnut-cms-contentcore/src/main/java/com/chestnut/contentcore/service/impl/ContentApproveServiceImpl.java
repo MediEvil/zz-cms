@@ -75,7 +75,11 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
             //更新内容审批流程表
             this.baseMapper.updateContentApprove(contentApprove.getId(), approveLevel,ope, contentApprove.getVersion(), dto.getOperator().getUserId(),dto.getRemark(), LocalDateTime.now());
             //更新内容表
-            if (ope == ApproveOpe.PASS.getValue()) {
+            CmsContent content = contentService.getById(contentApprove.getContentId());
+            if (ope == ApproveOpe.PASS.getValue()){
+                //修改内容审核时间
+                content.setApproveTime(LocalDateTime.now());
+                contentService.updateById(content);
                 List<Long> contentIdList = new ArrayList<>();
                 contentIdList.add(contentApprove.getContentId());
                 //判断流程的类型
@@ -105,7 +109,6 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
 
             }else {
                 //修改内容表状态字段
-                CmsContent content = contentService.getById(contentApprove.getContentId());
                 content.setStatus("90");
                 content.setUpdateBy(dto.getOperator().getUsername());
                 content.setUpdateTime(LocalDateTime.now());

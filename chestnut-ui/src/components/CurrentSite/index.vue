@@ -1,42 +1,48 @@
 <template>
-  <div v-if="showCurrentSite">
-    <el-button type="primary" icon="el-icon-s-home" @click="handleOpenSiteList" plain>{{ currentSiteName }}</el-button>
-    <el-dialog :title="$t('CMS.Site.CurrentSelectorTitle')" :visible.sync="open" :modal-append-to-body='false'
-      width="800px">
-      <el-form :model="queryParams" ref="queryForm" :inline="true" label-width="68px" class="el-form-search">
-        <el-form-item prop="siteName">
-          <el-input :placeholder="$t('CMS.Site.Name')" v-model="queryParams.siteName" size="mini"></el-input>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">{{ $t("Common.Search")
-          }}</el-button>
-          <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">{{ $t("Common.Reset") }}</el-button>
-        </el-form-item>
-      </el-form>
+  <div style="padding: 0 20px 20px;">
+    <el-form :model="queryParams" ref="queryForm" :inline="false" label-width="110px" label-position="left">
 
-      <el-table v-loading="loading" :data="siteList" highlight-current-row @current-change="handleSelectionChange"
-        @row-dblclick="handleRowDblclick" style="width:100%;line-height: normal;">
-        <el-table-column type="index" :label="$t('Common.RowNo')" width="50" />
-        <el-table-column :label="$t('CMS.Site.Name')" align="center" prop="name">
-          <template slot-scope="scope">
-            <div slot="reference" class="name-wrapper">
-              <el-tag v-if="scope.row.siteId == currentSite" size="medium">{{ scope.row.name }}</el-tag>
-              <span v-else>{{ scope.row.name }}</span>
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column label="URL" align="center" width="300" prop="url" />
-      </el-table>
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="loadSiteList" />
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="handleChangeCurrentSite">{{ $t("Common.Confirm") }}</el-button>
-        <el-button @click="cancel">{{ $t("Common.Cancel") }}</el-button>
-      </div>
-    </el-dialog>
+      <el-form-item label="检索条件">
+        <el-radio-group v-model="queryParams.searchType" >
+          <el-radio :label="1">网站名称</el-radio>
+          <el-radio :label="2" :disabled=true>网站ID</el-radio>
+        </el-radio-group>
+      </el-form-item>
+
+      <el-form-item label="检索关键字" style="margin-top: 20px;">
+        <el-input v-model="queryParams.siteName" class="input-with-select" @input="handleQuery">
+        </el-input>
+      </el-form-item>
+
+      <el-form-item label="可选网站" style="margin-top: 20px;">
+        <el-scrollbar wrap-class="scrollbar-wrapper" style="width: 100%;height: 320px;border: 1px solid #ccc;">
+          <el-table v-loading="loading" :data="siteList" highlight-current-row @current-change="handleSelectionChange"
+            @row-dblclick="handleRowDblclick" style="line-height: normal;">
+            <el-table-column type="index" :label="$t('Common.RowNo')" width="80" align="center" />
+            <el-table-column :label="$t('CMS.Site.Name')" align="left" prop="name">
+              <template slot-scope="scope">
+                <div slot="reference" class="name-wrapper">
+                  <el-tag v-if="scope.row.siteId == currentSite" size="medium">{{ scope.row.name }}</el-tag>
+                  <span v-else>{{ scope.row.name }}</span>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-scrollbar>
+      </el-form-item>
+
+      <el-form-item label="当前网站" style="margin-top: 20px;">
+        <b>{{ currentSiteName }}</b>
+      </el-form-item>
+    </el-form>
+
+    <div slot="footer" class="dialog-footer" style="text-align: right;margin-top: 20px;">
+      <el-button type="primary" @click="handleChangeCurrentSite">切换</el-button>
+      <el-button @click="cancel">{{ $t("Common.Cancel") }}</el-button>
+    </div>
   </div>
 </template>
-<style>
+<style lang="scss" >
 #current-site .el-dialog__body {
   padding-top: 0;
 }
@@ -68,21 +74,26 @@ export default {
       currentSiteName: undefined,
       showCurrentSite: false,
       queryParams: {
-        pageNum: 1,
-        pageSize: 10,
+        searchType: 1,
         siteName: undefined
       },
     }
   },
-  created() {
-    getConfigKey("CMSModuleEnable").then(res => {
-      this.showCurrentSite = res.data == "true";
-      if (this.showCurrentSite) {
-        this.loadCurrentSite();
-      }
-    });
+  props: {
+    closeDialog: {
+      type: Boolean
+    }
   },
   methods: {
+    initSite() {
+      getConfigKey("CMSModuleEnable").then(res => {
+        this.showCurrentSite = res.data == "true";
+        if (this.showCurrentSite) {
+          this.loadCurrentSite();
+          this.loadSiteList()
+        }
+      });
+    },
     // 当前站点，如果未设置，后台会默认取数据库第一个站点数据作为当前站点
     loadCurrentSite() {
       getCurrentSite().then(response => {
@@ -102,7 +113,7 @@ export default {
           this.$cache.local.set("CurrentSite", this.currentSite);
           this.showCurrentSite = true;
           if (changed) {
-            this.open = false;
+            this.$emit('update:closeDialog', false)
             this.refreshView();
           }
         } else {
@@ -132,7 +143,6 @@ export default {
     },
     /** 搜索按钮操作 */
     handleQuery() {
-      this.queryParams.pageNum = 1;
       this.loadSiteList();
     },
     /** 重置按钮操作 */
@@ -154,7 +164,7 @@ export default {
     },
     // 取消按钮
     cancel() {
-      this.open = false;
+      this.$emit('update:closeDialog', false)
     },
     refreshView() {
       // In order to make the cached page re-rendered

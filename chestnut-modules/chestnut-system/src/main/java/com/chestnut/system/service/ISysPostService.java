@@ -71,4 +71,9 @@ public interface ISysPostService extends IService<SysPost> {
 	 * @return
 	 */
 	SysPost getPost(String postCode);
+
+	/**
+	 * 获取用户职务信息
+	 */
+	SysPost getUserPostInfo(Long userId);
 }

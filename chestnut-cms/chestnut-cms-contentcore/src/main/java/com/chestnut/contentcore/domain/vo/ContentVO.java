@@ -75,7 +75,27 @@ public class ContentVO {
      * 引导图预览路径
      */
     private String logoSrc;
-    
+
+    /**
+     * 视频
+     */
+    private String audio;
+
+    /**
+     * 视频预览路径
+     */
+    private String audioSrc;
+
+    /**
+     * 附件
+     */
+    private String file;
+
+    /**
+     * 附件预览路径
+     */
+    private String fileSrc;
+
     /**
      * 发布链接
      */
@@ -102,7 +122,7 @@ public class ContentVO {
     private String author;
 
     /**
-     * 编辑
+     * 录入人
      */
     private String editor;
 	
@@ -194,6 +214,16 @@ public class ContentVO {
      * 独立路径
      */
     private String staticPath;
+
+    /**
+     * 引题
+     */
+    private String quoteTitle;
+
+    /**
+     * 链接标题
+     */
+    private String linkTitle;
     
     /**
      * 发布通道配置

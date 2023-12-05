@@ -66,4 +66,8 @@ public interface SysPostMapper extends BaseMapper<SysPost> {
 	 */
 	@Insert("INSERT INTO " + SysUserPost.TABLE_NAME + " VALUES (#{userId}, #{postId})")
 	public void insertUserPost(@Param("userId") Long userId, @Param("postId") Long postId);
+
+	@Select("select * from sys_post sp left join sys_user_post sup on sup.post_id = sp.post_id where sup.user_id = #{userId}")
+	SysPost getUserPostInfo(@Param("userId") Long userId);
+
 }

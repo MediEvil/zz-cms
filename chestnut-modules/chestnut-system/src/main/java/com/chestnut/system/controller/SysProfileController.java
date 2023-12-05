@@ -16,7 +16,9 @@ import com.chestnut.common.utils.StringUtils;
 import com.chestnut.system.annotation.IgnoreDemoMode;
 import com.chestnut.system.config.SystemConfig;
 import com.chestnut.system.domain.SysMenu;
+import com.chestnut.system.domain.SysPost;
 import com.chestnut.system.domain.SysUser;
+import com.chestnut.system.domain.SysUserPost;
 import com.chestnut.system.domain.vo.DashboardUserVO;
 import com.chestnut.system.domain.vo.ShortcutVO;
 import com.chestnut.system.domain.vo.UserProfileVO;
@@ -52,6 +54,10 @@ public class SysProfileController extends BaseRestController {
 
 	private final ISysPermissionService permissionService;
 
+	private final ISysUserPostService userPostService;
+
+	private final ISysPostService postService;
+
 	@Priv(type = AdminUserType.TYPE)
 	@GetMapping
 	public R<?> profile() {
@@ -59,7 +65,14 @@ public class SysProfileController extends BaseRestController {
 		SysUser user = (SysUser) loginUser.getUser();
 		user.setAvatarSrc(SystemConfig.getResourcePrefix() + user.getAvatar());
 		String roleGroup = userService.selectUserRoleGroup(loginUser.getUserId());
-		String postGroup = userService.selectUserPostGroup(loginUser.getUserId());
+		String postGroup;
+		SysPost userPostInfo = postService.getUserPostInfo(loginUser.getUserId());
+		if (Objects.nonNull(userPostInfo)){
+			postGroup = userPostInfo.getPostName();
+		}else {
+			postGroup = "";
+		}
+
 		return R.ok(new UserProfileVO(user, roleGroup, postGroup));
 	}
 
@@ -75,16 +88,42 @@ public class SysProfileController extends BaseRestController {
 		boolean checkEmailUnique = this.userService.checkPhoneUnique(user.getEmail(), loginUser.getUserId());
 		Assert.isTrue(checkEmailUnique, () -> CommonErrorCode.DATA_CONFLICT.exception("Email"));
 
-		SysUser sysUser = (SysUser) loginUser.getUser();
-		sysUser.setNickName(user.getNickName());
-		sysUser.setPhoneNumber(user.getPhoneNumber());
-		sysUser.setEmail(user.getEmail());
-		sysUser.setSex(user.getSex());
+//		SysUser sysUser = (SysUser) loginUser.getUser();
+//		sysUser.setNickName(user.getNickName());
+//		sysUser.setPhoneNumber(user.getPhoneNumber());
+//		sysUser.setEmail(user.getEmail());
+//		sysUser.setSex(user.getSex());
+//		sysUser.setIDCard(user.getIDCard());
+//		sysUser.setLandlineNumber(user.getLandlineNumber());
+//		sysUser.setQqNumber(user.getQqNumber());
+//		sysUser.setFax(user.getFax());
+//		sysUser.setCopyTextAutoClearFlag(user.getCopyTextAutoClearFlag());
+//		sysUser.setFirstImageFlag(user.getFirstImageFlag());
+//		sysUser.setImageWrapFlag(user.getImageWrapFlag());
+//		sysUser.setSourceAutoFillFlag(user.getSourceAutoFillFlag());
+//		sysUser.setPostId(user.getPostId());
 
 		LambdaUpdateWrapper<SysUser> q = new LambdaUpdateWrapper<SysUser>()
-				.set(SysUser::getNickName, user.getNickName()).set(SysUser::getPhoneNumber, user.getPhoneNumber())
-				.set(SysUser::getEmail, user.getEmail()).set(SysUser::getSex, user.getSex())
+				.set(StringUtils.isNotEmpty(user.getNickName()),SysUser::getNickName, user.getNickName())
+				.set(StringUtils.isNotEmpty(user.getPhoneNumber()),SysUser::getPhoneNumber, user.getPhoneNumber())
+				.set(StringUtils.isNotEmpty(user.getEmail()),SysUser::getEmail, user.getEmail())
+				.set(StringUtils.isNotEmpty(user.getSex()),SysUser::getSex, user.getSex())
+				.set(StringUtils.isNotEmpty(user.getIdCard()),SysUser::getIdCard,user.getIdCard())
+				.set(StringUtils.isNotEmpty(user.getLandlineNumber()),SysUser::getLandlineNumber,user.getLandlineNumber())
+				.set(StringUtils.isNotEmpty(user.getQqNumber()),SysUser::getQqNumber,user.getQqNumber())
+				.set(StringUtils.isNotEmpty(user.getFax()),SysUser::getFax,user.getFax())
+				.set(StringUtils.isNotEmpty(user.getCopyTextAutoClearFlag()),SysUser::getCopyTextAutoClearFlag,user.getCopyTextAutoClearFlag())
+				.set(StringUtils.isNotEmpty(user.getFirstImageFlag()),SysUser::getFirstImageFlag,user.getFirstImageFlag())
+				.set(StringUtils.isNotEmpty(user.getImageWrapFlag()),SysUser::getImageWrapFlag,user.getImageWrapFlag())
+				.set(StringUtils.isNotEmpty(user.getSourceAutoFillFlag()),SysUser::getSourceAutoFillFlag,user.getSourceAutoFillFlag())
 				.eq(SysUser::getUserId, loginUser.getUserId());
+
+		 if (Objects.nonNull(user.getPostId())){
+			 LambdaUpdateWrapper<SysUserPost> sq = new LambdaUpdateWrapper<SysUserPost>()
+					 .set(SysUserPost::getPostId,user.getPostId())
+					 .eq(SysUserPost::getUserId,loginUser.getUserId());
+			 userPostService.update(sq);
+		 }
 		if (this.userService.update(q)) {
 			StpAdminUtil.setLoginUser(loginUser);
 			return R.ok();

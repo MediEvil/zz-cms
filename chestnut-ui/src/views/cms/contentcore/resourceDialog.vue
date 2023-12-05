@@ -21,7 +21,8 @@
                 :headers="upload.headers" :data="upload.data" :file-list="upload.fileList"
                 :before-upload="handleFileBeforeUpload" :on-progress="handleFileUploadProgress"
                 :on-success="handleFileUploadSuccess" :on-error="handleFileUploadError" :on-exceed="handleFileUloadExceed"
-                :auto-upload="false" :before-remove="handleUploadRemove" :on-change="handleUploadChange" :class="{ disabled: uploadMax }">
+                :auto-upload="false" :before-remove="handleUploadRemove" :on-change="handleUploadChange"
+                :class="{ disabled: uploadMax }">
 
                 <i class="el-icon-plus"></i>
 
@@ -321,7 +322,7 @@ export default {
       }
     },
     handleUploadRemove(file) {
-       this.uploadMax = false
+      this.uploadMax = false
     },
     handleFileUloadExceed(files, fileList) {
       this.$modal.msgWarning(this.$t('CMS.Resource.UploadLimit', [this.upload.limit]));
@@ -364,8 +365,7 @@ export default {
       if (this.activeName === "local") {
         if (this.form_upload.source === 'local') {
           Object.keys(this.form_upload).forEach(key => this.upload.data[key] = this.form_upload[key]);
-
-          // this.$refs.upload.submit();
+          this.$refs.upload.submit();
         } else {
           const url = this.form_upload.path;
           if (!url || (!url.startsWith("http://") && !url.startsWith("https://"))) {
@@ -521,7 +521,7 @@ export default {
 }
 
 
-.disabled .el-upload{
+.disabled .el-upload {
   display: none !important;
 }
 </style>

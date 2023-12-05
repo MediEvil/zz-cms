@@ -79,6 +79,9 @@ public class SysMenu extends BaseEntity {
 	/** 菜单图标 */
 	private String icon;
 
+	/** 子级菜单标识 */
+	private String childType;
+
 	/** 子菜单 */
 	@TableField(exist = false)
 	private List<SysMenu> children = new ArrayList<SysMenu>();

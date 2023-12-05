@@ -155,9 +155,14 @@ public class ArticleContentType implements IContentType {
             CmsArticleDetail extendEntity = this.articleMapper.selectById(contentId);
             vo = ArticleVO.newInstance(contentEntity, extendEntity);
             vo.setInformationDisclosureFlag(contentEntity.getInformationDisclosureFlag());
-            vo.setPublicIndex(contentEntity.getPublicIndex());
             if (StringUtils.isNotEmpty(vo.getLogo())) {
                 vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(vo.getLogo()));
+            }
+            if (StringUtils.isNotEmpty(vo.getAudio())) {
+                vo.setAudioSrc(InternalUrlUtils.getActualPreviewUrl(vo.getAudio()));
+            }
+            if (StringUtils.isNotEmpty(vo.getFile())) {
+                vo.setFileSrc(InternalUrlUtils.getActualPreviewUrl(vo.getFile()));
             }
             // 发布通道模板数据
             List<PublishPipeProp> publishPipeProps = this.publishPipeService.getPublishPipeProps(catalog.getSiteId(),
