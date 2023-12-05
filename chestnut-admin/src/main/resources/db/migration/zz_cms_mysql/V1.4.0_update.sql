@@ -1,5 +1,3 @@
-
-
 CREATE TABLE cms_copy_auth (
     id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
     source_site_id BIGINT COMMENT '源站点ID',

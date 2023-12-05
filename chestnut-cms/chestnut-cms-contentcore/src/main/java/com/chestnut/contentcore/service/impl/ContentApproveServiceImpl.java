@@ -89,7 +89,6 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
                     publishService.publishContent(contentIdList, dto.getOperator());
                 }
 
-                CmsContent content = this.contentService.getById(contentApprove.getContentId());
                 if (content != null) {
                     Long catalogId = content.getCatalogId();
                     CmsCatalogApprove catalogApprove = catalogApproveService.getOne(new QueryWrapper<CmsCatalogApprove>().eq("catalog_id", catalogId));

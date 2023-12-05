@@ -2655,3 +2655,213 @@ CREATE TABLE `cms_user_content_stat` (
     `editing_total` int NOT NULL DEFAULT '0' COMMENT '重新编辑内容数',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+
+DROP TABLE IF EXISTS `cms_approve_steps`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_approve_steps` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `approve_id` bigint NOT NULL COMMENT '关联流程表主键',
+  `object_type` int NOT NULL COMMENT '类型（0：用户1：角色）',
+  `object_id` bigint NOT NULL COMMENT '对象ID（用户ID或角色ID）',
+  `object_level` int NOT NULL COMMENT '对象流程级别',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `create_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `update_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='流程具体步骤表';
+
+DROP TABLE IF EXISTS `cms_content_approve_history`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_content_approve_history` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `content_id` bigint NOT NULL COMMENT '内容ID',
+  `content_approve_id` bigint NOT NULL COMMENT '内容审批ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `approve_level` int NOT NULL COMMENT '审批层级',
+  `approve_operate` int NOT NULL COMMENT '用户审批操作（0：审批通过1：审批驳回）',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `create_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `update_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+  `remark` varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=81 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='内容审批历史记录表';
+
+DROP TABLE IF EXISTS `cms_catalog_approve`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_catalog_approve` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `catalog_id` bigint NOT NULL COMMENT '栏目ID',
+  `approve_id` bigint NOT NULL COMMENT '流程ID',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `create_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `update_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='栏目审批流程表';
+
+DROP TABLE IF EXISTS `cms_content_approve`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_content_approve` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `content_id` bigint NOT NULL COMMENT '内容ID',
+  `approve_id` bigint NOT NULL COMMENT '流程主键',
+  `status` int NOT NULL COMMENT '审批状态（0：待审批1：审批通过2：审批驳回）',
+  `remark` varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '驳回原因',
+  `version` int DEFAULT NULL COMMENT '乐观锁',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `create_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `update_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+  `approve_step` int NOT NULL COMMENT '当前阶段',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='内容审批流程表';
+
+DROP TABLE IF EXISTS `cms_approve`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_approve` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '流程主键',
+  `approve_name` varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名称',
+  `approve_level` int NOT NULL COMMENT '流程级别',
+  `status` int NOT NULL COMMENT '状态（0：启用1：冻结）',
+  `type` int NOT NULL COMMENT '类型（0：审批后立即发布1：审批后待发布）',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `create_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `update_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='流程信息表';
+
+
+DROP TABLE IF EXISTS `cms_site_approve`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_site_approve` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `site_id` bigint NOT NULL COMMENT '站点ID',
+  `approve_id` bigint NOT NULL COMMENT '流程ID',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `create_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `update_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='站点审批流程表';
+
+ALTER TABLE cms_site ADD site_ip varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '站点ip';
+ALTER TABLE cms_site ADD is_delete int DEFAULT 0 NULL COMMENT '逻辑删除（0：未删除1：已删除）';
+
+-- cms_publishpipe表中，添加源文件夹路径字段，目标文件夹路径路径
+ALTER TABLE cms_publishpipe ADD source_dir varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '源文件夹路径';
+ALTER TABLE cms_publishpipe ADD dest_dir varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '目标文件夹路径';
+
+-- todo menu得大改
+
+ALTER TABLE cms_content ADD online_date datetime NULL;
+
+
+--增加数据库备用字段
+alter table cms_catalog modify visible_flag char default 'Y' not null comment '栏目是否可见，Y-显示、N-隐藏';
+alter table cms_catalog add publish_date datetime null comment '发布时间';
+alter table cms_catalog add enable_flag char null comment '栏目是否启用，Y-启用、N-禁用';
+alter table cms_catalog add publish_type tinyint null comment '栏目下的信息发布类型，0-立即发布、1-定时发布、2-手工发布';
+alter table cms_catalog add sync_type tinyint null comment '信息同步时,同步的方式,要审核的栏目才有此选项，0-录入时同步、1-审核时发布';
+alter table cms_catalog add unapproved_item_audit_type tinyint null comment '同步过来的未审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过';
+alter table cms_catalog add approved_item_audit_type tinyint null comment '同步过来的已审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过';
+ALTER TABLE cms_catalog ADD information_disclosure_flag1 char(1)  DEFAULT 'N' NULL COMMENT '栏目是否开启信息公开，Y-开启、N-关闭';
+alter table cms_catalog add index_code tinyint null comment '索引号规则，0-国标、1-其他';
+alter table cms_content add quote_title varchar(180) null comment '引题';
+alter table cms_content add link_title varchar(180) null comment '链接标题';
+alter table cms_content add display_time datetime null comment '显示时间';
+alter table cms_content add information_disclosure_flag char null comment '是否是政府信息公开类型信息，Y-是、N-否';
+alter table cms_content add display_time_type tinyint null comment '显示时间类型，0-创建时间、1-审核时间、2-发布时间、3-自定义';
+alter table cms_content add public_index varchar(255) null comment '公开索引号';
+alter table cms_site add identification_code varchar(255) null comment '站点标识码';
+
+
+
+--资源分类相关
+-- ry_cms.cms_resource_classification definition
+
+CREATE TABLE `cms_resource_classification` (
+   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+   `parent_id` bigint NOT NULL COMMENT '父级Id',
+   `site_id` bigint NOT NULL COMMENT '所属站点ID',
+   `class_name` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '分类名称',
+   `class_path` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '分类路径',
+   `sort` int NOT NULL COMMENT '分类排序',
+   `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+   `create_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+   `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+   `update_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+   PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=482489186385990 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='资源分类表';
+
+
+ALTER TABLE cms_resource ADD class_path varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT '/' NOT NULL COMMENT '分类路径';
+
+ALTER TABLE ry_cms.cms_site ADD identification_code1 bigint NULL COMMENT '站点识别码';
+
+-- todo 站点识别码需要导入
+
+
+
+CREATE TABLE cms_copy_auth (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    source_site_id BIGINT COMMENT '源站点ID',
+    source_site_name varchar(150) COMMENT '源站点名字',
+    source_catalog_id BIGINT COMMENT '源栏目ID',
+    source_catalog_name varchar(150) COMMENT '源栏目名字',
+    target_site_id BIGINT COMMENT '目标站点ID',
+    target_site_name varchar(150) COMMENT '目标站点名字',
+    share_and_accept_type char(1) COMMENT '共享和接受状态',
+    enabled_flag char(1) COMMENT '启用和禁用',
+    create_by VARCHAR(255) COMMENT '创建人',
+    create_time TIMESTAMP COMMENT '创建时间',
+    update_by VARCHAR(255) COMMENT '修改人',
+    update_time TIMESTAMP COMMENT '修改时间'
+) COMMENT '记录共享和接受站点';
+
+
+CREATE TABLE cms_synchronous (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '主键ID',
+    source_site_id BIGINT COMMENT '源站点ID',
+    source_site_name varchar(150) COMMENT '源站点名字',
+    source_catalog_id BIGINT COMMENT '源栏目ID',
+    source_catalog_name varchar(150) COMMENT '源栏目名字',
+    target_site_id BIGINT COMMENT '目标站点ID',
+    target_site_name varchar(150) COMMENT '源站点名字',
+    target_catalog_id BIGINT COMMENT '目标栏目ID',
+    target_catalog_name varchar(150) COMMENT '源栏目名字',
+    synchronous_type char(1) COMMENT '同步状态(1=实体,2=引用,3=链接)',
+    synchronous_mode char(1) COMMENT '同步方式(0=呈送,1=获取)',
+    enabled_flag char(1) COMMENT '启用和禁用',
+    create_by VARCHAR(255) COMMENT '创建人',
+    create_time TIMESTAMP COMMENT '创建时间',
+    update_by VARCHAR(255) COMMENT '修改人',
+    update_time TIMESTAMP COMMENT '修改时间'
+) COMMENT '用栏目同步关系表';
+
+--内容属性新增字段
+ALTER TABLE cms_content ADD title_html varchar(255) NULL COMMENT '标题样式';
+ALTER TABLE cms_content ADD audio varchar(255)  NULL COMMENT '视频';
+ALTER TABLE cms_content ADD file varchar(255)  NULL COMMENT '附件';
+ALTER TABLE cms_content ADD approve_time datetime NULL COMMENT '审核时间';
+
+--菜单重构新增字段
+ALTER TABLE sys_menu ADD child_type char(1) DEFAULT 'M' NULL COMMENT '子级标识（M:菜单C:栏目R:分类）';
+
+--个人中心新增字段
+ALTER TABLE sys_user ADD landline_number varchar(20) NULL COMMENT '固定电话号码';
+ALTER TABLE sys_user ADD fax varchar(100) NULL COMMENT '传真';
+ALTER TABLE sys_user ADD qq_number varchar(100) NULL COMMENT 'QQ号';
+ALTER TABLE sys_user ADD id_card varchar(100) NULL COMMENT '身份证';
+ALTER TABLE sys_user ADD copy_text_auto_clear_flag char(1) DEFAULT 'N' NULL COMMENT '默认复制文本自动清除格式开关(Y：开，N：关)';
+ALTER TABLE sys_user ADD first_image_flag char(1) DEFAULT 'N' NULL COMMENT '默认设置首张图片开关（Y：开，N：关）';
+ALTER TABLE sys_user ADD image_wrap_flag char(1) DEFAULT 'N' NULL COMMENT '默认图片插入换行开关（Y：开，N：关）';
+ALTER TABLE sys_user ADD source_auto_fill_flag char(1) DEFAULT 'N' NULL COMMENT '默认信息来源自动填充(Y：开，N：关)';

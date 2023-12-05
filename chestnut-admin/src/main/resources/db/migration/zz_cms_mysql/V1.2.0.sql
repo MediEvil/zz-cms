@@ -1,1 +1,0 @@
-ALTER TABLE chestnut_cms.cms_content ADD online_date datetime NULL;
