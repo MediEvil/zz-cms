@@ -169,10 +169,6 @@ public class CmsCatalog extends BaseEntity {
 	 * 0=不需要1=申请审核2=直接通过
 	 */
 	private String unapprovedItemAuditType;
-	/**
-	 * 拉取状态
-	 */
-	private String pullInformationStatus;
 
 
 	/**
