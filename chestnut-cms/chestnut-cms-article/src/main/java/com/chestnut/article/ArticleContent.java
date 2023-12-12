@@ -1,13 +1,15 @@
 package com.chestnut.article;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.chestnut.contentcore.domain.CmsCatalogApprove;
+import com.chestnut.common.security.domain.LoginUser;
 import com.chestnut.contentcore.domain.CmsContent;
-import com.chestnut.contentcore.service.ICatalogApproveService;
-import com.chestnut.contentcore.service.IContentApproveService;
-import jakarta.annotation.Resource;
+import com.chestnut.contentcore.domain.dto.ContentDTO;
+import com.chestnut.contentcore.service.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 
 import com.chestnut.article.domain.CmsArticleDetail;
@@ -21,11 +23,15 @@ import com.chestnut.common.utils.StringUtils;
 import com.chestnut.contentcore.core.AbstractContent;
 import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.system.fixed.dict.YesOrNo;
-import org.springframework.context.annotation.Lazy;
 
+@Slf4j
 public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 
 	private IArticleService articleService;
+
+	private IPublishService publishService;
+
+	private IContentService contentService;
 
 
 
@@ -55,7 +61,29 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 		}
 		this.getContentService().save(this.getContentEntity());
 		this.getArticleService().save(articleDetail);
+		//TODO 保存之后立即发布，延时发布或者发起审批
+		this.afterAddOrEdit(this.getContentEntity(),this.getOperator());
 		return this.getContentEntity().getContentId();
+	}
+
+	public void afterAddOrEdit(CmsContent content, LoginUser user) {
+		Long approveId = this.getContentService().getCatalogOrSiteApprove(content.getCatalogId());
+		if (Objects.nonNull(approveId)){
+			ContentDTO dto = ContentDTO.newInstance(content);
+			dto.setCreateBy(user);
+			List<ContentDTO> dtos = new ArrayList<>();
+			dtos.add(dto);
+			this.getContentService().addContentApprove(dtos);
+		}else if (Objects.isNull(content.getOnlineDate())){
+			List<Long> contentIds = new ArrayList<>();
+			contentIds.add(content.getContentId());
+			try{
+				this.getPublishService().publishContent(contentIds,user);
+			}catch (Exception e){
+				log.error("信息发布失败:"+e);
+				e.printStackTrace();
+			}
+		}
 	}
 
 	@Override
@@ -83,6 +111,8 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 		}
 		this.getContentService().updateById(this.getContentEntity());
 		this.getArticleService().updateById(articleDetail);
+		//TODO 修改之后立即发布，延时发布或者发起审批
+		this.afterAddOrEdit(this.getContentEntity(),this.getOperator());
 		return this.getContentEntity().getContentId();
 	}
 
@@ -146,5 +176,19 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 			this.articleService = SpringUtils.getBean(IArticleService.class);
 		}
 		return this.articleService;
+	}
+
+	public IPublishService getPublishService() {
+		if (this.publishService == null) {
+			this.publishService = SpringUtils.getBean(IPublishService.class);
+		}
+		return this.publishService;
+	}
+
+	public IContentService getContentService() {
+		if (this.contentService == null) {
+			this.contentService = SpringUtils.getBean(IContentService.class);
+		}
+		return this.contentService;
 	}
 }

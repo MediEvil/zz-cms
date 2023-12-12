@@ -222,6 +222,21 @@ public class CmsContent extends BaseEntityWithLogicDelete {
     private String file;
 
     /**
+     * 备注
+     */
+    private String remark;
+
+    /**
+     * 审核状态
+     */
+    private Integer approveStatus;
+
+    /**
+     * 审核人
+     */
+    private String approveBy;
+
+    /**
      * 审核时间
      */
     private LocalDateTime approveTime;

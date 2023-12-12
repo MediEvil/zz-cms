@@ -112,6 +112,9 @@ public interface CmsContentMapper extends BaseMapper<CmsContent> {
 			""")
 	Long deleteByIdsIgnoreLogicDel(@Param("contentIds") List<Long> contentIds);
 
+	@Delete("DELETE FROM cms_content WHERE copy_id = #{contentId}")
+	Long deleteByIdIgnoreLogicDel(@Param("contentId") Long contentId);
+
 	/**
 	 * 删除所有映射内容，忽略逻辑删除标识
 	 *

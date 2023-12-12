@@ -77,9 +77,16 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
             //更新内容表
             CmsContent content = contentService.getById(contentApprove.getContentId());
             if (ope == ApproveOpe.PASS.getValue()){
-                //修改内容审核时间
+                //更新内容审核状态
+                content.setApproveStatus(ContentApproveStatus.APPROVED.getValue());
+                content.setUpdateBy(dto.getOperator().getUsername());
+                content.setUpdateTime(LocalDateTime.now());
                 content.setApproveTime(LocalDateTime.now());
-                contentService.updateById(content);
+                content.setApproveBy(dto.getOperator().getUsername());
+                //判断内容显示时间类型，更新内容显示时间
+                if (content.getDisplayTimeType().equals(ContentDisplayTimeType.APPROVETIME.getValue())){
+                    content.setDisplayTime(LocalDateTime.now());
+                }
                 List<Long> contentIdList = new ArrayList<>();
                 contentIdList.add(contentApprove.getContentId());
                 //判断流程的类型
@@ -102,26 +109,27 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
                             handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds, loginUser); // 接收
                         }
                     }
-
-
                 }
-
             }else {
-                //修改内容表状态字段
-                content.setStatus("90");
+                //更新内容审核状态
+                content.setApproveStatus(ContentApproveStatus.NOTAPPROVED.getValue());
                 content.setUpdateBy(dto.getOperator().getUsername());
                 content.setUpdateTime(LocalDateTime.now());
-                contentService.updateById(content);
+                content.setApproveTime(LocalDateTime.now());
+                content.setApproveBy(dto.getOperator().getUsername());
             }
+            contentService.updateById(content);
         }else {if (ope == ApproveOpe.PASS.getValue()){
             this.baseMapper.updateContentApprove(contentApprove.getId(),approveLevel,0,contentApprove.getVersion(),dto.getOperator().getUserId(), null, LocalDateTime.now());
         }else {
             this.baseMapper.updateContentApprove(contentApprove.getId(),approveLevel,2,contentApprove.getVersion(),dto.getOperator().getUserId(), dto.getRemark(), LocalDateTime.now());
             //修改内容表状态字段
             CmsContent content = contentService.getById(contentApprove.getContentId());
-            content.setStatus("90");
+            content.setApproveStatus(ContentApproveStatus.NOTAPPROVED.getValue());
+            content.setApproveTime(LocalDateTime.now());
             content.setUpdateBy(dto.getOperator().getUsername());
             content.setUpdateTime(LocalDateTime.now());
+            content.setApproveBy(dto.getOperator().getUsername());
             contentService.updateById(content);
         }
         }

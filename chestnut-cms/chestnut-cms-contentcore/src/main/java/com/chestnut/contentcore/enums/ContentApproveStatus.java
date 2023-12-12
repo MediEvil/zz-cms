@@ -4,7 +4,6 @@ public enum ContentApproveStatus {
 
     WAITAPPROVED(0),
     APPROVED(1),
-
     NOTAPPROVED(2);
 
     private int value;

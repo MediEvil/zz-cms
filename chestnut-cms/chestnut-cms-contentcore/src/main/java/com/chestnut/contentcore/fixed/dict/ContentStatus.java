@@ -18,19 +18,15 @@ public class ContentStatus extends FixedDictType {
 
 	public static final String TYPE = "CMSContentStatus";
 
-	public static final String DRAFT = "0"; // 初稿
-
-	public static final String TO_PUBLISHED = "20"; // 待发布
+	public static final String DRAFT = "0"; // 未发布
 
 	public static final String PUBLISHED = "30"; // 已发布
+	public static final String OFFLINE = "40"; // 已撤稿
 
-	public static final String OFFLINE = "40"; // 已下线
-
-	public static final String EDITING = "60"; // 重新编辑
-
-	public static final String APPROVEWAITING = "70";//待审批
-
-	public static final String APPROVEREJECT = "90";//审批驳回
+	public static final String EDITING = "60"; // 已修改
+	public static final String TO_PUBLISHED = "20"; // 待发布
+//	public static final String APPROVEWAITING = "70";//待审批
+//	public static final String APPROVEREJECT = "90";//审批驳回
 
 	private static final ISysDictTypeService dictTypeService = SpringUtils.getBean(ISysDictTypeService.class);
 
@@ -41,8 +37,8 @@ public class ContentStatus extends FixedDictType {
 		super.addDictData("{DICT." + TYPE + "." + PUBLISHED + "}", PUBLISHED, 3);
 		super.addDictData("{DICT." + TYPE + "." + OFFLINE + "}", OFFLINE, 4);
 		super.addDictData("{DICT." + TYPE + "." + EDITING + "}", EDITING, 5);
-		super.addDictData("{DICT." + TYPE + "." + APPROVEWAITING + "}", APPROVEWAITING, 6);
-		super.addDictData("{DICT." + TYPE + "." + APPROVEREJECT + "}", APPROVEREJECT, 7);
+//		super.addDictData("{DICT." + TYPE + "." + APPROVEWAITING + "}", APPROVEWAITING, 6);
+//		super.addDictData("{DICT." + TYPE + "." + APPROVEREJECT + "}", APPROVEREJECT, 7);
 	}
 
 	public static boolean isDraft(String status) {

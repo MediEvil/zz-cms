@@ -90,20 +90,25 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void deleteContents(List<Long> contentIds, LoginUser operator) {
-		for (Long contentId : contentIds) {
+	public void deleteContents(ContentDeleteDTO dto) {
+		for (Long contentId : dto.getContentIds()) {
 			CmsContent xContent = this.getById(contentId);
 			Assert.notNull(xContent, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", contentId));
-			PermissionUtils.checkPermission(CatalogPrivItem.DeleteContent.getPermissionKey(xContent.getCatalogId()), operator);
+			PermissionUtils.checkPermission(CatalogPrivItem.DeleteContent.getPermissionKey(xContent.getCatalogId()), dto.getOperator());
 
 			boolean canDelete = ContentStatus.isDraft(xContent.getStatus()) || ContentStatus.isOffline(xContent.getStatus());
 			Assert.isTrue(canDelete, ContentCoreErrorCode.DEL_CONTENT_ERR::exception);
 
 			IContentType contentType = ContentCoreUtils.getContentType(xContent.getContentType());
 			IContent<?> content = contentType.loadContent(xContent);
-			content.setOperator(operator);
-			content.delete();
-
+			//根据传入的ope参数，去判断进行逻辑删除，还是物理删除
+			if (dto.getOpe().equals(ContentDeleteOpe.LOGICAL.getValue())){
+				content.setOperator(dto.getOperator());
+				content.delete();
+			}else {
+				contentType.deleteBackups(contentId);
+				this.contentMapper.deleteByIdIgnoreLogicDel(contentId);
+			}
 			applicationContext.publishEvent(new AfterContentDeleteEvent(this, content));
 		}
 	}
@@ -416,14 +421,14 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void offline(List<Long> contentIds, LoginUser operator) {
+	public void  offline(List<Long> contentIds, LoginUser operator) {
 		List<CmsContent> contents = this.listByIds(contentIds);
 		for (CmsContent c : contents) {
 			IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
 			IContent<?> content = ct.loadContent(c);
 			content.setOperator(operator);
 			// TODO 下线待审批的内容时，需要驳回正在进行的流程
-			if (c.getStatus().equals(ContentStatus.APPROVEWAITING)) {
+			if (c.getApproveStatus().equals(ContentApproveStatus.WAITAPPROVED.getValue())) {
 				//修改内容审批表数据
 				LambdaQueryWrapper<CmsContentApprove> cq = new LambdaQueryWrapper<>();
 				cq.eq(CmsContentApprove::getContentId,c.getContentId())
@@ -486,7 +491,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 			Long approveId = getCatalogOrSiteApprove(content.getCatalogId());
 			//查询所属栏目是否绑定流程
 			contentApproveService.addContentApprove(content.getContentId(), approveId, dto.getCreateBy().getUsername());
-			content.setStatus("70");
+			content.setApproveStatus(ContentApproveStatus.WAITAPPROVED.getValue());
 			content.setUpdateBy(dto.getCreateBy().getUsername());
 			content.setUpdateTime(LocalDateTime.now());
 			updateById(content);

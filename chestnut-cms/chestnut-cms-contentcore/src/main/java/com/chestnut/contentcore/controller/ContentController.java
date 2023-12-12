@@ -134,6 +134,7 @@ public class ContentController extends BaseRestController {
 			ListContentVO vo = new ListContentVO();
 			BeanUtils.copyProperties(content, vo);
 			vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(content.getLogo()));
+			vo.setFileSrc(InternalUrlUtils.getActualPreviewUrl(content.getFile()));
 			vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
 			vo.setInternalUrl(InternalUrlUtils.getInternalUrl(InternalDataType_Content.ID, content.getContentId()));
 			list.add(vo);
@@ -220,8 +221,9 @@ public class ContentController extends BaseRestController {
 
 	@Log(title = "删除内容", businessType = BusinessType.DELETE)
 	@DeleteMapping
-	public R<?> deleteContent(@RequestBody @NotEmpty List<Long> contentIds) {
-		this.contentService.deleteContents(contentIds, StpAdminUtil.getLoginUser());
+	public R<?> deleteContent(@RequestBody @Validated ContentDeleteDTO dto) {
+		dto.setOperator(StpAdminUtil.getLoginUser());
+		this.contentService.deleteContents(dto);
 		return R.ok();
 	}
 

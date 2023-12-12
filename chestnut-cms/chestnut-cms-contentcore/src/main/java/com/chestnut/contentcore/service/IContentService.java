@@ -43,10 +43,10 @@ public interface IContentService extends IService<CmsContent> {
 	/**
 	 * 删除内容
 	 * 
-	 * @param contentIds
+	 * @param dto
 	 * @return
 	 */
-	public void deleteContents(List<Long> contentIds, LoginUser operator);
+	public void deleteContents(ContentDeleteDTO dto);
 
 
 	/**

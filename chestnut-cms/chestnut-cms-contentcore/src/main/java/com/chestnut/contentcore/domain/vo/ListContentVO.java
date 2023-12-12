@@ -134,4 +134,46 @@ public class ListContentVO {
 	 * 公开索引号
 	 */
 	private String publicIndex;
+
+	/**
+	 * 备注
+	 */
+	private String remark;
+
+	/**
+	 * 审核状态
+	 */
+	private Integer approveStatus;
+
+	/**
+	 * 审核人
+	 */
+	private String approveBy;
+
+	/**
+	 * 显示时间
+	 */
+	private LocalDateTime displayTime;
+
+	/**
+	 * 来源
+	 */
+	private String source;
+
+	/**
+	 * 审核时间
+	 */
+	private LocalDateTime approveTime;
+
+	/**
+	 * 附件
+	 */
+	private String file;
+
+	/**
+	 * 附件下载路径
+	 */
+	private String fileSrc;
+
+
 }

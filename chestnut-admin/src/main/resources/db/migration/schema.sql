@@ -2290,3 +2290,7 @@ ALTER TABLE sys_user ADD copy_text_auto_clear_flag char(1) DEFAULT 'N' NULL COMM
 ALTER TABLE sys_user ADD first_image_flag char(1) DEFAULT 'N' NULL COMMENT '默认设置首张图片开关（Y：开，N：关）';
 ALTER TABLE sys_user ADD image_wrap_flag char(1) DEFAULT 'N' NULL COMMENT '默认图片插入换行开关（Y：开，N：关）';
 ALTER TABLE sys_user ADD source_auto_fill_flag char(1) DEFAULT 'N' NULL COMMENT '默认信息来源自动填充(Y：开，N：关)';
+
+--内容表新增字段
+ALTER TABLE cms_content ADD approve_status tinyint NULL COMMENT '信息审核状态（0：审核中1：审核通过2：审核驳回）';
+ALTER TABLE cms_content ADD approve_by varchar(255) NULL COMMENT '审核人';
