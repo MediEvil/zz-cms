@@ -235,6 +235,11 @@ public class ContentDTO {
 	 * 附件
 	 */
 	private String file;
+
+	/**
+	 * 保存操作类型
+	 */
+	private Integer saveOpe;
 	
 	public static ContentDTO newInstance(CmsContent cmsContent) {
 		ContentDTO dto = new ContentDTO();

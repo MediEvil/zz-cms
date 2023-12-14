@@ -6,8 +6,13 @@ import java.util.Objects;
 import java.util.regex.Matcher;
 
 import com.chestnut.common.security.domain.LoginUser;
+import com.chestnut.contentcore.domain.CmsApprove;
 import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.domain.CmsContentApprove;
 import com.chestnut.contentcore.domain.dto.ContentDTO;
+import com.chestnut.contentcore.domain.dto.WaitForApproveDTO;
+import com.chestnut.contentcore.enums.ApproveOpe;
+import com.chestnut.contentcore.enums.SaveOpe;
 import com.chestnut.contentcore.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -33,6 +38,10 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 
 	private IContentService contentService;
 
+	private IApproveService approveService;
+
+	private IContentApproveService contentApproveService;
+
 
 
 	@Override
@@ -40,6 +49,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 		super.add();
 		if (!this.hasExtendEntity()) {
 			this.getContentService().save(this.getContentEntity());
+			this.afterAddOrEdit(this.getContentEntity(),this.getOperator());
 			return this.getContentEntity().getContentId();
 		}
 		CmsArticleDetail articleDetail = this.getExtendEntity();
@@ -69,19 +79,44 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 	public void afterAddOrEdit(CmsContent content, LoginUser user) {
 		Long approveId = this.getContentService().getCatalogOrSiteApprove(content.getCatalogId());
 		if (Objects.nonNull(approveId)){
-			ContentDTO dto = ContentDTO.newInstance(content);
-			dto.setCreateBy(user);
-			List<ContentDTO> dtos = new ArrayList<>();
-			dtos.add(dto);
-			this.getContentService().addContentApprove(dtos);
-		}else if (Objects.isNull(content.getOnlineDate())){
-			List<Long> contentIds = new ArrayList<>();
-			contentIds.add(content.getContentId());
-			try{
-				this.getPublishService().publishContent(contentIds,user);
-			}catch (Exception e){
-				log.error("信息发布失败:"+e);
-				e.printStackTrace();
+			if (content.getSaveOpe().equals(SaveOpe.ADDAPPROVE.getValue())){
+				//保存并申请审核
+				ContentDTO dto = ContentDTO.newInstance(content);
+				dto.setCreateBy(user);
+				List<ContentDTO> dtos = new ArrayList<>();
+				dtos.add(dto);
+				this.getContentService().addContentApprove(dtos);
+			} else if (content.getSaveOpe().equals(SaveOpe.PASSAPPROVE.getValue())) {
+				//保存并审核通过
+				//提交审批，返回当前审批流程Id
+				ContentDTO dto = ContentDTO.newInstance(content);
+				dto.setCreateBy(user);
+				List<ContentDTO> dtos = new ArrayList<>();
+				dtos.add(dto);
+				CmsContentApprove contentApprove = this.getContentService().addContentApprove(dtos).get(0);
+				//自动完成审批
+				CmsApprove cmsApprove = this.getApproveService().getById(contentApprove.getApproveId());
+				WaitForApproveDTO waitForApproveDTO = WaitForApproveDTO.builder().contentApproveId(contentApprove.getId()).ope(ApproveOpe.PASS.getValue()).remark("用户保存时选择保存并审批通过").build();
+				waitForApproveDTO.setOperator(user);
+				for (int i = 1; i < cmsApprove.getApproveLevel() + 1 ; i++) {
+					waitForApproveDTO.setApproveLevel(i);
+					try {
+						this.getContentApproveService().doApprove(waitForApproveDTO);
+					}catch (Exception e){
+						log.error("信息发布失败",e);
+					}
+				}
+			}
+		}else{
+			if (Objects.isNull(content.getOnlineDate())){
+				List<Long> contentIds = new ArrayList<>();
+				contentIds.add(content.getContentId());
+				try{
+					this.getPublishService().publishContent(contentIds,user);
+				}catch (Exception e){
+					log.error("信息发布失败:"+e);
+					e.printStackTrace();
+				}
 			}
 		}
 	}
@@ -190,5 +225,19 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 			this.contentService = SpringUtils.getBean(IContentService.class);
 		}
 		return this.contentService;
+	}
+
+	public IApproveService getApproveService() {
+		if (this.approveService == null) {
+			this.approveService = SpringUtils.getBean(IApproveService.class);
+		}
+		return this.approveService;
+	}
+
+	public IContentApproveService getContentApproveService() {
+		if (this.contentApproveService == null) {
+			this.contentApproveService = SpringUtils.getBean(IContentApproveService.class);
+		}
+		return this.contentApproveService;
 	}
 }

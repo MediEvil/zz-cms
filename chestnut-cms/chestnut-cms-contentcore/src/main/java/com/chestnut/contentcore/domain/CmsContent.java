@@ -242,6 +242,12 @@ public class CmsContent extends BaseEntityWithLogicDelete {
     private LocalDateTime approveTime;
 
     /**
+     * 保存操作类型
+     */
+    @TableField(exist = false)
+    private Integer saveOpe;
+
+    /**
      * 关键词
      */
     @TableField(typeHandler = JacksonTypeHandler.class)

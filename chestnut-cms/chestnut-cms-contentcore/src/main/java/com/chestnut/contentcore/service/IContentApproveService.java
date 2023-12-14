@@ -12,7 +12,7 @@ import java.io.IOException;
 
 public interface IContentApproveService extends IService<CmsContentApprove> {
 
-    boolean addContentApprove(Long contentId,Long approveId,String createBy);
+    CmsContentApprove addContentApprove(Long contentId,Long approveId,String createBy);
 
     Page<ContentApproveDTO> getContentApproveHistoryList(Page page, String contentName, String username);
 

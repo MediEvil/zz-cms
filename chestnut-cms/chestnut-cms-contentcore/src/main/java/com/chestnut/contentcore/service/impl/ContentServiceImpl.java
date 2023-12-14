@@ -434,7 +434,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 				cq.eq(CmsContentApprove::getContentId,c.getContentId())
 						.eq(CmsContentApprove::getStatus, ContentApproveStatus.WAITAPPROVED.getValue());
 				CmsContentApprove contentApprove = contentApproveService.getOne(cq);
-				contentApprove.setStatus(ContentApproveStatus.NOTAPPROVED.getValue());
+				contentApprove.setStatus(ContentApproveStatus.REJECT.getValue());
 				contentApprove.setRemark("待审批内容已下线");
 				contentApprove.setUpdateBy(operator.getUsername());
 				contentApprove.setUpdateTime(LocalDateTime.now());
@@ -485,17 +485,20 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void addContentApprove(List<ContentDTO> dtos) {
+	public List<CmsContentApprove> addContentApprove(List<ContentDTO> dtos) {
+		List<CmsContentApprove> contentApproves = new ArrayList<>();
 		dtos.forEach(dto -> {
 			CmsContent content = this.getById(dto.getContentId());
 			Long approveId = getCatalogOrSiteApprove(content.getCatalogId());
 			//查询所属栏目是否绑定流程
-			contentApproveService.addContentApprove(content.getContentId(), approveId, dto.getCreateBy().getUsername());
+			CmsContentApprove contentApprove = contentApproveService.addContentApprove(content.getContentId(), approveId, dto.getCreateBy().getUsername());
 			content.setApproveStatus(ContentApproveStatus.WAITAPPROVED.getValue());
 			content.setUpdateBy(dto.getCreateBy().getUsername());
 			content.setUpdateTime(LocalDateTime.now());
 			updateById(content);
+			contentApproves.add(contentApprove);
 		});
+		return contentApproves;
 	}
 
 	@Override

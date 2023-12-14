@@ -10,6 +10,7 @@ import java.util.Objects;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.chestnut.contentcore.domain.*;
 import com.chestnut.contentcore.enums.CatalogIndexCode;
+import com.chestnut.contentcore.enums.ContentApproveStatus;
 import com.chestnut.contentcore.service.*;
 import org.springframework.beans.BeanUtils;
 
@@ -139,7 +140,9 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		content.setTopCatalog(CatalogUtils.getTopCatalog(catalog));
 		content.setDeptId(this.getOperator().getDeptId());
 		content.setContentType(this.getContentType());
-
+		if (Objects.nonNull(this.getContentService().getCatalogOrSiteApprove(this.getCatalogId()))){
+			content.setApproveStatus(ContentApproveStatus.NOTAPPROVE.getValue());
+		}
 		content.setStatus(ContentStatus.DRAFT);
 		content.setSortFlag(SortUtils.getDefaultSortValue());
 		content.setIsLock(YesOrNo.NO);
