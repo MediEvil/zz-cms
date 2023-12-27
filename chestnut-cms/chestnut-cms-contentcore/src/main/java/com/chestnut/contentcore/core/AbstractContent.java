@@ -4,14 +4,17 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.chestnut.common.async.AsyncTask;
 import com.chestnut.contentcore.domain.*;
-import com.chestnut.contentcore.enums.CatalogIndexCode;
-import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.enums.*;
 import com.chestnut.contentcore.service.*;
+import com.chestnut.contentcore.util.ContentCoreUtils;
+import com.chestnut.system.fixed.FixedDictType;
 import org.springframework.beans.BeanUtils;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -22,7 +25,6 @@ import com.chestnut.common.utils.IdUtils;
 import com.chestnut.common.utils.SortUtils;
 import com.chestnut.common.utils.SpringUtils;
 import com.chestnut.common.utils.StringUtils;
-import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.properties.PublishedContentEditProperty;
@@ -255,21 +257,36 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		newContent.setStatus(content.getStatus());//设置内容状态
 		newContent.setCopyType(copyType); // 设置复制类型
 		//查看目标栏目是否绑定审核流程
-		QueryWrapper<CmsCatalogApprove> cmsCatalogApproveQueryWrapper = new QueryWrapper<>();
-		cmsCatalogApproveQueryWrapper.eq("catalog_id",toCatalog.getCatalogId());
-		CmsCatalogApprove one = getCatalogApproveService().getOne(cmsCatalogApproveQueryWrapper);
-		if(one != null){
-			String auditType = content.getStatus().equals("20") || content.getStatus().equals("30") ?
-					toCatalog.getApprovedItemAuditType() : toCatalog.getUnapprovedItemAuditType();
+		Long catalogOrSiteApprove = this.getContentService().getCatalogOrSiteApprove(toCatalog.getCatalogId());
+		if(catalogOrSiteApprove != null){
+			String auditType;
+			//获取文章审核状态是根据目标站点的同步属性走
+			if(content.getApproveStatus() == null){
+				auditType = toCatalog.getUnapprovedItemAuditType();
+			}else {
+				auditType = content.getApproveStatus() == ContentApproveStatus.APPROVED.getValue()?
+						toCatalog.getApprovedItemAuditType() : toCatalog.getUnapprovedItemAuditType();
+			}
+
 			if (StringUtils.isNotEmpty(auditType)) {
-				if (auditType.equals("0")) {
-					// 不申请就将状态设置为0
-					newContent.setStatus("0");
-				} else if (auditType.equals("1")) {
-					// 申请审核将状态设置为70
-					newContent.setStatus("70");
+				if (auditType.equals(CatalogSyncExamineType.NOT_APPLYING.getValue())) {
+					// 不申请就将文章状态为未发布审核状态设置为未申请
+					newContent.setStatus(ContentStatus.DRAFT);
+					newContent.setApproveStatus(ContentApproveStatus.NOTAPPROVE.getValue());
+				} else if (auditType.equals(CatalogSyncExamineType.APPLICATION_REVIEW.getValue())) {
+					// 申请审核将文章状态为未发布审核状态设为审批中不要忘记申请审批！！！
+					newContent.setStatus(ContentStatus.DRAFT);
+					newContent.setApproveStatus(ContentApproveStatus.WAITAPPROVED.getValue());
+				} else if (auditType.equals(CatalogSyncExamineType.DIRECTLY_THROUGH.getValue())) {
+					// 申请审核将文章状态为已发布审核状态设为通过 已发布信息需要发布！！！
+					newContent.setStatus(ContentStatus.PUBLISHED);
+					newContent.setApproveStatus(ContentApproveStatus.APPROVED.getValue());
 				}
 			}
+		}else {
+			//没有审核流程的就直接发布将文章状态为已发布
+			newContent.setStatus(ContentStatus.PUBLISHED);
+
 		}
 		if (content.getCopyId() > 0 && content.getCopyType()>2) {
 			// 如果当前内容是引用或链接设置引用内容溯源
@@ -277,18 +294,16 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		} else {
 			newContent.setCopyId(content.getContentId());
 		}
-		if(copyType == 4){
+		if(copyType == ContentCopyType.Linkd){
 			//查看是否是连接属性如果是链接就把新内容设置为链接
 			newContent.setLinkFlag("Y");
-			//获取本体对象的发布链接
+			//获取本体对象的发布链接`
 			newContent.setRedirectUrl("iurl://content?id="+newContent.getCopyId());
 		}
 		// 保存新的内容实体到数据库
 		this.getContentService().save(newContent);
-
 		// 将新内容的ID保存到参数中
 		this.getParams().put("NewContentId", newContent.getContentId());
-
 		// 更新目标栏目的内容数
 		toCatalog.setContentCount(toCatalog.getContentCount() + 1);
 		this.getCatalogService().updateById(toCatalog);
@@ -521,4 +536,5 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		}
 		return this.systemCommonService;
 	}
+
 }

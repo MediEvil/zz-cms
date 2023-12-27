@@ -168,4 +168,14 @@ public class ImageContentType implements IContentType {
 	public void deleteBackups(Long contentId) {
 		this.imageMapper.deleteLogicDeletedByContentId(contentId);
 	}
+
+	@Override
+	public CmsContent articleDetails(CmsContent cmsContent) {
+		return null;
+	}
+
+	@Override
+	public void addArticle(CmsContent cmsContent) {
+
+	}
 }

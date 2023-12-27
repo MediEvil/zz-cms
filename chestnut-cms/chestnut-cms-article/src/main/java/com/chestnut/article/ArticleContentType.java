@@ -81,6 +81,27 @@ public class ArticleContentType implements IContentType {
         return articleContent;
     }
 
+    /**
+     * 导入时初始化数据
+     * @param Content
+     * @return
+     * @throws IOException
+     */
+    @Override
+    public IContent<?> importReadRequest(CmsContent Content) throws IOException {
+
+        //内容详情
+        CmsArticleDetail extendEntity = new CmsArticleDetail();
+        extendEntity.setContentId(Content.getContentId());
+        extendEntity.setSiteId(Content.getSiteId());
+        extendEntity.setContentHtml(Content.getContent());
+
+        ArticleContent content = new ArticleContent();
+        content.setContentEntity(Content);
+        content.setExtendEntity(extendEntity);
+        content.setParams(Content.getParams());
+        return content;
+    }
     @Override
     public IContent<?> readRequest(HttpServletRequest request) throws IOException {
         ArticleDTO dto = JacksonUtils.from(request.getInputStream(), ArticleDTO.class);
@@ -116,31 +137,35 @@ public class ArticleContentType implements IContentType {
         return content;
     }
 
-        /**
-         * 修改内容时初始化被引用的数据
-         *
-         * @return
-         */
-        @Override
-        public  IContent<?> readContent( IContent<?> content, CmsContent cmsContent, HttpServletRequest request)throws IOException{
-        CmsContent contentEntity = content.getContentEntity();
-        //设置不需要被同步的属性
-        contentEntity.setContentId(cmsContent.getContentId());
-        contentEntity.setSiteId(cmsContent.getSiteId());
-        contentEntity.setCatalogId(cmsContent.getCatalogId());
-        contentEntity.setCatalogAncestors(cmsContent.getCatalogAncestors());
-        contentEntity.setTopCatalog(cmsContent.getTopCatalog());
-        contentEntity.setStatus(cmsContent.getStatus());
-        contentEntity.setSortFlag(cmsContent.getSortFlag());
-        contentEntity.setCopyId(cmsContent.getCopyId());
-        contentEntity.setCopyType(cmsContent.getCopyType());
-        ArticleContent newContent = (ArticleContent)content;
-        CmsArticleDetail extendEntity = (CmsArticleDetail)content.getExtendEntity();
-        extendEntity.setContentId(cmsContent.getContentId());
-        newContent.setContentEntity(contentEntity);
-        newContent.setExtendEntity(extendEntity);
-        return newContent;
-        }
+
+
+    /**
+     * 根据文章获取文章详情信息
+     * @param cmsContent
+     * @return
+     */
+    @Override
+    public CmsContent articleDetails(CmsContent cmsContent) {
+
+        CmsArticleDetail cmsArticleDetail = articleMapper.selectById(cmsContent.getContentId());
+        cmsContent.setContent(cmsArticleDetail.getContentHtml());
+        return cmsContent;
+    }
+    /**
+     * 根据文章新增文章详情信息
+     * @param cmsContent
+     * @return
+     */
+    @Override
+    public void addArticle(CmsContent cmsContent) {
+        CmsArticleDetail cmsArticleDetail = new CmsArticleDetail();
+        cmsArticleDetail.setContentId(cmsContent.getContentId());
+        cmsArticleDetail.setSiteId(cmsContent.getSiteId());
+        cmsArticleDetail.setContentHtml(cmsContent.getContent());
+        int insert = articleMapper.insert(cmsArticleDetail);
+
+    }
+
 
     @Override
     public ContentVO initEditor(Long catalogId, Long contentId) {

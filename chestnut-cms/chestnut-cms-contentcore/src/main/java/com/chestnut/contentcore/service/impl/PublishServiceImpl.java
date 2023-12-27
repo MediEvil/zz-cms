@@ -27,6 +27,7 @@ import com.chestnut.contentcore.domain.CmsPublishPipe;
 import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
+import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.listener.event.AfterContentOfflineEvent;
 import com.chestnut.contentcore.listener.event.AfterContentPublishEvent;
 import com.chestnut.contentcore.properties.MaxPageOnContentPublishProperty;
@@ -586,8 +587,7 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
         if (!newOfflineContents.isEmpty()) {
             newOfflineContents.forEach(cmsContent -> {
                 //因为先保存的数据我们需要给状态修改为上线方便发布下线内容的逻辑执行
-                cmsContent.setStatus("30");
-
+                cmsContent.setStatus(ContentStatus.PUBLISHED);
                 executeContentOffline(cmsContent, operator);
             });
         }

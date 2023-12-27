@@ -47,6 +47,5 @@ public class SynchronousAddDTO {
     /**
      * 目标栏目IDs
      */
-    @NotEmpty
     public List<Long> catalogIds;
 }

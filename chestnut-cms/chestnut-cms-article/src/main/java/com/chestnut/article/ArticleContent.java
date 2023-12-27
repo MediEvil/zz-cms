@@ -1,19 +1,27 @@
 package com.chestnut.article;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
 
+import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.security.domain.LoginUser;
+import com.chestnut.contentcore.core.IContent;
+import com.chestnut.contentcore.core.IContentType;
 import com.chestnut.contentcore.domain.CmsApprove;
 import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsContentApprove;
 import com.chestnut.contentcore.domain.dto.ContentDTO;
 import com.chestnut.contentcore.domain.dto.WaitForApproveDTO;
 import com.chestnut.contentcore.enums.ApproveOpe;
+import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.enums.SaveOpe;
+import com.chestnut.contentcore.enums.Status;
 import com.chestnut.contentcore.service.*;
+import com.chestnut.contentcore.util.ContentCoreUtils;
+import com.chestnut.system.security.StpAdminUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 
@@ -73,11 +81,15 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 		this.getArticleService().save(articleDetail);
 		//TODO 保存之后立即发布，延时发布或者发起审批
 		this.afterAddOrEdit(this.getContentEntity(),this.getOperator());
+		//TODO  新增后查看有没有同步属性需要同步
+		this.getContentService().synchronousAddition(this.getContentEntity().getContentId(), this.getContentEntity().getCatalogId(), this.getOperator());
 		return this.getContentEntity().getContentId();
 	}
 
 	public void afterAddOrEdit(CmsContent content, LoginUser user) {
 		Long approveId = this.getContentService().getCatalogOrSiteApprove(content.getCatalogId());
+		//TODO 对完审核流程记得删掉下面一行代码
+		content.setSaveOpe(0);
 		if (Objects.nonNull(approveId)){
 			if (content.getSaveOpe().equals(SaveOpe.ADDAPPROVE.getValue())){
 				//保存并申请审核
@@ -148,9 +160,53 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 		this.getArticleService().updateById(articleDetail);
 		//TODO 修改之后立即发布，延时发布或者发起审批
 		this.afterAddOrEdit(this.getContentEntity(),this.getOperator());
+		//TODO 修改后置操作
+		//查寻当前内容是否被引用或者链接
+		List<CmsContent> cmsContents = this.getContentService().lambdaQuery()
+				.in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
+				.eq(CmsContent::getDeleted, Status.ENABLE.getValue())
+				.eq(CmsContent::getCopyId, this.getContentEntity().getContentId())
+				.list();
+		if (!cmsContents.isEmpty()) {
+			//同步信息
+			for (CmsContent cmsContent : cmsContents) {
+				if (cmsContent.getCopyType() == ContentCopyType.Quote) {
+					//是被引用的就同步所有信息
+					IContent<?> iContent = readContent(articleDetail,this.getContentEntity(), cmsContent);
+					iContent.setOperator(this.getOperator());
+					this.contentService.saveContent(iContent);
+				} else {
+					//是被连接的只需要同步标题
+					cmsContent.setTitle(this.getContentEntity().getTitle());
+					this.contentService.updateById(cmsContent);
+				}
+			}
+		}
 		return this.getContentEntity().getContentId();
 	}
-
+	/**
+	 * 修改内容时初始化被引用的数据
+	 *
+	 * @return
+	 */
+	public  IContent<?> readContent( CmsArticleDetail articleDetail , CmsContent contentEntity, CmsContent cmsContent){
+		//设置同步的属性
+		contentEntity.setContentId(cmsContent.getContentId());
+		contentEntity.setSiteId(cmsContent.getSiteId());
+		contentEntity.setCatalogId(cmsContent.getCatalogId());
+		contentEntity.setCatalogAncestors(cmsContent.getCatalogAncestors());
+		contentEntity.setTopCatalog(cmsContent.getTopCatalog());
+		contentEntity.setStatus(cmsContent.getStatus());
+		contentEntity.setSortFlag(cmsContent.getSortFlag());
+		contentEntity.setCopyId(cmsContent.getCopyId());
+		contentEntity.setCopyType(cmsContent.getCopyType());
+		ArticleContent newContent =  new ArticleContent();
+		CmsArticleDetail extendEntity = articleDetail;
+		extendEntity.setContentId(cmsContent.getContentId());
+		newContent.setContentEntity(contentEntity);
+		newContent.setExtendEntity(extendEntity);
+		return newContent;
+	}
 	/**
 	 * 获取文章正文第一张图片地址
 	 */
@@ -178,15 +234,17 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 	@Override
 	public CmsContent pullTo(CmsCatalog toCatalog, Integer copyType) {
 		CmsContent content = super.pullTo(toCatalog, copyType);
-
-
-		if (this.hasExtendEntity()) {
-			Long newContentId = (Long) this.getParams().get("NewContentId");
-			CmsArticleDetail newArticleDetail = new CmsArticleDetail();
-			BeanUtils.copyProperties(this.getExtendEntity(), newArticleDetail, "contentId");
-			newArticleDetail.setContentId(newContentId);
-			this.getArticleService().save(newArticleDetail);
+		if(!(content.getCopyType() == ContentCopyType.Linkd)){
+			//如果不是链接引用就新增内容详情
+			if (this.hasExtendEntity()) {
+				Long newContentId = (Long) this.getParams().get("NewContentId");
+				CmsArticleDetail newArticleDetail = new CmsArticleDetail();
+				BeanUtils.copyProperties(this.getExtendEntity(), newArticleDetail, "contentId");
+				newArticleDetail.setContentId(newContentId);
+				this.getArticleService().save(newArticleDetail);
+			}
 		}
+
 		return content;
 	}
 	@Override

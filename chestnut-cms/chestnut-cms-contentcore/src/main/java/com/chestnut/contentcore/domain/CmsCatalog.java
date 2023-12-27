@@ -20,7 +20,7 @@ import lombok.Setter;
 
 /**
  * 栏目表对象 [cms_catalog]
- * 
+ *
  * @author 兮玥
  * @email 190785909@qq.com
  */
@@ -32,7 +32,7 @@ public class CmsCatalog extends BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	public static final String TABLE_NAME = "cms_catalog";
-	
+
 	/**
 	 * 栏目ID
 	 */
@@ -100,7 +100,7 @@ public class CmsCatalog extends BaseEntity {
 	 * 栏目目录
 	 */
 	private String path;
-	
+
 	/**
 	 * 跳转地址，标题栏目跳转地址
 	 */
@@ -222,13 +222,13 @@ public class CmsCatalog extends BaseEntity {
 	 */
 	@TableField(exist = false)
 	private String link;
-	
+
 	/**
 	 * 列表页链接（无首页模板时与link一致）
 	 */
 	@TableField(exist = false)
 	private String listLink;
-	
+
 	/**
 	 * 发布通道配置
 	 */
@@ -240,6 +240,13 @@ public class CmsCatalog extends BaseEntity {
 	 */
 	@TableField(typeHandler = JacksonTypeHandler.class)
 	private Map<String, String> configProps;
+	/**
+	 * 用于标识同步属性权限
+	 */
+	@TableField(exist = false)
+	private boolean isSynPermissions = true;
+
+
 
 	public Map<String, String> getConfigProps() {
 		if (this.configProps == null) {
@@ -267,15 +274,15 @@ public class CmsCatalog extends BaseEntity {
 	public String getListTemplate(String publishPipeCode) {
 		return PublishPipeProp_ListTemplate.getValue(publishPipeCode, this.publishPipeProps);
 	}
-	
+
 	public boolean isStaticize() {
 		return YesOrNo.isYes(this.staticFlag);
 	}
-	
+
 	public boolean isVisible() {
 		return YesOrNo.isYes(this.visibleFlag);
 	}
-	
+
 	public boolean isEnable() {
 		return EnableOrDisable.isEnable(this.status);
 	}

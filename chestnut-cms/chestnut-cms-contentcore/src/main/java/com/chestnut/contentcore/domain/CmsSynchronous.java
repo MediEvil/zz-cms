@@ -1,5 +1,6 @@
 package com.chestnut.contentcore.domain;
 
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.chestnut.common.db.domain.BaseEntity;
@@ -10,6 +11,7 @@ import com.chestnut.common.db.domain.BaseEntity;
  * @author chestnut
  * @date 2023-11-17
  */
+@NoArgsConstructor
 public class CmsSynchronous extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
@@ -61,7 +63,17 @@ public class CmsSynchronous extends BaseEntity
 //    @Excel(name = "启用和禁用")
     private String enabledFlag;
 
-    public void setId(Long id) 
+
+    public CmsSynchronous(Long sourceSiteId, String sourceSiteName,  Long sourceCatalogId,String sourceCatalogName, String synchronousType, String synchronousMode) {
+        this.sourceSiteId = sourceSiteId;
+        this.sourceSiteName = sourceSiteName;
+        this.sourceCatalogId = sourceCatalogId;
+        this.sourceCatalogName = sourceCatalogName;
+        this.synchronousType = synchronousType;
+        this.synchronousMode = synchronousMode;
+    }
+
+    public void setId(Long id)
     {
         this.id = id;
     }

@@ -36,6 +36,14 @@ public interface ICatalogService extends IService<CmsCatalog> {
 	CmsCatalog getCatalogByAlias(Long siteId, String catalogAlias);
 
 	/**
+	 * 同步属性的时候构建栏目树数据
+	 *
+	 * @param catalogs
+	 * @return
+	 */
+	List<TreeNode<String>> SynPermissionsCatalogTreeData(List<CmsCatalog> catalogs,Long sourceSiteId,String shareAndAcceptType,Long catalogId);
+
+	/**
 	 * 构建栏目树数据
 	 * 
 	 * @param catalogs

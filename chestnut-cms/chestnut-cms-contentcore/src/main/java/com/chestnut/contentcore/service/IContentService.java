@@ -9,6 +9,7 @@ import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsContentApprove;
 import com.chestnut.contentcore.domain.dto.*;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
+import freemarker.template.TemplateException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ public interface IContentService extends IService<CmsContent> {
 	 *
 	 * @return
 	 */
-	public void synchronousAddition(IContent<?> content,Long catalogId,LoginUser loginUser);
+	public void synchronousAddition(Long contentId,Long catalogId,LoginUser loginUser);
 	/**
 	 * 添加内容
 	 * 

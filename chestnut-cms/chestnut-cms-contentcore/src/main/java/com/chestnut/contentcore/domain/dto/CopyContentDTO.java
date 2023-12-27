@@ -18,7 +18,6 @@ public class CopyContentDTO extends BaseDTO {
 	 * 
 	 * @see com.chestnut.contentcore.ContentCoreConsts
 	 */
-	@NotNull
 	public Integer copyType;
 	/**
 	 * 0 = 当前想要进行拉取
@@ -33,10 +32,25 @@ public class CopyContentDTO extends BaseDTO {
 	 * 复制内容IDs
 	 */
 	public List<Long> contentIds;
+	/**
+	 * 目标站点IDs
+	 */
+	public List<Long> targetSiteIds;
+	/**
+	 * 当前站点ID
+	 */
+	public Long sourceSiteId;
 	
 	/**
 	 * 目标栏目IDs
 	 */
-	@NotEmpty
 	public List<Long> catalogIds;
+	/**
+	 * 目标栏目IDs
+	 */
+	public List<CopyContentCatalogDTO> catalogIdList;
+	/**
+	 * 目标栏目IDs
+	 */
+	public List<Long> catalogId;
 }

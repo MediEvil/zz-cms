@@ -63,6 +63,9 @@ public interface IContentType extends Comparable<IContentType> {
 	 * @return
 	 */
 	IContent<?> loadContent(CmsContent xContent);
+	default IContent<?> importReadRequest(CmsContent Content) throws IOException {
+		return null;
+	}
 
     /**
      * 从请求读取内容数据
@@ -73,16 +76,8 @@ public interface IContentType extends Comparable<IContentType> {
      */
     IContent<?> readRequest(HttpServletRequest request) throws IOException;
 
-	/**
-	 * 更新内容
-	 *
-	 * @param
-	 * @return
-	 * @throws IOException
-	 */
-	default IContent<?> readContent(IContent<?> content, CmsContent cmsContent, HttpServletRequest request) throws IOException {
-		return content;
-	}
+
+
 
 	/**
      * 初始化内容编辑页面数据
@@ -110,4 +105,7 @@ public interface IContentType extends Comparable<IContentType> {
 	default void deleteBackups(Long contentId) {
 		
 	}
+
+	CmsContent articleDetails(CmsContent cmsContent);
+	void addArticle(CmsContent cmsContent);
 }

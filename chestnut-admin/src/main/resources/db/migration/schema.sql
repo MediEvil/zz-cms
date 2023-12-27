@@ -2294,3 +2294,4 @@ ALTER TABLE sys_user ADD source_auto_fill_flag char(1) DEFAULT 'N' NULL COMMENT 
 --内容表新增字段
 ALTER TABLE cms_content ADD approve_status tinyint NULL COMMENT '信息审核状态（0：审核中1：审核通过2：审核驳回）';
 ALTER TABLE cms_content ADD approve_by varchar(255) NULL COMMENT '审核人';
+

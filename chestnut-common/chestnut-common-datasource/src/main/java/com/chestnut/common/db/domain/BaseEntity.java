@@ -31,25 +31,31 @@ public abstract class BaseEntity implements Serializable {
 
 	/** 创建者 */
 	@TableField("create_by")
+	@ColumnWidth(20)
+	@ExcelProperty("创建者")
 	private String createBy;
 
-	@ColumnWidth(16)
-	@ExcelProperty(converter = LocalDateTimeConverter.class)
+	@ColumnWidth(20)
+	@ExcelProperty("创建时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@TableField(Field_createTime)
 	private LocalDateTime createTime;
 
 	/** 更新者 */
 	@TableField("update_by")
+	@ColumnWidth(20)
+	@ExcelProperty("更新者")
 	private String updateBy;
 
-	@ColumnWidth(16)
-	@ExcelProperty(converter = LocalDateTimeConverter.class)
+	@ColumnWidth(20)
+	@ExcelProperty("更新时间")
 	@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
 	@TableField(Field_updateTime)
 	private LocalDateTime updateTime;
 
 	/** 备注 */
+	@ColumnWidth(20)
+	@ExcelProperty("备注")
 	private String remark;
 
 	@TableField(exist = false)

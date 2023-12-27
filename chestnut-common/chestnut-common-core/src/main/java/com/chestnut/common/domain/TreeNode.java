@@ -18,6 +18,10 @@ public class TreeNode<T> implements Serializable {
 
 	/** 节点ID */
 	private T id;
+	/**
+	 *
+	 */
+	private T catalogId;
 
 	/** 节点父ID */
 	private T parentId;
@@ -34,6 +38,11 @@ public class TreeNode<T> implements Serializable {
 	 * 是否禁用
 	 */
 	private boolean isDisabled = false;
+
+	/**
+	 * 是否禁用
+	 */
+	private boolean disabled = false;
 
 	/**
 	 * 是否新节点，会不同颜色显示
@@ -81,6 +90,23 @@ public class TreeNode<T> implements Serializable {
 		this.parentId = parentId;
 		this.label = nodeName;
 		this.isRoot = isRoot;
+
+	}
+	public TreeNode(T nodeId, T parentId, String nodeName, boolean isRoot,boolean isDisabled,T catalogId) {
+		this.id = nodeId;
+		this.parentId = parentId;
+		this.label = nodeName;
+		this.isRoot = isRoot;
+		this.disabled = isDisabled;
+		this.catalogId = catalogId;
+	}
+
+	public T getCatalogId() {
+		return catalogId;
+	}
+
+	public void setCatalogId(T catalogId) {
+		this.catalogId = catalogId;
 	}
 
 	public T getId() {
@@ -152,6 +178,10 @@ public class TreeNode<T> implements Serializable {
 			props = new HashMap<>();
 		}
 		return props;
+	}
+
+	public boolean isDisabled() {
+		return disabled;
 	}
 
 	public void setProps(Map<String, Object> props) {

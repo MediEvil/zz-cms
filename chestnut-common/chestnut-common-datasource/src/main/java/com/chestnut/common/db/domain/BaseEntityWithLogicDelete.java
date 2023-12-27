@@ -1,5 +1,6 @@
 package com.chestnut.common.db.domain;
 
+import com.alibaba.excel.annotation.ExcelIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,5 +17,6 @@ public class BaseEntityWithLogicDelete extends BaseEntity {
     /**
      * 逻辑删除标识
      */
+    @ExcelIgnore
     private Integer deleted;
 }

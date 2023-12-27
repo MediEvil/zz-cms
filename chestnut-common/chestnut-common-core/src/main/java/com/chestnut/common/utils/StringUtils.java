@@ -7,6 +7,8 @@ import java.text.MessageFormat;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -20,6 +22,16 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
 	/** 下划线 */
 	private static final char SEPARATOR = '_';
 
+	/**
+	 * 去除字符串中的HTML标签
+	 */
+	public static String removeHtmlTags(String str) {
+		// 匹配HTML标签的正则表达式
+		String regex = "<[^>]+>";
+		Pattern pattern = Pattern.compile(regex);
+		Matcher matcher = pattern.matcher(str);
+		return matcher.replaceAll("");
+	}
 	public static final String DOT = ".";
 
 	/**

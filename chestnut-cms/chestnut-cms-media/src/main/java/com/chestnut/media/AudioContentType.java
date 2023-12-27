@@ -168,4 +168,14 @@ public class AudioContentType implements IContentType {
 	public void deleteBackups(Long contentId) {
 		this.audioMapper.deleteLogicDeletedByContentId(contentId);
 	}
+
+	@Override
+	public CmsContent articleDetails(CmsContent cmsContent) {
+		return null;
+	}
+
+	@Override
+	public void addArticle(CmsContent cmsContent) {
+
+	}
 }

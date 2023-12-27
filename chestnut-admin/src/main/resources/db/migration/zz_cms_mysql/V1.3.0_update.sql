@@ -6,7 +6,7 @@ alter table cms_catalog add publish_type tinyint null comment '栏目下的信�
 alter table cms_catalog add sync_type tinyint null comment '信息同步时,同步的方式,要审核的栏目才有此选项，0-录入时同步、1-审核时发布';
 alter table cms_catalog add unapproved_item_audit_type tinyint null comment '同步过来的未审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过';
 alter table cms_catalog add approved_item_audit_type tinyint null comment '同步过来的已审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过';
-ALTER TABLE cms_catalog ADD information_disclosure_flag1 char(1)  DEFAULT 'N' NULL COMMENT '栏目是否开启信息公开，Y-开启、N-关闭';
+ALTER TABLE cms_catalog ADD information_disclosure_flag char(1)  DEFAULT 'N' NULL COMMENT '栏目是否开启信息公开，Y-开启、N-关闭';
 alter table cms_catalog add index_code tinyint null comment '索引号规则，0-国标、1-其他';
 alter table cms_content add quote_title varchar(180) null comment '引题';
 alter table cms_content add link_title varchar(180) null comment '链接标题';
