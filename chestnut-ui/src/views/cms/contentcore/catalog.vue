@@ -3,27 +3,21 @@
     <el-row :gutter="20">
       <!--栏目数据-->
       <el-col :span="4" :xs="24">
-        <cms-catalog-tree 
-          ref="catalogTree"
-          :new-btn="true"    
-          @node-click="handleTreeNodeClick">
+        <cms-catalog-tree ref="catalogTree" :new-btn="true" @node-click="handleTreeNodeClick">
         </cms-catalog-tree>
       </el-col>
       <!--栏目数据-->
       <el-col :span="20" :xs="24">
         <el-tabs v-model="activeName" @tab-click="handleTabClick">
           <el-tab-pane :label="$t('CMS.Catalog.Tab.Basic')" name="basicInfo">
-            <cms-catalog-info 
-              v-if="this.activeName=='basicInfo'" 
-              :cid="selectedCatalogId"
-              @update="handleCatalogUpdate"
-              @remove="handleCatalogDelete"
-            ></cms-catalog-info>
+            <cms-catalog-info v-if="this.activeName == 'basicInfo'" :cid="selectedCatalogId" @update="handleCatalogUpdate"
+              @remove="handleCatalogDelete"></cms-catalog-info>
           </el-tab-pane>
-          
+
           <el-tab-pane :label="$t('CMS.Catalog.Tab.Extend')" name="extend" :disabled="!selectedCatalog">
-            <cms-catalog-extend v-if="this.activeName=='extend'" :cid="selectedCatalogId"></cms-catalog-extend>
+            <cms-catalog-extend v-if="this.activeName == 'extend'" :cid="selectedCatalogId"></cms-catalog-extend>
           </el-tab-pane>
+
         </el-tabs>
       </el-col>
     </el-row>
@@ -39,9 +33,9 @@ export default {
   components: {
     'cms-catalog-tree': CMSCatalogTree,
     'cms-catalog-info': CMSCatalogInfo,
-    'cms-catalog-extend': CMSCatalogExtend
+    'cms-catalog-extend': CMSCatalogExtend,
   },
-  data () {
+  data() {
     return {
       activeName: 'basicInfo',
       selectedCatalogId: undefined
@@ -58,7 +52,7 @@ export default {
     }
   },
   methods: {
-    handleTabClick (tab, event) {
+    handleTabClick(tab, event) {
     },
     handleCatalogUpdate() {
       this.$refs.catalogTree.loadCatalogTreeData();

@@ -2,7 +2,7 @@
     <div class="app-container cms-file">
         <el-container>
             <!-- 侧边栏 -->
-            <el-aside width="220">
+            <!-- <el-aside width="220">
                 <el-button type="text" class="tree-header" icon="el-icon-s-home" @click="handleTreeRootClick">{{
                     siteName }}</el-button>
                 <el-scrollbar :style="treeSideStyle">
@@ -11,7 +11,7 @@
                         @node-click="handleNodeClick">
                     </el-tree>
                 </el-scrollbar>
-            </el-aside>
+            </el-aside> -->
 
             <!-- 操作及搜索 -->
             <el-container>

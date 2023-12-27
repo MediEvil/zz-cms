@@ -165,3 +165,51 @@ export function removeContentAttribute(data) {
     data: data
   })
 }
+
+//导出模版
+export function importTemplate() {
+  return request({
+    url: '/cms/content/importTemplate',
+    method: 'get',
+  })
+}
+
+//导入
+export function importData(data) {
+  return request({
+    url: '/cms/content/importData',
+    method: 'post',
+    data: data
+  })
+}
+
+//导出
+export function download(data) {
+  return request({
+    url: '/cms/content/download',
+    method: 'post',
+    data: data,
+    responseType: 'blob'
+  })
+}
+
+// 提交呈送
+export function submitShare(data) {
+  return request({
+    url: '/cms/content/SubmitContent',
+    method: 'post',
+    data: data
+  })
+}
+
+// 提交接受
+export function submitAccept(data) {
+  return request({
+    url: '/cms/content/pullContent',
+    method: 'post',
+    data: data
+  })
+}
+
+
+

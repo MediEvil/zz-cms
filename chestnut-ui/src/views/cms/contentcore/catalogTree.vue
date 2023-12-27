@@ -4,7 +4,7 @@
       <el-button v-if="showNewBtn" type="text" icon="el-icon-plus" @click="handleAdd" style="margin-top:2px;">{{
         $t('CMS.Catalog.AddCatalog') }}</el-button>
       <el-input :placeholder="$t('CMS.Catalog.CatalogNamePlaceholder')" v-model="filterCatalogName" clearable size="small"
-        suffix-icon="el-icon-search">
+        style="width: 100%;" suffix-icon="el-icon-search">
       </el-input>
     </div>
     <div class="tree-container">
@@ -45,7 +45,6 @@
           </el-select>
         </el-form-item>
 
-
         <el-form-item label="流程名称">
           <el-input v-model="form.approveName" @focus="handleFocus()" />
         </el-form-item>
@@ -55,23 +54,16 @@
           <el-radio v-model="form.informationDisclosureFlag" label="Y">是</el-radio>
         </el-form-item>
 
-
         <el-form-item label="索引号规则" v-if="indexRule">
           <el-radio v-model="form.indexCode" :label="0">国标</el-radio>
           <el-radio v-model="form.indexCode" :label="1">其他</el-radio>
         </el-form-item>
-
-
-
-
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="handleAddSave">{{ $t("Common.Confirm") }}</el-button>
         <el-button @click="cancel">{{ $t("Common.Cancel") }}</el-button>
       </div>
     </el-dialog>
-
-
 
     <el-dialog title="流程名称" :visible.sync="openProcessSearch" width="60%" append-to-body style="margin-top: 10vh;">
 
@@ -182,6 +174,7 @@ export default {
         this.$refs['processSearch'].getList()
       })
     },
+
     changeList(childData) {
       this.openProcessSearch = false
       this.form.approveId = childData.id
@@ -204,7 +197,10 @@ export default {
             this.treeExpandedKeys = [this.selectedCatalogId];
             this.$emit("node-click", this.$refs.tree.getCurrentNode());
           } else {
-            this.$emit("node-click", null);
+            let defaultCatalogId = this.catalogOptions[0].id
+            this.$refs.tree.setCurrentKey(defaultCatalogId);
+            this.treeExpandedKeys = [defaultCatalogId];
+            this.$emit("node-click", this.$refs.tree.getCurrentNode());
           }
         })
       });

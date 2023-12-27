@@ -1,25 +1,33 @@
 <template>
     <div class="app-container">
         <el-form ref="form" :model="userSetData" label-width="240px">
-            <el-form-item label="默认复制文本自动清除格式" prop="copyTextAutoClearFlag" :label-position="labelPosition">
+
+            <div class="flex">
+                <div>默认复制文本自动清除格式</div>
                 <el-switch v-model="userSetData.copyTextAutoClearFlag" active-value="Y" inactive-value="N">
                 </el-switch>
-            </el-form-item>
-            <el-form-item label="默认设置首张图片" prop="firstImageFlag">
+            </div>
+
+            <div class="flex">
+                <div>默认设置首张图片</div>
                 <el-switch v-model="userSetData.firstImageFlag" active-value="Y" inactive-value="N">
                 </el-switch>
-            </el-form-item>
-            <el-form-item label="默认图片插入换行" prop="imageWrapFlag">
+            </div>
+
+            <div class="flex">
+                <div>默认图片插入换行</div>
                 <el-switch v-model="userSetData.imageWrapFlag" active-value="Y" inactive-value="N">
                 </el-switch>
-            </el-form-item>
-            <el-form-item label="默认信息来源自动填充" prop="sourceAutoFillFlag">
-                <el-tooltip :content="tipText" placement="top">
-                    <i class="el-icon-warning"></i>
-                </el-tooltip>
+            </div>
+
+            <div class="flex">
+                <div>默认信息来源自动填充<el-tooltip :content="tipText" placement="top">
+                        <i class="el-icon-warning"></i>
+                    </el-tooltip></div>
                 <el-switch v-model="userSetData.sourceAutoFillFlag" active-value="Y" inactive-value="N">
                 </el-switch>
-            </el-form-item>
+            </div>
+
             <el-button type="primary" size="small" @click="handleSave">{{ $t('Common.Save') }}</el-button>
         </el-form>
     </div>
@@ -54,4 +62,17 @@ export default {
     }
 };
 </script>
+
+<style>
+.flex {
+    display: flex;
+    width: 240px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #606266;
+    margin: 20px 20px 20px 0;
+    justify-content: space-between;
+    align-items: center;
+}
+</style>
   

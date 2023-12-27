@@ -1,6 +1,9 @@
 import { login, logout, getInfo } from '@/api/login'
 import { getToken, setToken, removeToken } from '@/utils/auth'
 
+import { getCurrentSite } from "@/api/contentcore/site";
+
+
 const user = {
   state: {
     token: getToken(),
@@ -35,6 +38,7 @@ const user = {
       const password = userInfo.password
       const code = userInfo.code
       const uuid = userInfo.uuid
+
       return new Promise((resolve, reject) => {
         login(username, password, code, uuid).then(res => {
           setToken(res.data)

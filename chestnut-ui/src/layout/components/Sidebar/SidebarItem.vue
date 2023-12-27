@@ -10,10 +10,9 @@
       </el-menu-item>
 
       <el-submenu v-if="item.others.childType == 'C' || item.others.childType == 'R'" :index="resolvePath(item.path)"
-        :class="{ 'submenu-title-noDropdown': !isNest }" popper-append-to-body>
+        popper-append-to-body>
         <template slot="title">
           <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path, onlyOneChild.query)">
-
             {{ onlyOneChild.meta.title }}
           </app-link>
         </template>
@@ -62,13 +61,9 @@ export default {
   data() {
     this.onlyOneChild = null;
     return {
-
     }
   },
   methods: {
-    handleClick(item) {
-      this.$router.push(item.path)
-    },
     hasOneShowingChild(children = [], parent) {
       if (!children) {
         children = [];
@@ -97,7 +92,7 @@ export default {
       return false
     },
     resolvePath(routePath, routeQuery) {
-      if (isExternal(routePath)) {
+       if (isExternal(routePath)) {
         return routePath
       }
       if (isExternal(this.basePath)) {
@@ -107,6 +102,7 @@ export default {
         let query = JSON.parse(routeQuery);
         return { path: path.resolve(this.basePath, routePath), query: query }
       }
+
       return path.resolve(this.basePath, routePath)
     }
   }

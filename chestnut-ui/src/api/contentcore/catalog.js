@@ -126,3 +126,12 @@ export function sortCatalog(data) {
     data: data
   })
 }
+
+// 查询树结构
+export function getTreeData(data) {
+  return request({
+      url: '/cms/catalog/getTreeDataBySiteId',
+      method: 'get',
+      params: data
+  })
+}

@@ -156,6 +156,9 @@ export default {
         })
       }
     },
+    toggleClick(){
+      this.$store.dispatch('app/toggleSideBar')
+    },
     async logout() {
       this.$confirm(this.$t('Component.Layout.Navbar.ConfirmLogoutTip'), this.$t('Common.SystemTip'), {
         confirmButtonText: this.$t('Common.Yes'),

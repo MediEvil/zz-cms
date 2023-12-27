@@ -54,9 +54,19 @@
             }}</el-button>
         </el-popconfirm>
       </el-col>
+
+      <el-col :span="1.5">
+        <el-button plain type="primary" size="mini" @click="handleShare(0)" icon="el-icon-share">共享</el-button>
+      </el-col>
+
+      <el-col :span="1.5">
+        <el-button plain type="primary" size="mini" @click="handleShare(1)" icon="el-icon-finished">接受</el-button>
+      </el-col>
+
+
     </el-row>
-    <el-form ref="form_info" v-loading="loading" :model="form_info" :rules="rules" :disabled="!this.catalogId"
-      label-width="165px">
+    <!-- :disabled="!this.catalogId" -->
+    <el-form ref="form_info" v-loading="loading" :model="form_info" :rules="rules" label-width="165px">
       <el-card shadow="hover">
         <div slot="header" class="clearfix">
           <span>{{ $t('CMS.Catalog.Basic') }}</span>
@@ -104,10 +114,9 @@
         </el-form-item>
 
 
-        <el-form-item label="流程名称">
+        <!-- <el-form-item label="流程名称">
           <el-input v-model="form_info.approveName" @focus="handleFocus()" clearable @clear="handleClear()" />
-
-        </el-form-item>
+        </el-form-item> -->
 
         <el-form-item label="信息公开栏目">
           <el-radio v-model="form_info.informationDisclosureFlag" label="N">否</el-radio>
@@ -128,6 +137,8 @@
         </div>
       </el-dialog>
 
+      <catalog-info-sync v-if="form_info.catalogId > 0" :form_info="form_info" :cid="catalogId"
+        :approveName="form_info.approveName" />
 
       <el-card shadow="hover">
         <div slot="header" class="clearfix">
@@ -171,6 +182,7 @@
           </el-tab-pane>
         </el-tabs>
       </el-card>
+
       <el-card shadow="hover">
         <div slot="header" class="clearfix">
           <span>{{ $t('CMS.ContentCore.SEOConfig') }}</span>
@@ -185,6 +197,7 @@
           <el-input v-model="form_info.seoDescription" type="textarea" :maxlength="100" />
         </el-form-item>
       </el-card>
+
       <el-card v-if="showEXModel" shadow="hover">
         <div slot="header" class="clearfix">
           <span>{{ $t('CMS.Catalog.ExModelProps') }}</span>
@@ -219,6 +232,11 @@
     <!-- 进度条 -->
     <cms-progress :title="progressTitle" :open.sync="openProgress" :taskId="taskId"
       @close="handleCloseProgress"></cms-progress>
+    <!-- 分享弹框 -->
+    <share-dialog ref="shareDialog" :open="openShareDialog" :cid="catalogId" @ok="handleShareDialogOk"
+      @close="handleShareDialogClose"></share-dialog>
+
+
   </div>
 </template>
 <script>
@@ -231,6 +249,9 @@ import CMSLogoView from '@/views/cms/components/LogoView';
 import CMSEXModelEditor from '@/views/cms/components/EXModelEditor';
 import processSearch from './processSearch';
 
+import shareDialog from '@/views/cms/contentcore/shareDialog'
+import catalogInfoSync from '@/views/cms/contentcore/catalogInfoSync'
+
 
 export default {
   name: "CMSCatalogInfo",
@@ -241,8 +262,9 @@ export default {
     'cms-content-selector': CMSContentSelector,
     'cms-progress': CMSProgress,
     "cms-logo-view": CMSLogoView,
-    processSearch
-
+    processSearch,
+    shareDialog,
+    catalogInfoSync,
   },
   dicts: ['CMSStaticSuffix', 'CMSContentStatus'],
   props: {
@@ -262,8 +284,12 @@ export default {
   },
   data() {
     return {
+      shareAllowClick: false,
+      acceptAllowClick: false,
+      openShareDialog: false,
       // 遮罩层
       openProcessSearch: false,
+      openSyncDialog: false,
       loading: false,
       activeName: 'basicInfo',
       openCatalogSelector: false,
@@ -281,12 +307,14 @@ export default {
       publishChild: false,
       publishStatus: -1,
       publishPipeActiveName: "", // 当前选中的发布通道Tab
-      catalogId: parseInt(this.cid),
+      catalogId: this.cid,
       showSortPop: false,
       sortValue: 0,
       // 栏目信息表单
       form_info: {
-        siteId: ""
+        siteId: "",
+        approveName: undefined,
+        approveId: undefined,
       },
       indexRule: true,
       catalogTypeOptions: [],
@@ -335,7 +363,6 @@ export default {
     }
   },
   methods: {
-
     handleFocus() {
       this.openProcessSearch = true
       this.$nextTick(() => {
@@ -343,17 +370,14 @@ export default {
       })
     },
     handleClear() {
-      this.form_info.approveId = null
-      this.form_info.approveName = null
+      this.$set(this.form_info, this.form_info.approveName, undefined)
+      delete this.form_info.approveId
     },
     changeList(childData) {
       this.openProcessSearch = false
       this.form_info.approveId = childData.id
       this.form_info.approveName = childData.name
     },
-
-
-
     loadContentTypes() {
       catalogApi.getContentTypes().then(response => {
         this.contentTypes = response.data;
@@ -397,6 +421,16 @@ export default {
         this.$modal.msgSuccess(response.msg);
         this.form_info.visibleFlag = visible;
       });
+    },
+    handleShare(type) {
+      this.openShareDialog = true
+      this.$refs.shareDialog.initTranferData(type)
+    },
+    handleShareDialogOk() {
+      this.openShareDialog = false
+    },
+    handleShareDialogClose() {
+      this.openShareDialog = false
     },
     handlePreview() {
       let routeData = this.$router.resolve({
@@ -538,7 +572,7 @@ export default {
   }
 };
 </script>
-<style scoped>
+<style  lang="scss">
 .el-form-item {
   margin-bottom: 18px;
   width: 700px;
@@ -552,5 +586,51 @@ export default {
 
 .el-card {
   margin-bottom: 10px;
+}
+
+.textArea {
+  display: flex;
+  align-items: flex-end;
+
+  .button {
+    justify-self: center;
+    background: #eee;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.textArea_item {
+  width: 260px;
+  height: 150px;
+  border-radius: 5px;
+  background: #fffefe;
+  border: 1px solid #ccc;
+}
+
+.box-container {
+  padding: 20px;
+  border: 1px solid #ccc;
+  position: relative;
+  display: flex;
+  margin-bottom: 30px;
+
+  p {
+    color: #6a6a6a;
+  }
+}
+
+.box-title {
+  position: absolute;
+  top: -10px;
+  background: #fff;
+}
+
+.el-dialog {
+  .el-dialog__body {
+    padding: 10px;
+  }
 }
 </style>

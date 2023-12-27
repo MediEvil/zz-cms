@@ -191,6 +191,7 @@
                   <el-form-item :label="$t('CMS.Content.Template')">
                     <el-switch v-model="showTemplate" @change="handleShowTemplateChange" />
                   </el-form-item>
+
                   <el-form-item v-show="showTemplate" v-for="pp in publishPipeProps" :label="pp.pipeName"
                     :key="pp.pipeCode" :prop="'template_' + pp.value">
                     <el-input v-model="pp.props.template">

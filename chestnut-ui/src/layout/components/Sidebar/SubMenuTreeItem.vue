@@ -11,7 +11,7 @@
             <el-scrollbar :style="treeSideStyle" class="menuBackColor">
                 <el-tree class="menu_tree" :data="treeData" :props="defaultProps" :expand-on-click-node="false"
                     node-key="id" ref="tree" :filter-node-method="filterNode" highlight-current
-                    @node-click="clickDirectoryTree">
+                    :default-expanded-keys="treeExpandedKeys" @node-click="clickDirectoryTree">
                 </el-tree>
             </el-scrollbar>
 
@@ -53,7 +53,8 @@ export default {
             menuSideHeight: 800,
             treeSideHeight: 600,
             filterCatalogName: undefined,
-            recent_views: '无'
+            recent_views: '无',
+            treeExpandedKeys: []
         }
     },
     watch: {
@@ -62,19 +63,34 @@ export default {
         },
     },
     created() {
+        let ClientHegiht = document.documentElement.clientHeight
+        let attrHeight = 56 * 3
+        this.menuSideHeight = ClientHegiht - attrHeight - 100
         if (this.childType == 'R') {
             getDirectoryTreeData().then(response => {
                 this.treeData = response.data.rows;
-                this.menuSideHeight = (this.treeData.length * 40) + 100
-                this.treeSideHeight = this.treeData.length * 40;
+                this.treeSideHeight = this.menuSideHeight - 100;
+                //默认选中
+                // this.$nextTick(() => {
+                //     this.selectedCatalogId = this.$cache.local.get("LastSelectedCatalogId");
+                //     if (this.selectedCatalogId && this.$refs.tree) {
+                //         this.$refs.tree.setCurrentKey(this.selectedCatalogId);
+                //         this.treeExpandedKeys = [this.selectedCatalogId];
+                //         this.$emit("node-click", this.$refs.tree.getCurrentNode());
+                //     } else {
+                //         let defaultCatalogId = this.catalogOptions[0].id
+                //         this.$refs.tree.setCurrentKey(defaultCatalogId);
+                //         this.treeExpandedKeys = [defaultCatalogId];
+                //         this.$emit("node-click", this.$refs.tree.getCurrentNode());
+                //     }
+                // })
             });
         }
 
         if (this.childType == 'C') {
             getCatalogTreeData().then(response => {
                 this.treeData = response.data.rows;
-                this.menuSideHeight = this.treeData.length * 40 + 100
-                this.treeSideHeight = this.treeData.length * 40;
+                this.treeSideHeight = this.menuSideHeight;
             });
         }
     },
@@ -99,7 +115,19 @@ export default {
             if (!value) return true;
             return data.label.indexOf(value) > -1;
         },
+        // 兄弟传参
         clickDirectoryTree(data) {
+            // 需要通过this.childType 区分传递的ID
+            if (this.childType == 'C') {
+
+                this.$router.push({ path: "/information/information/management" });
+                this.$store.commit("SET_DATA", data.id);
+            }
+            if (this.childType == 'R') {
+                // this.$router.push({ path: "/cms/ad/editor", query: { adSpaceId: this.adSpaceId, id: response.data } });
+                // this.$store.commit("SET_DATA", data.id);
+            }
+
         },
         resolvePath(routePath, routeQuery) {
             if (isExternal(routePath)) {
@@ -113,7 +141,8 @@ export default {
                 return { path: path.resolve(this.basePath, routePath), query: query }
             }
             return path.resolve(this.basePath, routePath)
-        }
+        },
+
     }
 }
 </script>
@@ -143,11 +172,6 @@ export default {
         color: rgb(191, 203, 217) !important;
         // padding-left: 20px !important;
         // line-height: 40px;
-    }
-
-    .el-tree-node__content {
-        // padding-left: 10px !important;
-
     }
 }
 

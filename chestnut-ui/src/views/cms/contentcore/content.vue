@@ -1,6 +1,9 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="20" v-loading="loading">
+
+    <cms-content-list v-if="activeName === 'contentList'" :cid="selectedCatalogId"></cms-content-list>
+
+    <el-row :gutter="20" v-loading="loading" v-if="false">
       <el-col :span="4" :xs="24">
         <cms-catalog-tree 
           ref="catalogTree"
@@ -11,13 +14,13 @@
       <el-col :span="20" :xs="24">
         <el-tabs v-model="activeName" @tab-click="handleTabClick">
           <el-tab-pane :label="$t('CMS.Content.Tab.ContentList')" name="contentList">
-              <cms-content-list v-if="activeName==='contentList'" :cid="selectedCatalogId"></cms-content-list>
+            <cms-content-list v-if="activeName === 'contentList'" :cid="selectedCatalogId"></cms-content-list>
           </el-tab-pane>
           <el-tab-pane :label="$t('CMS.Content.Tab.PageWidget')" name="pageWdiget">
-              <cms-pagewidget-list v-if="activeName==='pageWdiget'" :cid="selectedCatalogId"></cms-pagewidget-list>
+            <cms-pagewidget-list v-if="activeName === 'pageWdiget'" :cid="selectedCatalogId"></cms-pagewidget-list>
           </el-tab-pane>
           <el-tab-pane :label="$t('CMS.Content.Tab.RecycleBin')" name="recycle">
-            <cms-recycle-list v-if="activeName==='recycle'" :cid="selectedCatalogId"></cms-recycle-list>
+            <cms-recycle-list v-if="activeName === 'recycle'" :cid="selectedCatalogId"></cms-recycle-list>
           </el-tab-pane>
         </el-tabs>
       </el-col>
@@ -38,7 +41,7 @@ export default {
     'cms-pagewidget-list': CMSPageWidget,
     'cms-recycle-list': CMSContentRecycleList
   },
-  data () {
+  data() {
     return {
       loading: false,
       activeName: 'contentList',
@@ -46,7 +49,7 @@ export default {
     };
   },
   methods: {
-    handleTabClick (tab, event) {
+    handleTabClick(tab, event) {
     },
     handleTreeNodeClick(data) {
       this.selectedCatalogId = data && data != null ? data.id : '';
