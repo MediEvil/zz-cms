@@ -48,3 +48,5 @@ nbdist/
 !*/build/*.html
 !*/build/*.xml
 /chestnut-admin/logs
+
+/chestnut-ui/vue.config.js

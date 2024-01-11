@@ -374,13 +374,18 @@
       <importDialog @close="closeImportDialog"></importDialog>
     </el-dialog>
 
-    <!-- 用户导入对话框 -->
-    <el-dialog title="信息导入" :visible.sync="importDialogShow" width="700px" append-to-body>
-      <importDialog @close="closeImportDialog"></importDialog>
-    </el-dialog>
-
     <el-dialog title="信息呈送查看" :visible.sync="shareDialogVisible" width="400px" append-to-body>
       <span v-html="htmlContent"></span>
+    </el-dialog>
+
+    <!-- 内容编辑 -->
+    <el-dialog title="内容编辑" :visible="editorDialogShow" :fullscreen="true" :showClose="false">
+      <content-editor
+        :editorParams="editorParams"
+        @close="editorDialogClose"
+        @ok="editorDialogOk"
+        style="margin-top: -30px"
+      ></content-editor>
     </el-dialog>
 
     <!-- 栏目选择组件 -->
@@ -402,25 +407,38 @@
   </div>
 </template>
 <script>
-  import { getUserPreference } from "@/api/system/user";
-  import { getContentTypes } from "@/api/contentcore/catalog";
+  import { getUserPreference } from '@/api/system/user'
+  import { getContentTypes } from '@/api/contentcore/catalog'
   import {
-    getContentList, delContent, publishContent, createIndexes,
-    copyContent, moveContent, setTopContent, cancelTopContent, sortContent,
-    offlineContent, archiveContent, toPublishContent, addContentAttribute, removeContentAttribute, toSubmitApprove, submissionTrace
-  } from "@/api/contentcore/content";
-  import CMSCatalogSelector from "@/views/cms/contentcore/catalogSelector";
-  import CMSContentSort from "@/views/cms/contentcore/contentSortDialog";
-  import CMSProgress from '@/views/components/Progress';
-  import shareSelector from "@/views/cms/contentcore/shareSelector";
+    getContentList,
+    delContent,
+    publishContent,
+    createIndexes,
+    copyContent,
+    moveContent,
+    setTopContent,
+    cancelTopContent,
+    sortContent,
+    offlineContent,
+    archiveContent,
+    toPublishContent,
+    addContentAttribute,
+    removeContentAttribute,
+    toSubmitApprove,
+    submissionTrace,
+  } from '@/api/contentcore/content'
+  import CMSCatalogSelector from '@/views/cms/contentcore/catalogSelector'
+  import CMSContentSort from '@/views/cms/contentcore/contentSortDialog'
+  import CMSProgress from '@/views/components/Progress'
+  import shareSelector from '@/views/cms/contentcore/shareSelector'
 
-  import exportDialog from "@/views/cms/contentcore/exportDialog";
-  import importDialog from "@/views/cms/contentcore/importDialog";
+  import exportDialog from '@/views/cms/contentcore/exportDialog'
+  import importDialog from '@/views/cms/contentcore/importDialog'
 
-  import contentEditor from "@/views/cms/contentcore/contentEditor";
+  import contentEditor from '@/views/cms/contentcore/contentEditor'
 
   export default {
-    name: "CMSContentList",
+    name: 'CMSContentList',
     components: {
       'cms-catalog-selector': CMSCatalogSelector,
       'cms-content-sort': CMSContentSort,
@@ -428,7 +446,7 @@
       'share-selector': shareSelector,
       exportDialog,
       importDialog,
-      contentEditor
+      contentEditor,
     },
     dicts: ['CMSContentStatus', 'CMSContentAttribute'],
     props: {
@@ -436,7 +454,7 @@
         type: String,
         default: undefined,
         required: false,
-      }
+      },
     },
     data() {
       return {
@@ -463,110 +481,88 @@
           beginTime: undefined,
           endTime: undefined,
           sorts: '',
-          contentIds: []
+          contentIds: [],
         },
         topDialogVisible: false,
         topForm: {
-          topEndTime: undefined
+          topEndTime: undefined,
         },
         topEndTimePickerOptions: {
           disabledDate(time) {
-            return time.getTime() < Date.now() - 8.64e7;//如果没有后面的-8.64e7就是不可以选择今天的
-          }
+            return time.getTime() < Date.now() - 8.64e7 //如果没有后面的-8.64e7就是不可以选择今天的
+          },
         },
         openProgress: false,
-        taskId: "",
-        addContentType: "",
+        taskId: '',
+        addContentType: '',
         openCatalogSelector: false, // 栏目选择弹窗
         isCopy: false,
         openContentSortDialog: false, // 内容选择弹窗
         openEditorW: false,
         approveButton: false, // 判断提交和审批按钮的显示和隐藏,
-        editButtonShow: false,
         openShareSelector: false,
         shareType: 0,
         share_ids: [],
-        upload: {
-          // 是否显示弹出层（用户导入）
-          open: false,
-          // 是否禁用上传
-          isUploading: false,
-          // 是否更新已经存在的用户数据
-          updateSupport: 0,
-          // 设置上传的请求头部
-          headers: { Authorization: "Bearer " + getToken() },
-          // 上传的地址
-          url: process.env.VUE_APP_BASE_API + "/cms/content/importData"
-        },
-        radio: undefined,
-        checkList: [],
-        checkList2: true,
-        exportShow: false,
-        exportForm: {
-          fileType: 3,
-          pageSizeBegin: 1,
-          pageSizeEnd: 10,
-        },
-        exportNumbers: true,
+
         editorDialogShow: false,
-        editorParams: {}
+        editorParams: {},
         exportDialogShow: false,
         importDialogShow: false,
         shareDialogVisible: false,
         htmlContent: undefined,
-      };
+      }
     },
     watch: {
       cid(newVal) {
-        this.catalogId = newVal;
+        this.catalogId = newVal
       },
       '$store.getters.catalogId'(newVal) {
         if (newVal && newVal > 0) {
           this.catalogId = newVal
-          this.loadContentList();
+          this.loadContentList()
         }
       },
     },
     created() {
-      this.changeTableHeight();
+      this.changeTableHeight()
       getContentTypes().then(response => {
-        this.contentTypeOptions = response.data;
-        this.addContentType = this.contentTypeOptions[0].id;
-      });
+        this.contentTypeOptions = response.data
+        this.addContentType = this.contentTypeOptions[0].id
+      })
       getUserPreference('OpenContentEditorW').then(response => {
         this.openEditorW = response.data == 'Y'
       })
     },
     methods: {
       loadContentList() {
-        this.loading = true;
-        this.queryParams.catalogId = this.catalogId;
+        this.loading = true
+        this.queryParams.catalogId = this.catalogId
         getContentList(this.queryParams).then(response => {
-          this.contentList = response.data.rows;
-          this.total = parseInt(response.data.total);
-          this.loading = false;
+          this.contentList = response.data.rows
+          this.total = parseInt(response.data.total)
+          this.loading = false
 
           if (this.contentList.length > 0 && this.contentList[0].approveId !== undefined) {
             this.approveButton = true
           } else {
             this.approveButton = false
           }
-        });
+        })
       },
       contentTypeFormat(row, column) {
-        var hitValue = [];
+        var hitValue = []
         this.contentTypeOptions.forEach(ct => {
-          if (ct.id == ('' + row.contentType)) {
-            hitValue = ct.name;
-            return;
+          if (ct.id == '' + row.contentType) {
+            hitValue = ct.name
+            return
           }
-        });
-        return hitValue;
+        })
+        return hitValue
       },
       handleSelectionChange(selection) {
-        this.selectedRows = selection;
-        this.single = selection.length != 1;
-        this.multiple = !selection.length;
+        this.selectedRows = selection
+        this.single = selection.length != 1
+        this.multiple = !selection.length
       },
       handleRowClick(currentRow) {
         // this.toggleAllCheckedRows();
@@ -576,23 +572,23 @@
       },
       toggleAllCheckedRows() {
         this.selectedRows.forEach(row => {
-          this.$refs.tableContentList.toggleRowSelection(row, false);
-        });
-        this.selectedRows = [];
+          this.$refs.tableContentList.toggleRowSelection(row, false)
+        })
+        this.selectedRows = []
       },
       handleQuery() {
-        this.queryParams.page = 1;
-        this.loadContentList();
+        this.queryParams.page = 1
+        this.loadContentList()
       },
       resetQuery() {
-        this.dateRange = [];
-        this.resetForm("queryForm");
-        this.handleQuery();
+        this.dateRange = []
+        this.resetForm('queryForm')
+        this.handleQuery()
       },
       handleAdd() {
         if (!this.catalogId) {
-          this.$modal.msgError(this.$t("CMS.Content.SelectCatalogFirst"));
-          return;
+          this.$modal.msgError(this.$t('CMS.Content.SelectCatalogFirst'))
+          return
         }
         // let id
         // if (this.contentList.length > 0 && this.contentList[0].approveId !== undefined) {
@@ -600,11 +596,11 @@
         // } else {
         //   id = 0
         // }
-        this.openEditor(this.catalogId, 0, 'article', 0);
+        this.openEditor(this.catalogId, 0, 'article', 0)
       },
       handleEdit(row) {
         // if (row.copyType < 2) {
-        this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId, row.copyType);
+        this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId, row.copyType)
         // }
       },
 
@@ -614,24 +610,24 @@
 
       closeImportDialog() {
         this.importDialogShow = false
-        this.loadContentList();
+        this.loadContentList()
       },
 
       handleImport() {
-        this.importDialogShow = true;
+        this.importDialogShow = true
       },
       handleExport() {
         this.exportDialogShow = true
       },
 
       handleShare(row) {
-        this.share_ids = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId);
+        this.share_ids = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId)
         this.shareType = 0
         this.openShareSelector = true
       },
       handleShareSelectorOk() {
         this.openShareSelector = false
-        this.loadContentList();
+        this.loadContentList()
       },
       handleShareSelectorClose() {
         this.openShareSelector = false
@@ -641,13 +637,13 @@
       },
       editorDialogOk() {
         this.editorDialogShow = false
-        this.loadContentList();
+        this.loadContentList()
       },
       handleRowShare(row) {
         let type = row.copyType == 0 ? 1 : 0
         submissionTrace({
           contentId: row.contentId,
-          type: type
+          type: type,
         }).then(res => {
           this.htmlContent = res.data
           this.shareDialogVisible = true
@@ -664,7 +660,7 @@
           contentId,
           contentType,
           approveId,
-          copyType
+          copyType,
         }
         // if (this.openEditorW) {
         //   let routeData = this.$router.resolve({
@@ -677,191 +673,193 @@
         // }
       },
 
-
       handleDelete(row) {
         let parmas = {
           contentIds: row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId),
-          ope: 0
+          ope: 0,
         }
-        this.$modal.confirm(this.$t("Common.ConfirmDelete")).then(function () {
-          return delContent(parmas);
-        }).then(() => {
-          this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'));
-          this.loadContentList();
-        }).catch(function () { });
+        this.$modal
+          .confirm(this.$t('Common.ConfirmDelete'))
+          .then(function () {
+            return delContent(parmas)
+          })
+          .then(() => {
+            this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'))
+            this.loadContentList()
+          })
+          .catch(function () {})
       },
 
       handlePublish(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId);
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId)
         // if (contentIds.length == 0) {
         //   this.$modal.msgWarning(this.$t('CMS.Content.SelectRowFirst'));
         //   return;
         // }
         let data = {
           contentIds,
-          approveId: this.selectedRows[0].approveId
+          approveId: this.selectedRows[0].approveId,
         }
         let that = this
         this.$modal.confirm(`您确定要发布这${contentIds.length}条记录吗`).then(function () {
           publishContent(data).then(response => {
             that.$modal.msgSuccess(that.$t('CMS.ContentCore.PublishSuccess'))
-            that.loadContentList();
+            that.loadContentList()
           })
         })
       },
       handleOffline(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
         let that = this
         this.$modal.confirm(`您确定要撤稿这${contentIds.length}条记录吗`).then(function () {
           offlineContent(contentIds).then(response => {
-            that.$modal.msgSuccess(that.$t('Common.OpSuccess'));
-            that.loadContentList();
+            that.$modal.msgSuccess(that.$t('Common.OpSuccess'))
+            that.loadContentList()
           })
         })
       },
       // -------------------------------
       handlePreview(row) {
-        let contentId = undefined;
+        let contentId = undefined
         if (row) {
-          contentId = row.contentId;
+          contentId = row.contentId
         } else if (this.selectedRows.length > 0) {
-          contentId = this.selectedRows[0].contentId;
+          contentId = this.selectedRows[0].contentId
         } else {
-          this.$modal.msgWarning(this.$t('CMS.Content.SelectRowFirst'));
-          return;
+          this.$modal.msgWarning(this.$t('CMS.Content.SelectRowFirst'))
+          return
         }
         let routeData = this.$router.resolve({
-          path: "/cms/preview",
-          query: { type: "content", dataId: contentId },
-        });
-        window.open(routeData.href, '_blank');
+          path: '/cms/preview',
+          query: { type: 'content', dataId: contentId },
+        })
+        window.open(routeData.href, '_blank')
       },
-      handleDropdownBtn(command, row) {
-      },
+      handleDropdownBtn(command, row) {},
       changeTableHeight() {
         let height = document.body.offsetHeight // 网页可视区域高度
-        this.tableHeight = height - 200;
-        this.tableMaxHeight = this.tableHeight;
+        this.tableHeight = height - 200
+        this.tableMaxHeight = this.tableHeight
       },
       handleCreateIndex(row) {
         createIndexes(row.contentId).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-        });
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+        })
       },
       handleCopy(row) {
         if (row.contentId) {
-          this.selectedRows = [row];
+          this.selectedRows = [row]
         }
-        this.isCopy = true;
-        this.openCatalogSelector = true;
+        this.isCopy = true
+        this.openCatalogSelector = true
       },
       doCopy(catalogs, copyType) {
         const data = {
           contentIds: this.selectedRows.map(item => item.contentId),
           catalogIds: catalogs.map(item => item.id),
-          copyType: copyType
-        };
+          copyType: copyType,
+        }
         copyContent(data).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-          this.openCatalogSelector = false;
-        });
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          this.openCatalogSelector = false
+        })
       },
       handleMove(row) {
         if (row.contentId) {
-          this.selectedRows = [row];
+          this.selectedRows = [row]
         }
-        this.isCopy = false;
-        this.openCatalogSelector = true;
+        this.isCopy = false
+        this.openCatalogSelector = true
       },
       doMove(catalogs) {
         const data = {
           contentIds: this.selectedRows.map(item => item.contentId),
-          catalogId: catalogs[0].id
-        };
+          catalogId: catalogs[0].id,
+        }
         moveContent(data).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-          this.openCatalogSelector = false;
-          this.loadContentList();
-        });
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          this.openCatalogSelector = false
+          this.loadContentList()
+        })
       },
       handleCatalogSelectorOk(catalogs, copyType) {
         if (this.isCopy) {
-          this.doCopy(catalogs, copyType);
+          this.doCopy(catalogs, copyType)
         } else {
-          this.doMove(catalogs);
+          this.doMove(catalogs)
         }
       },
       handleCatalogSelectorClose() {
-        this.openCatalogSelector = false;
+        this.openCatalogSelector = false
       },
       handleSetTop(row) {
         if (row.contentId) {
-          this.toggleAllCheckedRows();
-          this.selectedRows.push(row);
+          this.toggleAllCheckedRows()
+          this.selectedRows.push(row)
         }
-        this.topDialogVisible = true;
+        this.topDialogVisible = true
       },
       handleTopDialogOk() {
-        const contentIds = this.selectedRows.map(item => item.contentId);
+        const contentIds = this.selectedRows.map(item => item.contentId)
         if (contentIds.length == 0) {
-          this.$modal.msgWarning(this.$t('CMS.Content.SelectRowFirst'));
-          return;
+          this.$modal.msgWarning(this.$t('CMS.Content.SelectRowFirst'))
+          return
         }
-        this.$refs["top_form"].validate(valid => {
+        this.$refs['top_form'].validate(valid => {
           if (valid) {
             setTopContent({ contentIds: contentIds, topEndTime: this.topForm.topEndTime }).then(response => {
-              this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-              this.topDialogVisible = false;
-              this.topForm.topEndTime = undefined;
-              this.loadContentList();
-            });
+              this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+              this.topDialogVisible = false
+              this.topForm.topEndTime = undefined
+              this.loadContentList()
+            })
           }
-        });
+        })
       },
       handleCancelTop(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
         cancelTopContent(contentIds).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-          this.loadContentList();
-        });
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          this.loadContentList()
+        })
       },
       handleSort(row) {
         if (row.contentId) {
-          this.toggleAllCheckedRows();
-          this.selectedRows.push(row);
+          this.toggleAllCheckedRows()
+          this.selectedRows.push(row)
         }
-        this.openContentSortDialog = true;
+        this.openContentSortDialog = true
       },
       handleContentSortDialogOk(contents) {
         if (contents && contents.length > 0) {
-          this.doSort(contents[0].contentId);
+          this.doSort(contents[0].contentId)
         }
       },
       handleContentSortDialogClose() {
-        this.openContentSortDialog = false;
+        this.openContentSortDialog = false
       },
       doSort(targetContentId) {
-        const data = { contentId: this.selectedRows[0].contentId, targetContentId: targetContentId };
+        const data = { contentId: this.selectedRows[0].contentId, targetContentId: targetContentId }
         sortContent(data).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-          this.openContentSortDialog = false;
-          this.loadContentList();
-        });
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          this.openContentSortDialog = false
+          this.loadContentList()
+        })
       },
 
       handleToPublish(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
         this.$modal.confirm(`您确定要发布这${contentIds.length}条记录吗`).then(function () {
           toPublishContent(contentIds).then(response => {
-            this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'));
-            this.loadContentList();
-          });
+            this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'))
+            this.loadContentList()
+          })
         })
       },
 
       handleApprove(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
-        const approveIds = row.approveId ? [row.approveId] : this.selectedRows.map(item => item.approveId);
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
+        const approveIds = row.approveId ? [row.approveId] : this.selectedRows.map(item => item.approveId)
         let data = []
         if (contentIds.length > 0) {
           for (let i = 0; i < contentIds.length; i++) {
@@ -871,54 +869,56 @@
             })
           }
         } else {
-          data = [{
-            contentId: contentIds,
-            approveId: approveIds,
-          }]
+          data = [
+            {
+              contentId: contentIds,
+              approveId: approveIds,
+            },
+          ]
         }
         toSubmitApprove(data).then(response => {
-          this.$modal.msgSuccess('提交审批成功');
-          this.loadContentList();
-        });
+          this.$modal.msgSuccess('提交审批成功')
+          this.loadContentList()
+        })
       },
 
       handleArchive(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
         archiveContent(contentIds).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-          this.loadContentList();
-        });
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          this.loadContentList()
+        })
       },
       handleRecommend(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
-        addContentAttribute({ "contentIds": contentIds, "attr": "recommend" }).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-          this.loadContentList();
-        });
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
+        addContentAttribute({ contentIds: contentIds, attr: 'recommend' }).then(response => {
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          this.loadContentList()
+        })
       },
       handleCancelRecommend(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
-        removeContentAttribute({ "contentIds": contentIds, "attr": "recommend" }).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-          this.loadContentList();
-        });
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
+        removeContentAttribute({ contentIds: contentIds, attr: 'recommend' }).then(response => {
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          this.loadContentList()
+        })
       },
       handleHot(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
-        addContentAttribute({ "contentIds": contentIds, "attr": "hot" }).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-          this.loadContentList();
-        });
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
+        addContentAttribute({ contentIds: contentIds, attr: 'hot' }).then(response => {
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          this.loadContentList()
+        })
       },
       handleCancelHot(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
-        removeContentAttribute({ "contentIds": contentIds, "attr": "hot" }).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-          this.loadContentList();
-        });
-      }
-    }
-  };
+        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
+        removeContentAttribute({ contentIds: contentIds, attr: 'hot' }).then(response => {
+          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          this.loadContentList()
+        })
+      },
+    },
+  }
 </script>
 <style scoped lang="scss">
   .cite {

@@ -482,72 +482,84 @@
   </div>
 </template>
 <script>
-  import { getInitContentEditorData, addContent, saveContent, toPublishContent, publishContent, lockContent, unLockContent, moveContent, toSubmitApprove, checkRepeat } from "@/api/contentcore/content";
+  import {
+    getInitContentEditorData,
+    addContent,
+    saveContent,
+    toPublishContent,
+    publishContent,
+    lockContent,
+    unLockContent,
+    moveContent,
+    toSubmitApprove,
+    checkRepeat,
+  } from '@/api/contentcore/content'
 
   import Sticky from '@/components/Sticky'
   // import CKEditor5 from '@/components/CKEditor5';
   import UEditor from '@/views/cms/components/UEditorPlus'
-  import CMSProgress from '@/views/components/Progress';
-  import CMSImageEditor from '@/views/cms/imageAlbum/editor';
-  import CMSAudioEditor from '@/views/cms/media/audioEditor';
-  import CMSVideoEditor from '@/views/cms/media/videoEditor';
-  import CMSLogoView from '@/views/cms/components/LogoView';
-  import CMSResourceDialog from "@/views/cms/contentcore/resourceDialog";
-  import CMSCatalogSelector from "@/views/cms/contentcore/catalogSelector";
-  import CMSContentSelector from "@/views/cms/contentcore/contentSelector";
-  import CMSTemplateSelector from '@/views/cms/contentcore/templateSelector';
-  import CMSEXModelEditor from '@/views/cms/components/EXModelEditor';
-  import CMSTagEditor from '@/views/cms/components/TagEditor';
+  import CMSProgress from '@/views/components/Progress'
+  import CMSImageEditor from '@/views/cms/imageAlbum/editor'
+  import CMSAudioEditor from '@/views/cms/media/audioEditor'
+  import CMSVideoEditor from '@/views/cms/media/videoEditor'
+  import CMSLogoView from '@/views/cms/components/LogoView'
+  import CMSResourceDialog from '@/views/cms/contentcore/resourceDialog'
+  import CMSCatalogSelector from '@/views/cms/contentcore/catalogSelector'
+  import CMSContentSelector from '@/views/cms/contentcore/contentSelector'
+  import CMSTemplateSelector from '@/views/cms/contentcore/templateSelector'
+  import CMSEXModelEditor from '@/views/cms/components/EXModelEditor'
+  import CMSTagEditor from '@/views/cms/components/TagEditor'
 
-  import Treeselect from "@riophae/vue-treeselect";
-  import "@riophae/vue-treeselect/dist/vue-treeselect.css";
+  import Treeselect from '@riophae/vue-treeselect'
+  import '@riophae/vue-treeselect/dist/vue-treeselect.css'
 
   import editorDialog from '@/views/cms/contentcore/editorDialog'
   import sourceDialog from '@/views/cms/contentcore/sourceDialog'
   import authorDialog from '@/views/cms/contentcore/authorDialog'
   import keywordDialog from '@/views/cms/contentcore/keywordDialog'
-  import { getUserProfile } from "@/api/system/user";
-
+  import { getUserProfile } from '@/api/system/user'
 
   export default {
-    name: "CMSContentEditor",
+    name: 'CMSContentEditor',
     dicts: ['CMSContentAttribute', 'CMSContentStatus'],
     components: {
       Treeselect,
       Sticky,
-      'ueditor': UEditor,
+      ueditor: UEditor,
       'cms-template-selector': CMSTemplateSelector,
       'cms-progress': CMSProgress,
-      "cms-image-editor": CMSImageEditor,
-      "cms-audio-editor": CMSAudioEditor,
-      "cms-video-editor": CMSVideoEditor,
-      "cms-resource-dialog": CMSResourceDialog,
-      "cms-logo-view": CMSLogoView,
+      'cms-image-editor': CMSImageEditor,
+      'cms-audio-editor': CMSAudioEditor,
+      'cms-video-editor': CMSVideoEditor,
+      'cms-resource-dialog': CMSResourceDialog,
+      'cms-logo-view': CMSLogoView,
       'cms-catalog-selector': CMSCatalogSelector,
       'cms-content-selector': CMSContentSelector,
-      "cms-exmodel-editor": CMSEXModelEditor,
-      "cms-tag-editor": CMSTagEditor,
+      'cms-exmodel-editor': CMSEXModelEditor,
+      'cms-tag-editor': CMSTagEditor,
       editorDialog,
       sourceDialog,
       authorDialog,
-      keywordDialog
+      keywordDialog,
       // "ckeditor": CKEditor5
     },
     computed: {
       isLock() {
-        return this.form.isLock === 'Y' && this.form.lockUser != '';
+        return this.form.isLock === 'Y' && this.form.lockUser != ''
       },
       xmodelVisible() {
-        return this.form.catalogConfigProps
-          && this.form.catalogConfigProps.ContentExtendModel != null
-          && this.form.catalogConfigProps.ContentExtendModel.length > 0;
-      }
+        return (
+          this.form.catalogConfigProps &&
+          this.form.catalogConfigProps.ContentExtendModel != null &&
+          this.form.catalogConfigProps.ContentExtendModel.length > 0
+        )
+      },
     },
     props: {
       editorParams: {
         type: Object,
-        default: () => { }
-      }
+        default: () => {},
+      },
     },
     data() {
       return {
@@ -555,20 +567,20 @@
         dateOptions: [
           {
             label: '创建时间',
-            value: 0
+            value: 0,
           },
           {
             label: '审核时间',
-            value: 1
+            value: 1,
           },
           {
             label: '发布时间',
-            value: 2
+            value: 2,
           },
           {
             label: '自定义',
-            value: 3
-          }
+            value: 3,
+          },
         ],
         imagePath: this.path,
         imageSrc: this.src,
@@ -592,45 +604,53 @@
         fontSizeOptions: [
           {
             value: '10',
-            label: '10px'
-          }, {
+            label: '10px',
+          },
+          {
             value: '11',
-            label: '11px'
-          }, {
+            label: '11px',
+          },
+          {
             value: '12',
-            label: '12px'
-          }, {
+            label: '12px',
+          },
+          {
             value: '14',
-            label: '14px'
-          }, {
+            label: '14px',
+          },
+          {
             value: '16',
-            label: '16px'
-          }, {
+            label: '16px',
+          },
+          {
             value: '18',
-            label: '18px'
-          }, {
+            label: '18px',
+          },
+          {
             value: '20',
-            label: '20px'
-          }, {
+            label: '20px',
+          },
+          {
             value: '24',
-            label: '24px'
-          }, {
+            label: '24px',
+          },
+          {
             value: '36',
-            label: '36px'
-          }
+            label: '36px',
+          },
         ],
         pickerOptions: {
           disabledDate(time) {
-            return time.getTime() < Date.now() - 8.64e7;//如果没有后面的-8.64e7就是不可以选择今天的
-          }
+            return time.getTime() < Date.now() - 8.64e7 //如果没有后面的-8.64e7就是不可以选择今天的
+          },
         },
         // 遮罩层
         loading: false,
         openProgress: false,
-        progressTitle: "",
-        taskId: "",
+        progressTitle: '',
+        taskId: '',
         showOtherTitle: false,
-        activeName: "author",
+        activeName: 'author',
         showTemplate: false,
         catalogId: this.editorParams.catalogId || '0',
         contentId: this.editorParams.contentId || '0',
@@ -644,9 +664,9 @@
         form: {
           attributes: [],
           contentJson: [],
-          contentHtml: "",
-          downloadRemoteImage: "Y",
-          original: "N",
+          contentHtml: '',
+          downloadRemoteImage: 'Y',
+          original: 'N',
           publishPipe: [],
           imageList: [],
           tags: [],
@@ -656,22 +676,22 @@
         initDataStr: undefined, // 初始化数据jsonString
         publishPipeProps: [],
         rules: {
-          title: [{ required: true, message: this.$t('CMS.Content.RuleTips.Title'), trigger: "blur" }]
+          title: [{ required: true, message: this.$t('CMS.Content.RuleTips.Title'), trigger: 'blur' }],
         },
         openTemplateSelector: false, // 模板选择弹窗
-        publishPipeActiveName: "",
+        publishPipeActiveName: '',
         selectExTemplate: false,
         publishAfterSave: false,
         toPublishAfterSave: false,
         uploadType: 'image',
         tempTime: undefined,
         tipShow: false,
-        htmlContentShow: false
+        htmlContentShow: false,
         buttonShow1: false,
         buttonShow2: false,
         buttonShow3: false,
-        editButtonShow: true
-      };
+        editButtonShow: true,
+      }
     },
     created() {
       //firstImage button
@@ -680,606 +700,618 @@
       })
     },
     watch: {
-      "form.displayTimeType"(val) {
+      'form.displayTimeType'(val) {
         if (val == 3) {
           this.displayTimeShow = true
-          this.initData();
-          //  如果contentId不等于0，说明是来修改的
-          // if (this.$route.query.approveId == 0 && this.$route.query.approveId ==) {
-          //   this.buttonShow1 = true
-          // } else {
-          //   this.buttonShow1 = false
-          // }
+        }
+      },
+      //  如果contentId不等于0，说明是来修改的
+      // if (this.$route.query.approveId == 0 && this.$route.query.approveId ==) {
+      //   this.buttonShow1 = true
+      // } else {
+      //   this.buttonShow1 = false
+      // }
 
-          // //  如果approveId不等于0，说明已经绑定流程定义了，需要显示待发布和发布
-          // if (this.$route.query.approveId == 0) {
-          //   this.buttonShow2 = true
-          // } else {
-          //   this.buttonShow2 = false
-          // }
+      // //  如果approveId不等于0，说明已经绑定流程定义了，需要显示待发布和发布
+      // if (this.$route.query.approveId == 0) {
+      //   this.buttonShow2 = true
+      // } else {
+      //   this.buttonShow2 = false
+      // }
 
-          // buttonShow1 提交审批 新增
-          // buttonShow2 提交审批 修改
-          // buttonShow3 待发布和发布
-          // if (this.$route.query.approveId != 0) {
-          //   if (this.$route.query.id != 0) {
-          //     this.buttonShow2 = true
-          //     this.buttonShow1 = false
-          //     this.buttonShow3 = false
-          //   } else {
-          //     this.displayTimeShow = false
-          //   }
-          //   if (val == 2) {
-          //     this.tipShow = true
-          //   } else {
-          //     this.tipShow = false
-          //   }
-          // },
-          'form.timed_tasks'(val) {
-            this.publishTimeShow = val
-          },
-          editorParams: {
-            handler(newVal) {
-              this.catalogId = newVal.catalogId || '0'
-              this.contentId = newVal.contentId || '0'
-              this.openEditorW = newVal.path == '/cms/content/editorW'
-              this.contentType = newVal.contentType
-              this.opType = !newVal.contentId || newVal.contentId == '0' ? 'ADD' : 'UPDATE'
-              if (newVal.approveId == 0) {
-                this.dateOptions = [
-                  {
-                    label: '创建时间',
-                    value: 0
-                  },
-                  {
-                    label: '发布时间',
-                    value: 2
-                  },
-                  {
-                    label: '自定义',
-                    value: 3
-                  }
-                ]
-              }
-              if (newVal.copyType == 4) {
-                this.htmlContentShow = true
-              } else {
-                this.htmlContentShow = false
-              }
-              this.initData();
-            },
-            immediate: true,
-              deep: true
+      // buttonShow1 提交审批 新增
+      // buttonShow2 提交审批 修改
+      // buttonShow3 待发布和发布
+      // if (this.$route.query.approveId != 0) {
+      //   if (this.$route.query.id != 0) {
+      //     this.buttonShow2 = true
+      //     this.buttonShow1 = false
+      //     this.buttonShow3 = false
+      //   } else {
+      //     this.displayTimeShow = false
+      //   }
+      //   if (val == 2) {
+      //     this.tipShow = true
+      //   } else {
+      //     this.tipShow = false
+      //   }
+      // },
+      'form.timed_tasks'(val) {
+        this.publishTimeShow = val
+      },
+      editorParams: {
+        handler(newVal) {
+          this.catalogId = newVal.catalogId || '0'
+          this.contentId = newVal.contentId || '0'
+          this.openEditorW = newVal.path == '/cms/content/editorW'
+          this.contentType = newVal.contentType
+          this.opType = !newVal.contentId || newVal.contentId == '0' ? 'ADD' : 'UPDATE'
+          if (newVal.approveId == 0) {
+            this.dateOptions = [
+              {
+                label: '创建时间',
+                value: 0,
+              },
+              {
+                label: '发布时间',
+                value: 2,
+              },
+              {
+                label: '自定义',
+                value: 3,
+              },
+            ]
           }
+          if (newVal.copyType == 4) {
+            this.htmlContentShow = true
+          } else {
+            this.htmlContentShow = false
+          }
+          this.initData()
         },
-        methods: {
-          handleChange(val) {
-          },
-          handleTabClick(tab, event) {
-          },
-          toggleOtherTitle() {
-            this.showOtherTitle = !this.showOtherTitle;
-          },
-          onEditorReady(editor) {
-            // 设置下编辑器最小高度
-            editor.editing.view.change(writer => {
-              writer.setStyle('min-height', '800px', editor.editing.view.document.getRoot());
-            });
-            // 图片上传
-            editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
-              return new ImageUploadAdapter(loader, process.env.VUE_APP_BASE_API + "/cms/resource/upload")
+        immediate: true,
+        deep: true,
+      },
+    },
+    methods: {
+      handleChange(val) {},
+      handleTabClick(tab, event) {},
+      toggleOtherTitle() {
+        this.showOtherTitle = !this.showOtherTitle
+      },
+      onEditorReady(editor) {
+        // 设置下编辑器最小高度
+        editor.editing.view.change(writer => {
+          writer.setStyle('min-height', '800px', editor.editing.view.document.getRoot())
+        })
+        // 图片上传
+        editor.plugins.get('FileRepository').createUploadAdapter = loader => {
+          return new ImageUploadAdapter(loader, process.env.VUE_APP_BASE_API + '/cms/resource/upload')
+        }
+      },
+      initData() {
+        this.loading = true
+        getInitContentEditorData(this.catalogId, this.contentType, this.contentId).then(response => {
+          this.loading = false
+          response.data.attributes = response.data.attributes || []
+          response.data.tags = response.data.tags || []
+          response.data.keywords = response.data.keywords || []
+          this.form = response.data
+          this.catalogId = this.form.catalogId
+          this.contentId = this.form.contentId
+          this.contentType = this.form.contentType
+          this.publishPipeProps = this.form.publishPipeProps
+          this.showOtherTitle =
+            'Y' === this.form.subTitle ||
+            (this.form.quoteTitle && this.form.quoteTitle.length > 0) ||
+            (this.form.linkTitle && this.form.linkTitle.length > 0) ||
+            (this.form.linkUrl && this.form.linkUrl.length > 0)
+          this.publishPipeProps.forEach(pp => {
+            if (pp.props.template && pp.props.template.length > 0) {
+              this.showTemplate = true
             }
-          },
-          initData() {
-            this.loading = true;
-            getInitContentEditorData(this.catalogId, this.contentType, this.contentId).then(response => {
-              this.loading = false;
-              response.data.attributes = response.data.attributes || [];
-              response.data.tags = response.data.tags || [];
-              response.data.keywords = response.data.keywords || [];
-              this.form = response.data;
-              this.catalogId = this.form.catalogId;
-              this.contentId = this.form.contentId;
-              this.contentType = this.form.contentType;
-              this.publishPipeProps = this.form.publishPipeProps;
-              this.showOtherTitle = 'Y' === this.form.subTitle || (this.form.quoteTitle && this.form.quoteTitle.length > 0)
-                || (this.form.linkTitle && this.form.linkTitle.length > 0) || (this.form.linkUrl && this.form.linkUrl.length > 0);
-              this.publishPipeProps.forEach(pp => {
-                if (pp.props.template && pp.props.template.length > 0) {
-                  this.showTemplate = true;
-                }
-              });
-              this.form.timed_tasks = response.data.timed_tasks == '0' ? false : true
-              //新增的时候默认创建时间
-              if (!response.data.createTime) {
-                this.$set(this.form, "createTime", this.parseTime(new Date().getTime()))
-                this.$set(this.form, "onlineDate", this.parseTime(new Date().getTime()))
-                this.$set(this.form, "displayTimeType", 0)
-              }
-              if (this.form.copyType == 4) {
-                this.editButtonShow = false
-              }
-              this.initDataStr = JSON.stringify(this.form);
-            });
-          },
-          // 自定义事件
-          displayTimeChange(val) {
-            this.form.displayTime = val
-          },
-          // 记录发布时间是否改动过
-          onlineDateChange(val) {
-            this.form.onlineDate = val
-            this.tempTime = val
-          },
-          // 截取富文本img方法
-          getImge(contentHtml) {
-            var img = [];
-            contentHtml.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/, function (match, capture) {
-              img = capture
-            });
-            return img
-          },
-          // 预览方法
-          handlePreviewByAuthor(str) {
-            if (str === 'logo') {
-              window.open("http://192.168.3.236:8080/preview/swikoon/resources/video/2023/06/02/424199430000709.mp4", "_blank")
-            } else if (str === 'audio') {
-              window.open("http://192.168.3.236:8080/preview/swikoon/resources/video/2023/06/02/424199430000709.mp4", "_blank")
-            } else {
-              window.open("http://192.168.3.236:8080/preview/swikoon/resources/file/2023/12/04/489533767577669.xlsx", "_blank")
-            }
-          },
-          handleEdit(type) {
-            if (type == 'image') {
-              this.uploadType = 'image'
-            }
-            if (type == 'file') {
-              this.uploadType = 'file'
-            }
-            if (type == 'audio') {
-              this.uploadType = 'audio'
-            }
-            this.openResourceDialog = true;
-          },
-          handleResourceDialogOk(results) {
-            if (results && results.length > 0) {
-              const r = results[0];
-              this.imagePath = r.path;
-              this.imageSrc = r.src;
-            }
-          },
-          // 弹出层控制
-          openDialog(type) {
-            if (type == 'editor') {
-              this.editorDialogVisible = true
-            }
-            if (type == 'source') {
-              this.sourceDialogVisible = true
-            }
-            if (type == 'author') {
-              this.authorDialogVisible = true
-            }
-            if (type == 'keyword') {
-              this.keywordDialogVisible = true
-            }
-          },
-          // 录入人选择完毕
-          handleEditorOk(selectedStaff) {
-            if (selectedStaff.length > 0) {
-              this.form.editor = selectedStaff[0].nickName
-            }
-            this.editorDialogVisible = false;
-          },
-          // 关闭录入人弹窗
-          handleEditorClose() {
-            this.editorDialogVisible = false;
-          },
-          // 来源选择完毕
-          handleSourceOk(selectedSource) {
-            if (selectedSource.length > 0) {
-              this.form.source = selectedSource[0].dictValue
-            }
-            this.sourceDialogVisible = false;
-          },
-          // 关闭来源弹窗
-          handleSourceClose() {
-            this.sourceDialogVisible = false;
-          },
-          // 作者选择完毕
-          handleAuthorOk(selectedAuthor) {
-            if (selectedAuthor.length > 0) {
-              this.form.author = selectedAuthor[0].dictValue
-            }
-            this.authorDialogVisible = false;
-          },
-          // 关闭作者弹窗
-          handleAuthorClose() {
-            this.authorDialogVisible = false;
-          },
-          // 关键字选择完毕
-          handleKeywordOk(selectedKeyword) {
-            if (selectedKeyword.length > 0) {
-              this.form.keywords = selectedKeyword[0].dictValue
-            }
-            this.keywordDialogVisible = false;
-          },
-          // 关闭关键字弹窗
-          handleKeywordClose() {
-            this.keywordDialogVisible = false;
-          },
-          // 拼接标题样式
-          joinHtml(title) {
-            let titleHtml = '<span style="'
-            if (this.blod) {
-              titleHtml += 'font-weight: bold;'
-            }
-            if (this.italic) {
-              titleHtml += 'font-style: italic;'
-            }
-            if (this.underline) {
-              titleHtml += 'text-decoration: underline;'
-            }
-            if (this.fontSize) {
-              titleHtml += 'font-size: ' + this.fontSize + ';'
-            }
-            if (this.fontColor) {
-              titleHtml += 'color: ' + this.fontColor + ';'
-            }
-            return titleHtml = titleHtml + '">' + title + '</span>'
-          },
-          // 打开呈送关系弹窗
-          openSendDialog() {
-            this.sendInVisiable = true
-          },
-          // 检查标题是否重复
-          checkRepeatTitle() {
-            checkRepeat(this.form).then(response => {
-              if (response.msg !== 'SUCCESS') {
-                this.$modal.msgWarning(response.msg);
-              } else {
-                this.$modal.msgSuccess('标题未重复。');
-              }
-            });
-          },
+          })
+          this.form.timed_tasks = response.data.timed_tasks == '0' ? false : true
+          //新增的时候默认创建时间
+          if (!response.data.createTime) {
+            this.$set(this.form, 'createTime', this.parseTime(new Date().getTime()))
+            this.$set(this.form, 'onlineDate', this.parseTime(new Date().getTime()))
+            this.$set(this.form, 'displayTimeType', 0)
+          }
+          if (this.form.copyType == 4) {
+            this.editButtonShow = false
+          }
+          this.initDataStr = JSON.stringify(this.form)
+        })
+      },
+      // 自定义事件
+      displayTimeChange(val) {
+        this.form.displayTime = val
+      },
+      // 记录发布时间是否改动过
+      onlineDateChange(val) {
+        this.form.onlineDate = val
+        this.tempTime = val
+      },
+      // 截取富文本img方法
+      getImge(contentHtml) {
+        var img = []
+        contentHtml.replace(/<img [^>]*src=['"]([^'"]+)[^>]*>/, function (match, capture) {
+          img = capture
+        })
+        return img
+      },
+      // 预览方法
+      handlePreviewByAuthor(str) {
+        if (str === 'logo') {
+          window.open(
+            'http://192.168.3.236:8080/preview/swikoon/resources/video/2023/06/02/424199430000709.mp4',
+            '_blank',
+          )
+        } else if (str === 'audio') {
+          window.open(
+            'http://192.168.3.236:8080/preview/swikoon/resources/video/2023/06/02/424199430000709.mp4',
+            '_blank',
+          )
+        } else {
+          window.open(
+            'http://192.168.3.236:8080/preview/swikoon/resources/file/2023/12/04/489533767577669.xlsx',
+            '_blank',
+          )
+        }
+      },
+      handleEdit(type) {
+        if (type == 'image') {
+          this.uploadType = 'image'
+        }
+        if (type == 'file') {
+          this.uploadType = 'file'
+        }
+        if (type == 'audio') {
+          this.uploadType = 'audio'
+        }
+        this.openResourceDialog = true
+      },
+      handleResourceDialogOk(results) {
+        if (results && results.length > 0) {
+          const r = results[0]
+          this.imagePath = r.path
+          this.imageSrc = r.src
+        }
+      },
+      // 弹出层控制
+      openDialog(type) {
+        if (type == 'editor') {
+          this.editorDialogVisible = true
+        }
+        if (type == 'source') {
+          this.sourceDialogVisible = true
+        }
+        if (type == 'author') {
+          this.authorDialogVisible = true
+        }
+        if (type == 'keyword') {
+          this.keywordDialogVisible = true
+        }
+      },
+      // 录入人选择完毕
+      handleEditorOk(selectedStaff) {
+        if (selectedStaff.length > 0) {
+          this.form.editor = selectedStaff[0].nickName
+        }
+        this.editorDialogVisible = false
+      },
+      // 关闭录入人弹窗
+      handleEditorClose() {
+        this.editorDialogVisible = false
+      },
+      // 来源选择完毕
+      handleSourceOk(selectedSource) {
+        if (selectedSource.length > 0) {
+          this.form.source = selectedSource[0].dictValue
+        }
+        this.sourceDialogVisible = false
+      },
+      // 关闭来源弹窗
+      handleSourceClose() {
+        this.sourceDialogVisible = false
+      },
+      // 作者选择完毕
+      handleAuthorOk(selectedAuthor) {
+        if (selectedAuthor.length > 0) {
+          this.form.author = selectedAuthor[0].dictValue
+        }
+        this.authorDialogVisible = false
+      },
+      // 关闭作者弹窗
+      handleAuthorClose() {
+        this.authorDialogVisible = false
+      },
+      // 关键字选择完毕
+      handleKeywordOk(selectedKeyword) {
+        if (selectedKeyword.length > 0) {
+          this.form.keywords = selectedKeyword[0].dictValue
+        }
+        this.keywordDialogVisible = false
+      },
+      // 关闭关键字弹窗
+      handleKeywordClose() {
+        this.keywordDialogVisible = false
+      },
+      // 拼接标题样式
+      joinHtml(title) {
+        let titleHtml = '<span style="'
+        if (this.blod) {
+          titleHtml += 'font-weight: bold;'
+        }
+        if (this.italic) {
+          titleHtml += 'font-style: italic;'
+        }
+        if (this.underline) {
+          titleHtml += 'text-decoration: underline;'
+        }
+        if (this.fontSize) {
+          titleHtml += 'font-size: ' + this.fontSize + ';'
+        }
+        if (this.fontColor) {
+          titleHtml += 'color: ' + this.fontColor + ';'
+        }
+        return (titleHtml = titleHtml + '">' + title + '</span>')
+      },
+      // 打开呈送关系弹窗
+      openSendDialog() {
+        this.sendInVisiable = true
+      },
+      // 检查标题是否重复
+      checkRepeatTitle() {
+        checkRepeat(this.form).then(response => {
+          if (response.msg !== 'SUCCESS') {
+            this.$modal.msgWarning(response.msg)
+          } else {
+            this.$modal.msgSuccess('标题未重复。')
+          }
+        })
+      },
 
-          toggleOtherTitle() {
-            this.showOtherTitle = !this.showOtherTitle;
-          },
-          onEditorReady(editor) {
-            // 设置下编辑器最小高度
-            editor.editing.view.change(writer => {
-              writer.setStyle('min-height', '800px', editor.editing.view.document.getRoot());
-            });
-            // 图片上传
-            editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
-              return new ImageUploadAdapter(loader, process.env.VUE_APP_BASE_API + "/cms/resource/upload")
-            }
-          },
-          //当前时间
-          parseTime(time, pattern) {
-            if (arguments.length === 0 || !time) {
-              return null
-            }
-            const format = pattern || '{y}-{m}-{d} {h}:{i}:{s}'
-            let date
-            if (typeof time === 'object') {
-              date = time
-            } else {
-              if (typeof time === 'string' && /^[0-9]+$/.test(time)) {
-                time = parseInt(time)
-              } else if (typeof time === 'string') {
-                time = time
-                  .replace(new RegExp(/-/gm), '/')
-                  .replace('T', ' ')
-                  .replace(new RegExp(/\.[\d]{3}/gm), '')
-              }
-              if (typeof time === 'number' && time.toString().length === 10) {
-                time = time * 1000
-              }
-              date = new Date(time)
-            }
-            const formatObj = {
-              y: date.getFullYear(),
-              m: date.getMonth() + 1,
-              d: date.getDate(),
-              h: date.getHours(),
-              i: date.getMinutes(),
-              s: date.getSeconds(),
-              a: date.getDay()
-            }
-            const time_str = format.replace(/{(y|m|d|h|i|s|a)+}/g, (result, key) => {
-              let value = formatObj[key]
-              // Note: getDay() returns 0 on Sunday
-              if (key === 'a') {
-                return ['日', '一', '二', '三', '四', '五', '六'][value]
-              }
-              if (result.length > 0 && value < 10) {
-                value = '0' + value
-              }
-              return value || 0
+      toggleOtherTitle() {
+        this.showOtherTitle = !this.showOtherTitle
+      },
+      onEditorReady(editor) {
+        // 设置下编辑器最小高度
+        editor.editing.view.change(writer => {
+          writer.setStyle('min-height', '800px', editor.editing.view.document.getRoot())
+        })
+        // 图片上传
+        editor.plugins.get('FileRepository').createUploadAdapter = loader => {
+          return new ImageUploadAdapter(loader, process.env.VUE_APP_BASE_API + '/cms/resource/upload')
+        }
+      },
+      //当前时间
+      parseTime(time, pattern) {
+        if (arguments.length === 0 || !time) {
+          return null
+        }
+        const format = pattern || '{y}-{m}-{d} {h}:{i}:{s}'
+        let date
+        if (typeof time === 'object') {
+          date = time
+        } else {
+          if (typeof time === 'string' && /^[0-9]+$/.test(time)) {
+            time = parseInt(time)
+          } else if (typeof time === 'string') {
+            time = time
+              .replace(new RegExp(/-/gm), '/')
+              .replace('T', ' ')
+              .replace(new RegExp(/\.[\d]{3}/gm), '')
+          }
+          if (typeof time === 'number' && time.toString().length === 10) {
+            time = time * 1000
+          }
+          date = new Date(time)
+        }
+        const formatObj = {
+          y: date.getFullYear(),
+          m: date.getMonth() + 1,
+          d: date.getDate(),
+          h: date.getHours(),
+          i: date.getMinutes(),
+          s: date.getSeconds(),
+          a: date.getDay(),
+        }
+        const time_str = format.replace(/{(y|m|d|h|i|s|a)+}/g, (result, key) => {
+          let value = formatObj[key]
+          // Note: getDay() returns 0 on Sunday
+          if (key === 'a') {
+            return ['日', '一', '二', '三', '四', '五', '六'][value]
+          }
+          if (result.length > 0 && value < 10) {
+            value = '0' + value
+          }
+          return value || 0
+        })
+        return time_str
+      },
+      isFormChanged() {
+        return JSON.stringify(this.form) != this.initDataStr
+      },
+      handleGoBack() {
+        // const that = this;
+        // if (this.isFormChanged()) {
+        //   this.$confirm(this.$t('CMS.Content.CloseContentEditorTip'), this.$t('Common.SystemTip'), {
+        //     confirmButtonText: this.$t('Common.Confirm'),
+        //     cancelButtonText: this.$t('Common.Cancel'),
+        //     type: "warning",
+        //   }).then(function () {
+        //     const obj = { path: "/configs/content" };
+        //     that.$tab.closeOpenPage(obj);
+        //   })
+        // } else {
+        //   const obj = { path: "/configs/content" };
+        //   this.$tab.closeOpenPage(obj);
+        // }
+        this.$emit('close')
+      },
+      handleClose() {
+        if (this.isFormChanged()) {
+          this.$confirm(this.$t('CMS.Content.CloseContentEditorTip'), this.$t('Common.SystemTip'), {
+            confirmButtonText: this.$t('Common.Confirm'),
+            cancelButtonText: this.$t('Common.Cancel'),
+            type: 'warning',
+          })
+            .then(function () {
+              window.close()
             })
-            return time_str
-          },
-          isFormChanged() {
-            return JSON.stringify(this.form) != this.initDataStr;
-          },
-          handleGoBack() {
-            // const that = this;
-            // if (this.isFormChanged()) {
-            //   this.$confirm(this.$t('CMS.Content.CloseContentEditorTip'), this.$t('Common.SystemTip'), {
-            //     confirmButtonText: this.$t('Common.Confirm'),
-            //     cancelButtonText: this.$t('Common.Cancel'),
-            //     type: "warning",
-            //   }).then(function () {
-            //     const obj = { path: "/configs/content" };
-            //     that.$tab.closeOpenPage(obj);
-            //   })
-            // } else {
-            //   const obj = { path: "/configs/content" };
-            //   this.$tab.closeOpenPage(obj);
+            .catch(function () {})
+        } else {
+          window.close()
+        }
+      },
+      // 表单重置
+      reset() {
+        this.form = {}
+        this.resetForm('form')
+      },
+      handleSelectTemplate(publishPipe, extend = false) {
+        this.publishPipeActiveName = publishPipe.pipeCode
+        this.selectExTemplate = extend
+        this.$nextTick(() => {
+          this.openTemplateSelector = true
+        })
+      },
+      handleTemplateSelected(template) {
+        this.publishPipeProps.map(pp => {
+          if (pp.pipeCode == this.publishPipeActiveName) {
+            if (this.selectExTemplate) {
+              pp.props.contentExTemplate = template
+            } else {
+              pp.props.template = template
+            }
+          }
+        })
+        this.openTemplateSelector = false
+      },
+      handleTemplateSelectorCancel() {
+        this.openTemplateSelector = false
+      },
+      handleSetLogo(path, src) {
+        this.$set(this.form, 'logoSrc', src)
+        this.form.logo = path
+      },
+
+      /** 提交 */
+      handleSave() {
+        this.$refs['form'].validate(valid => {
+          if (valid) {
+            // 拼接标题html标签
+            this.form.titleHtml = this.joinHtml(this.form.title)
+            // 截取首张图（未完成）
+            // if (this.form.firstImage) {
+            //   this.form.internalUrl = this.getImge(this.form.contentHtml)
             // }
-            this.$emit('close')
-          },
-          handleClose() {
-            if (this.isFormChanged()) {
-              this.$confirm(this.$t('CMS.Content.CloseContentEditorTip'), this.$t('Common.SystemTip'), {
-                confirmButtonText: this.$t('Common.Confirm'),
-                cancelButtonText: this.$t('Common.Cancel'),
-                type: "warning",
-              }).then(function () {
-                window.close();
-              }).catch(function () { });
-            } else {
-              window.close();
-            }
-          },
-          // 表单重置
-          reset() {
-            this.form = {};
-            this.resetForm("form");
-          },
-          handleSelectTemplate(publishPipe, extend = false) {
-            this.publishPipeActiveName = publishPipe.pipeCode;
-            this.selectExTemplate = extend
-            this.$nextTick(() => {
-              this.openTemplateSelector = true;
+            this.form.template = {}
+            this.publishPipeProps.map(item => {
+              this.form.template[item.pipeCode] = item.props.template
             })
-          },
-          handleTemplateSelected(template) {
-            this.publishPipeProps.map(pp => {
-              if (pp.pipeCode == this.publishPipeActiveName) {
-                if (this.selectExTemplate) {
-                  pp.props.contentExTemplate = template;
-                } else {
-                  pp.props.template = template;
-                }
-              }
-            });
-            this.openTemplateSelector = false;
-          },
-          handleTemplateSelectorCancel() {
-            this.openTemplateSelector = false;
-          },
-          handleSetLogo(path, src) {
-            this.$set(this.form, "logoSrc", src);
-            this.form.logo = path;
-          },
-
-          /** 提交 */
-          handleSave() {
-            this.$refs["form"].validate(valid => {
-              if (valid) {
-                // 拼接标题html标签
-                this.form.titleHtml = this.joinHtml(this.form.title)
-                // 截取首张图（未完成）
-                // if (this.form.firstImage) {
-                //   this.form.internalUrl = this.getImge(this.form.contentHtml)
-                // }
-                this.form.template = {};
-                this.publishPipeProps.map(item => {
-                  this.form.template[item.pipeCode] = item.props.template;
-                });
-                if (this.xmodelVisible) {
-                  this.form.params = this.$refs.EXModelEditor.getDatas();
-                }
-                this.form.opType = this.opType;
-                //选择创建时间，displayTime=创建时间
-                if (this.form.displayTimeType == 0) {
-                  this.form.displayTime = this.form.createTime
-                }
-                //选择发布时间，displayTime=创建时间
-                if (this.form.displayTimeType == 2) {
-                  this.form.displayTime = this.form.onlineDate
-                }
-                //选择发布时间，并且发布时间改动过，就以改动的时间为准
-                if (this.form.displayTimeType == 2 && this.tempTime) {
-                  this.form.displayTime = this.tempTime
-                }
-
-                if (this.opType == 'UPDATE') {
-                  saveContent(this.form).then(response => {
-                    this.taskId = response.data.taskId;
-                    this.openProgress = true;
-                    this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
-                  });
-                } else {
-                  this.form.catalogId = this.catalogId;
-                  this.form.contentType = this.contentType;
-                  addContent(this.form).then(response => {
-                    this.taskId = response.data.taskId;
-                    this.openProgress = true;
-                    this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
-                  });
-                }
-              }
-            });
-          },
-          //
-          handleToPublish() {
-            if (this.opType == 'ADD' || this.isFormChanged()) {
-              this.handleSave();
-              this.toPublishAfterSave = true;
-              return;
+            if (this.xmodelVisible) {
+              this.form.params = this.$refs.EXModelEditor.getDatas()
             }
-            this.doToPublishContent();
-          },
-
-          handlePublish() {
-            if (this.opType == 'ADD' || this.isFormChanged()) {
-              this.handleSave();
-              this.toPublishAfterSave = true;
-              return;
+            this.form.opType = this.opType
+            //选择创建时间，displayTime=创建时间
+            if (this.form.displayTimeType == 0) {
+              this.form.displayTime = this.form.createTime
             }
-            this.doToPublishContent();
-          },
-
-
-          doToPublishContent() {
-            toPublishContent([this.form.contentId]).then(response => {
-              this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'));
-            });
-          },
-
-          // 修改的提交
-          handleFixed() {
-            if (this.opType == 'ADD' || this.isFormChanged()) {
-
-              this.handleSave();
-              this.publishAfterSave = true;
-              return;
+            //选择发布时间，displayTime=创建时间
+            if (this.form.displayTimeType == 2) {
+              this.form.displayTime = this.form.onlineDate
             }
-            this.doPublishContent();
-          },
-
-          // 新增的提交
-          handleApprove() {
-            if (this.opType == 'ADD' || this.isFormChanged()) {
-
-              this.handleSave();
-              this.publishAfterSave = true;
-              return;
+            //选择发布时间，并且发布时间改动过，就以改动的时间为准
+            if (this.form.displayTimeType == 2 && this.tempTime) {
+              this.form.displayTime = this.tempTime
             }
-            this.doPublishContent();
-          },
 
-          doPublishContent() {
-            let data = [{
-              contentId: this.form.contentId,
-            }]
-            toSubmitApprove(data).then(response => {
-              this.$modal.msgSuccess('提交审批成功');
-              // this.loadContentList();
-            });
-            // publishContent([ this.form.contentId ]).then(response => {
-            //     this.$modal.msgSuccess(this.$t('CMS.ContentCore.PublishSuccess'));
-            // });
-          },
-
-          handleProgressClose(result) {
-            if (result.status == 'SUCCESS') {
-              if (this.publishAfterSave) {
-                this.publishAfterSave = false;
-                this.doPublishContent();
-              }
-              if (this.toPublishAfterSave) {
-                this.toPublishAfterSave = false;
-                this.doToPublishContent();
-              }
-              this.$emit('ok')
-              // if (this.opType == 'ADD') {
-              //   if (this.openEditorW) {
-              //     let routeData = this.$router.resolve({
-              //       path: this.$route.path,
-              //       query: { type: this.contentType, catalogId: this.catalogId, id: this.contentId },
-              //     });
-              //     window.open(routeData.href, '_self');
-              //   } else {
-              //     this.opType = 'UPDATE';
-              //     this.$router.push({ path: "/cms/content/editor", query: { type: this.contentType, catalogId: this.catalogId, id: this.contentId } });
-              //     this.initData();
-              //   }
+            if (this.opType == 'UPDATE') {
+              saveContent(this.form).then(response => {
+                this.taskId = response.data.taskId
+                this.openProgress = true
+                this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
+              })
             } else {
-              this.initDataStr = JSON.stringify(this.form);
+              this.form.catalogId = this.catalogId
+              this.form.contentType = this.contentType
+              addContent(this.form).then(response => {
+                this.taskId = response.data.taskId
+                this.openProgress = true
+                this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
+              })
             }
+          }
+        })
+      },
+      //
+      handleToPublish() {
+        if (this.opType == 'ADD' || this.isFormChanged()) {
+          this.handleSave()
+          this.toPublishAfterSave = true
+          return
+        }
+        this.doToPublishContent()
+      },
+
+      handlePublish() {
+        if (this.opType == 'ADD' || this.isFormChanged()) {
+          this.handleSave()
+          this.toPublishAfterSave = true
+          return
+        }
+        this.doToPublishContent()
+      },
+
+      doToPublishContent() {
+        toPublishContent([this.form.contentId]).then(response => {
+          this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'))
+        })
+      },
+
+      // 修改的提交
+      handleFixed() {
+        if (this.opType == 'ADD' || this.isFormChanged()) {
+          this.handleSave()
+          this.publishAfterSave = true
+          return
+        }
+        this.doPublishContent()
+      },
+
+      // 新增的提交
+      handleApprove() {
+        if (this.opType == 'ADD' || this.isFormChanged()) {
+          this.handleSave()
+          this.publishAfterSave = true
+          return
+        }
+        this.doPublishContent()
+      },
+
+      doPublishContent() {
+        let data = [
+          {
+            contentId: this.form.contentId,
           },
-          handlePreview() {
-            let routeData = this.$router.resolve({
-              path: "/cms/preview",
-              query: { type: "content", dataId: this.form.contentId },
-            });
-            window.open(routeData.href, '_blank');
-          },
-          handleChangeLockState() {
-            if (this.isLock) {
-              unLockContent(this.form.contentId).then(response => {
-                this.form.isLock = 'N';
-                this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-              });
-            } else {
-              lockContent(this.form.contentId).then(response => {
-                this.form.isLock = 'Y';
-                this.form.lockUser = response.data;
-                this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-              });
-            }
-          },
-          handleCatalogChange() {
-            this.openCatalogSelector = true;
-            this.catalogSelectorFor = "change";
-          },
-          handleCatalogSelectorOk(catalogs) {
-            if (this.catalogSelectorFor === 'change') {
-              if (this.form.contentId && this.form.contentId != null) {
-                // 编辑内容
-                if (this.form.catalogId != catalogs[0].id) {
-                  const data = {
-                    contentIds: [this.form.contentId],
-                    catalogId: catalogs[0].id
-                  };
-                  moveContent(data).then(response => {
-                    if (response.code == 200) {
-                      this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-                      this.form.catalogId = catalogs[0].id;
-                      this.form.catalogName = catalogs[0].name;
-                    }
-                  });
+        ]
+        toSubmitApprove(data).then(response => {
+          this.$modal.msgSuccess('提交审批成功')
+          // this.loadContentList();
+        })
+        // publishContent([ this.form.contentId ]).then(response => {
+        //     this.$modal.msgSuccess(this.$t('CMS.ContentCore.PublishSuccess'));
+        // });
+      },
+
+      handleProgressClose(result) {
+        if (result.status == 'SUCCESS') {
+          if (this.publishAfterSave) {
+            this.publishAfterSave = false
+            this.doPublishContent()
+          }
+          if (this.toPublishAfterSave) {
+            this.toPublishAfterSave = false
+            this.doToPublishContent()
+          }
+          this.$emit('ok')
+          // if (this.opType == 'ADD') {
+          //   if (this.openEditorW) {
+          //     let routeData = this.$router.resolve({
+          //       path: this.$route.path,
+          //       query: { type: this.contentType, catalogId: this.catalogId, id: this.contentId },
+          //     });
+          //     window.open(routeData.href, '_self');
+          //   } else {
+          //     this.opType = 'UPDATE';
+          //     this.$router.push({ path: "/cms/content/editor", query: { type: this.contentType, catalogId: this.catalogId, id: this.contentId } });
+          //     this.initData();
+          //   }
+        } else {
+          this.initDataStr = JSON.stringify(this.form)
+        }
+      },
+      handlePreview() {
+        let routeData = this.$router.resolve({
+          path: '/cms/preview',
+          query: { type: 'content', dataId: this.form.contentId },
+        })
+        window.open(routeData.href, '_blank')
+      },
+      handleChangeLockState() {
+        if (this.isLock) {
+          unLockContent(this.form.contentId).then(response => {
+            this.form.isLock = 'N'
+            this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          })
+        } else {
+          lockContent(this.form.contentId).then(response => {
+            this.form.isLock = 'Y'
+            this.form.lockUser = response.data
+            this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          })
+        }
+      },
+      handleCatalogChange() {
+        this.openCatalogSelector = true
+        this.catalogSelectorFor = 'change'
+      },
+      handleCatalogSelectorOk(catalogs) {
+        if (this.catalogSelectorFor === 'change') {
+          if (this.form.contentId && this.form.contentId != null) {
+            // 编辑内容
+            if (this.form.catalogId != catalogs[0].id) {
+              const data = {
+                contentIds: [this.form.contentId],
+                catalogId: catalogs[0].id,
+              }
+              moveContent(data).then(response => {
+                if (response.code == 200) {
+                  this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+                  this.form.catalogId = catalogs[0].id
+                  this.form.catalogName = catalogs[0].name
                 }
-              } else {
-                // 新建内容
-                this.form.catalogId = catalogs[0].id;
-                this.form.catalogName = catalogs[0].name;
-              }
-            } else if (this.catalogSelectorFor === 'linkflag') {
-              if (catalogs && catalogs.length > 0) {
-                this.form.redirectUrl = catalogs[0].props.internalUrl;
-              }
+              })
             }
-            this.openCatalogSelector = false;
-          },
-          handleCatalogSelectorClose() {
-            this.openCatalogSelector = false;
-          },
-          handleLinkTo(type) {
-            if (type === 'content') {
-              this.openContentSelector = true;
-            } else if (type === 'catalog') {
-              this.openCatalogSelector = true;
-              this.catalogSelectorFor = 'linkflag';
-            }
-          },
-          handleContentSelectorOk(contents) {
-            if (contents && contents.length > 0) {
-              this.form.redirectUrl = contents[0].internalUrl;
-              this.openContentSelector = false;
-            } else {
-              this.$modal.msgWarning(this.$t('Common.SelectFirst'));
-            }
-          },
-          handleContentSelectorClose() {
-            this.openContentSelector = false;
+          } else {
+            // 新建内容
+            this.form.catalogId = catalogs[0].id
+            this.form.catalogName = catalogs[0].name
+          }
+        } else if (this.catalogSelectorFor === 'linkflag') {
+          if (catalogs && catalogs.length > 0) {
+            this.form.redirectUrl = catalogs[0].props.internalUrl
           }
         }
-      }
+        this.openCatalogSelector = false
+      },
+      handleCatalogSelectorClose() {
+        this.openCatalogSelector = false
+      },
+      handleLinkTo(type) {
+        if (type === 'content') {
+          this.openContentSelector = true
+        } else if (type === 'catalog') {
+          this.openCatalogSelector = true
+          this.catalogSelectorFor = 'linkflag'
+        }
+      },
+      handleContentSelectorOk(contents) {
+        if (contents && contents.length > 0) {
+          this.form.redirectUrl = contents[0].internalUrl
+          this.openContentSelector = false
+        } else {
+          this.$modal.msgWarning(this.$t('Common.SelectFirst'))
+        }
+      },
+      handleContentSelectorClose() {
+        this.openContentSelector = false
+      },
+    },
+  }
 </script>
 <style scoped>
   .content-editor-container .el-form {
