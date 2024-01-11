@@ -9,6 +9,14 @@ export function getContentList(query) {
   })
 }
 
+export function pullListData(query) {
+  return request({
+    url: '/cms/content/pullListData',
+    method: 'get',
+    params: query
+  })
+}
+
 // 初始化内容编辑数据
 export function getInitContentEditorData(catalogId, contentType, contentId) {
   return request({
@@ -210,6 +218,16 @@ export function submitAccept(data) {
     data: data
   })
 }
+
+//行内直接分享
+export function submissionTrace(query) {
+  return request({
+    url: '/cms/content/submissionTrace',
+    method: 'get',
+    params: query
+  })
+}
+
 
 
 

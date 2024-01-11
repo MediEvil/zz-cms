@@ -126,7 +126,6 @@ export default {
       },
       // 新增栏目表单参数
       form: {
-        informationDisclosureFlag: 'N',
       },
       indexRule: false,
       // 表单校验
@@ -153,10 +152,15 @@ export default {
     'form.informationDisclosureFlag': function (val) {
       if (val == 'Y') {
         this.indexRule = true
-        this.form.indexCode = 0
+        this.$set(this.form, 'indexCode', 0)
       } else {
         this.indexRule = false
         delete this.form.indexCode
+      }
+    },
+    diagOpen(val){
+      if(val){
+        this.$set(this.form, 'informationDisclosureFlag', 'N')
       }
     }
   },

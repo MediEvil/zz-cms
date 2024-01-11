@@ -171,6 +171,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 			throw ContentCoreErrorCode.TITLE_REPLEAT.exception();
 		}
 		if (ContentStatus.isPublished(content.getStatus())) {
+			//TODO  呈送时 站点拓展属性 关于下线不可编辑逻辑
 			boolean editPublishedContent = PublishedContentEditProperty.getValue(this.getSite().getConfigProps());
 			if (!editPublishedContent) {
 				throw ContentCoreErrorCode.CANNOT_EDIT_PUBLISHED_CONTENT.exception();
@@ -190,7 +191,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 	public void delete() {
 		this.checkLock();
 		this.getContentService().removeById(this.getContentEntity());
-		// 直接删除站内映射内容
+		// 直接删除站内链接内容
 		this.getContentService().getContentMapper().deleteMappingIgnoreLogicDel(content.getContentId());
 		// 栏目内容数-1
 		CmsCatalog catalog = this.getCatalogService().getById(this.getCatalogId());
@@ -435,7 +436,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		this.getContentEntity().setStatus(ContentStatus.OFFLINE);
 		this.getContentEntity().updateBy(this.getOperator().getUsername());
 		this.getContentService().updateById(this.getContentEntity());
-
+		//TODO 添加下线后置操作
 		if (ContentStatus.isPublished(status)) {
 			try {
 				// 已发布内容删除静态页面

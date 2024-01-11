@@ -17,7 +17,7 @@
         </div>
         <el-scrollbar style="height: 290px;width: 90%;">
           <el-tree ref="tree" v-loading="catalogTreeLoading" :data="catalogTree" :filter-node-method="filterNode"
-            :props="defaultProps" check-strictly node-key="id" show-checkbox @check="handleCheck" >
+            :props="defaultProps" check-strictly node-key="id" show-checkbox @check="handleCheck">
             <span slot-scope="{ node, data }" class="custom-tree-node">
               <span>{{ node.label }}</span>
             </span>
@@ -103,7 +103,11 @@ export default {
       this.occupiedKeys = occupiedCatalogIdList
       this.selectedCatalog = checkedCatalogList
       this.type = type
-      this.shareAndAcceptType = this.type.slice(0, 3) === 'get' ? 1 : 0
+      if (type == 'getReferencesList' || type == 'getLinkList') {
+        this.shareAndAcceptType = 0
+      } else {
+        this.shareAndAcceptType = 1
+      }
       this.$nextTick(() => {
         this.loadCatalogTreeData(this.selectedSiteId)
       })

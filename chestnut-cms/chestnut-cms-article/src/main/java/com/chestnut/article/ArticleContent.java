@@ -19,6 +19,7 @@ import com.chestnut.contentcore.enums.ApproveOpe;
 import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.enums.SaveOpe;
 import com.chestnut.contentcore.enums.Status;
+import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.service.*;
 import com.chestnut.contentcore.util.ContentCoreUtils;
 import com.chestnut.system.security.StpAdminUtil;
@@ -161,27 +162,41 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 		//TODO 修改之后立即发布，延时发布或者发起审批
 		this.afterAddOrEdit(this.getContentEntity(),this.getOperator());
 		//TODO 修改后置操作
-		//查寻当前内容是否被引用或者链接
-		List<CmsContent> cmsContents = this.getContentService().lambdaQuery()
-				.in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
-				.eq(CmsContent::getDeleted, Status.ENABLE.getValue())
-				.eq(CmsContent::getCopyId, this.getContentEntity().getContentId())
-				.list();
-		if (!cmsContents.isEmpty()) {
-			//同步信息
-			for (CmsContent cmsContent : cmsContents) {
-				if (cmsContent.getCopyType() == ContentCopyType.Quote) {
-					//是被引用的就同步所有信息
-					IContent<?> iContent = readContent(articleDetail,this.getContentEntity(), cmsContent);
-					iContent.setOperator(this.getOperator());
-					this.contentService.saveContent(iContent);
-				} else {
-					//是被连接的只需要同步标题
-					cmsContent.setTitle(this.getContentEntity().getTitle());
-					this.contentService.updateById(cmsContent);
+		//判断是否是主体或者本体
+		boolean IsEntity = ContentCopyType.isEntity(Integer.valueOf(this.getContentEntity().getCopyType()))||ContentCopyType.isIndependency(Integer.valueOf(this.getContentEntity().getCopyType()));
+		if(IsEntity){
+			//查寻当前内容有没有被引用和链接
+			List<CmsContent> cmsContents = this.getContentService().lambdaQuery()
+					.in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
+					.eq(CmsContent::getCopyId, this.getContentEntity().getContentId())
+					.list();
+			if (!cmsContents.isEmpty()) {
+				//同步信息
+				for (CmsContent cmsContent : cmsContents) {
+					if (cmsContent.getCopyType() == ContentCopyType.Quote) {
+						//是被引用的就同步所有信息
+						IContent<?> iContent = readContent(articleDetail,this.getContentEntity(), cmsContent);
+						iContent.setOperator(this.getOperator());
+						this.contentService.saveContent(iContent);
+					} else {
+						//是被连接的只需要同步标题
+						cmsContent.setTitle(this.getContentEntity().getTitle());
+						this.contentService.updateById(cmsContent);
+						//重新发布链接
+							ArrayList<Long> contentIds = new ArrayList<>();
+							contentIds.add(cmsContent.getContentId());
+							try{
+								this.getPublishService().publishContent(contentIds,this.getOperator());
+							}catch (Exception e){
+								log.error("信息发布失败:"+e.getMessage());
+							}
+					}
 				}
 			}
 		}
+
+
+
 		return this.getContentEntity().getContentId();
 	}
 	/**
@@ -190,21 +205,25 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 	 * @return
 	 */
 	public  IContent<?> readContent( CmsArticleDetail articleDetail , CmsContent contentEntity, CmsContent cmsContent){
+		CmsContent content = new CmsContent();
+		BeanUtils.copyProperties(contentEntity,content);
 		//设置同步的属性
-		contentEntity.setContentId(cmsContent.getContentId());
-		contentEntity.setSiteId(cmsContent.getSiteId());
-		contentEntity.setCatalogId(cmsContent.getCatalogId());
-		contentEntity.setCatalogAncestors(cmsContent.getCatalogAncestors());
-		contentEntity.setTopCatalog(cmsContent.getTopCatalog());
-		contentEntity.setStatus(cmsContent.getStatus());
-		contentEntity.setSortFlag(cmsContent.getSortFlag());
-		contentEntity.setCopyId(cmsContent.getCopyId());
-		contentEntity.setCopyType(cmsContent.getCopyType());
+		content.setContentId(cmsContent.getContentId());
+		content.setSiteId(cmsContent.getSiteId());
+		content.setCatalogId(cmsContent.getCatalogId());
+		content.setCatalogAncestors(cmsContent.getCatalogAncestors());
+		content.setTopCatalog(cmsContent.getTopCatalog());
+		content.setStatus(cmsContent.getStatus());
+		content.setSortFlag(cmsContent.getSortFlag());
+		content.setCopyId(cmsContent.getCopyId());
+		content.setCopyType(cmsContent.getCopyType());
 		ArticleContent newContent =  new ArticleContent();
-		CmsArticleDetail extendEntity = articleDetail;
-		extendEntity.setContentId(cmsContent.getContentId());
-		newContent.setContentEntity(contentEntity);
-		newContent.setExtendEntity(extendEntity);
+		//异步任务需要新对象要不修改不成功
+		CmsArticleDetail cmsArticleDetail = new CmsArticleDetail();
+		BeanUtils.copyProperties(articleDetail,cmsArticleDetail);
+		cmsArticleDetail.setContentId(cmsContent.getContentId());
+		newContent.setContentEntity(content);
+		newContent.setExtendEntity(cmsArticleDetail);
 		return newContent;
 	}
 	/**

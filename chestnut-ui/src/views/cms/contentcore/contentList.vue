@@ -75,7 +75,7 @@
           <el-button plain type="primary" size="mini" :disabled="multiple" @click="handleDelete">删除
           </el-button>
 
-          <el-button plain type="primary" size="mini" :disabled="multiple" @click="handleDelete">申请
+          <el-button plain type="primary" size="mini" :disabled="multiple" @click="handleApprove">申请
           </el-button>
 
           <!-- <el-button plain type="primary" size="mini" :disabled="multiple"
@@ -91,7 +91,7 @@
             $t("CMS.ContentCore.Publish") }}
           </el-button>
 
-          <el-button plain class="mr10" type="danger" size="mini" :disabled="multiple" @click="handleDelete">撤稿
+          <el-button plain class="mr10" type="danger" size="mini" :disabled="multiple" @click="handleOffline">撤稿
           </el-button>
 
           <!-- <el-button plain type="warning"  size="mini" :disabled="multiple"
@@ -110,13 +110,13 @@
               分享<i class="el-icon-arrow-down el-icon--right"></i>
             </el-button>
             <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item @click.native="handleHot">分享到微信</el-dropdown-item>
-              <el-dropdown-item @click.native="handleHot">分享到微博</el-dropdown-item>
-              <el-dropdown-item @click.native="handleHot">分享到微信及微博</el-dropdown-item>
+              <el-dropdown-item>分享到微信</el-dropdown-item>
+              <el-dropdown-item>分享到微博</el-dropdown-item>
+              <el-dropdown-item>分享到微信及微博</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
 
-          <el-button plain class="mr10" type="primary" size="mini" :disabled="multiple" @click="handleDelete">可见栏
+          <el-button plain class="mr10" type="primary" size="mini" :disabled="multiple">可见栏
           </el-button>
 
           <el-dropdown>
@@ -132,7 +132,7 @@
               <el-dropdown-item :disabled="multiple">转移</el-dropdown-item>
               <el-dropdown-item :disabled="multiple" @click.native="handleSort">排序</el-dropdown-item>
               <el-dropdown-item :disabled="multiple">合并</el-dropdown-item>
-              <el-dropdown-item :disabled="multiple" @click.native="handleEdit">批量修改</el-dropdown-item>
+              <el-dropdown-item :disabled="multiple">批量修改</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
         </div>
@@ -148,8 +148,7 @@
 
 
     <el-table v-loading="loading" ref="tableContentList" size="small" :data="contentList" :height="tableHeight"
-      :max-height="tableMaxHeight" @row-click="handleRowClick" @cell-dblclick="handleEdit"
-      @selection-change="handleSelectionChange">
+      :max-height="tableMaxHeight" @row-click="handleRowClick" @selection-change="handleSelectionChange">
 
       <el-table-column type="selection" width="50" align="center" />
 
@@ -171,19 +170,11 @@
           <el-button size="small" type="text" icon="el-icon-upload2" @click="handleSetTop(scope.row)"></el-button>
         </template>
       </el-table-column>
-
       <el-table-column :label="$t('CMS.Content.Title')" :show-overflow-tooltip="true">
         <template slot-scope="scope">
-          <span class="content_attr" v-if="scope.row.topFlag > 0" :title="$t('CMS.Content.SetTop')">[<svg-icon
-              icon-class="top" />]</span>
-          <span v-for="dict in dict.type.CMSContentAttribute" :key="dict.value" :title="dict.label">
-            <span class="content_attr" v-if="scope.row.attributes.indexOf(dict.value) > -1">[<svg-icon
-                :icon-class="dict.value" />]</span>
-          </span>
-          {{ scope.row.title }}
-          <!-- <el-link type="primary" @click="handleEdit(scope.row)" :title="scope.row.title" class="link-type">
+          <el-link @click="handleEdit(scope.row)" :title="scope.row.title" class="link-type">
             {{ scope.row.title }}
-          </el-link> -->
+          </el-link>
         </template>
       </el-table-column>
 
@@ -220,7 +211,14 @@
       <el-table-column label="痕迹" width="50" align="center" prop="contentType" />
       <el-table-column label="呈送" width="50" align="center" prop="contentType">
         <template slot-scope="scope">
-          <el-button size="small" type="text" icon="el-icon-share" @click="handleShare(scope.row)"></el-button>
+          <div v-if="scope.row.submissionTrace" @click="handleRowShare(scope.row)" class="svg-style">
+            <svg t="1704761882315" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg"
+              p-id="4224" width="20" height="20">
+              <path
+                d="M933.376 573.696C873.408 513.664 423.68 64 423.68 64L64 64l0 359.744 509.632 509.632c0 0 59.968 59.968 119.872 0l239.872-239.808C933.376 693.568 993.344 633.6 933.376 573.696M303.808 303.872c-33.152 33.088-86.784 33.152-119.936 0-33.088-33.088-33.088-86.784 0-119.936 33.152-33.088 86.784-33.088 119.936 0C336.896 217.152 336.896 270.72 303.808 303.872"
+                fill="#000000" p-id="4225"></path>
+            </svg>
+          </div>
         </template>
       </el-table-column>
 
@@ -284,83 +282,24 @@
     </el-dialog>
 
     <!-- 用户导出对话框 -->
-    <el-dialog title="信息导出" :visible.sync="exportShow" width="700px" append-to-body>
-      <el-form :model="exportForm" label-width="80px">
-        <el-form-item label="文件格式">
-          <el-radio-group v-model="exportForm.fileType">
-            <el-radio :label="1" :disabled="true">xml (支持xxgk) </el-radio>
-            <el-radio :label="2" :disabled="true">txt</el-radio>
-            <el-radio :label="3">excel (支持xxgk)</el-radio>
-            <el-radio :label="4" :disabled="true">word (支持xxgk)</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="信息范围" v-if="exportNumbers">
-          <el-input-number v-model="exportForm.pageSizeBegin" controls-position="right" :min="1" :max="9999"
-            style="width: 110px;"></el-input-number>
-          至
-          <el-input-number v-model="exportForm.pageSizeEnd" controls-position="right" :min="2" :max="10000"
-            style="width: 110px;"></el-input-number>
-          条
-        </el-form-item>
-      </el-form>
-      <p style="color:red;padding:0 60px 0 12px;line-height: 30px;">注意: 导出excel表格由于单元格有字符限制，故超过32003个字符先去除html标签，依然超出即截取内容
-      </p>
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitExport">导出</el-button>
-        <el-button @click="exportShow = false">关闭</el-button>
-      </div>
+    <el-dialog title="信息导出" :visible.sync="exportDialogShow" width="700px" append-to-body>
+      <exportDialog @close='closeExportDialog' :contentIds="selectedRows" :title="queryParams.title"></exportDialog>
     </el-dialog>
+
     <!-- 用户导入对话框 -->
-    <el-dialog title="信息导入" :visible.sync="upload.open" width="700px" append-to-body>
-      <div style="padding:0 80px;">
-        <div class="mb20">导入文件必须为UTF-8编码的信息文件(文件名后缀:.xml;.txt;”xls;”.xlsx)</div>
-        <div style="display: flex;">
-          <div class="mb20">导入信息样本: <span @click="importTemplate"
-              style="color: blue;text-decoration: underline;cursor: pointer;">1.导入excel格式样本文件示例</span> </div>
-          <!-- <div class="down-flex">
-            <p>1.导入XML格式样本文件示例</p>
-            <p>2.导入TXT格式样本文件示例</p>
-            <p>3.导入excel格式样本文件示例</p>
-          </div> -->
-        </div>
-        <div class="mb20">导入文件大小限制在20MB以内</div>
-        <div class="mb20">文件格式 (xml .txt xls .xlsx)</div>
-
-        <el-upload ref="upload" class="mb20" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
-          :action="upload.url + '?catalogId=' + catalogId" :disabled="upload.isUploading"
-          :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
-          <i class="el-icon-upload"></i>
-          <div class="el-upload__text">{{ $t('System.User.ImportTip1') }}</div>
-          <div class="el-upload__tip text-center" slot="tip">
-          </div>
-        </el-upload>
-
-        <el-checkbox-group v-model="checkList" :disabled="true">
-          <el-checkbox style="width: 130px;" class="mb20" :label="1">替换敏感词</el-checkbox>
-          <el-checkbox style="width: 130px;" class="mb20" :label="2">立即发布</el-checkbox>
-          <el-checkbox style="width: 130px;" class="mb20" :label="3">标题查重</el-checkbox>
-          <el-checkbox style="width: 130px;" class="mb20" :label="4">匹配文件中录入人</el-checkbox>
-          <el-checkbox style="width: 130px;" class="mb20" :label="5">关键词自动相关</el-checkbox>
-          <el-checkbox style="width: 130px;" class="mb20" :label="6">过滤word</el-checkbox>
-          <el-checkbox style="width: 130px;" class="mb20" :label="7">过滤hmi</el-checkbox>
-          <el-checkbox style="width: 130px;" class="mb20" :label="8">替换附件下载路径</el-checkbox>
-        </el-checkbox-group>
-
-        <el-radio-group v-model="radio" class="mb20" :disabled="true">
-          <el-radio style="width: 130px;" :label="1">导入后不做操作</el-radio>
-          <el-radio style="width: 130px;" :label="2">导入后申请审核</el-radio>
-          <el-radio style="width: 130px;" :label="3">导入后不审核</el-radio>
-        </el-radio-group>
-
-        <el-checkbox style="width: 130px;" :disabled="true" class="mb20" v-model="checkList2">导入排序</el-checkbox>
-      </div>
-
-      <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitFileForm">{{ $t('Common.Submit') }}</el-button>
-        <el-button @click="upload.open = false">{{ $t('Common.Cancel') }}</el-button>
-      </div>
+    <el-dialog title="信息导入" :visible.sync="importDialogShow" width="700px" append-to-body>
+      <importDialog @close='closeImportDialog'></importDialog>
     </el-dialog>
-    <!-- openShareSelector -->
+
+    <!-- 用户导入对话框 -->
+    <el-dialog title="信息导入" :visible.sync="importDialogShow" width="700px" append-to-body>
+      <importDialog @close='closeImportDialog'></importDialog>
+    </el-dialog>
+
+    <el-dialog title="信息呈送查看" :visible.sync="shareDialogVisible" width="400px" append-to-body>
+      <span v-html="htmlContent"></span>
+    </el-dialog>
+
     <!-- 栏目选择组件 -->
     <share-selector :open="openShareSelector" :type="shareType" :shareIds="share_ids" :cid="catalogId"
       @ok="handleShareSelectorOk" @close="handleShareSelectorClose"></share-selector>
@@ -375,18 +314,17 @@ import { getContentTypes } from "@/api/contentcore/catalog";
 import {
   getContentList, delContent, publishContent, createIndexes,
   copyContent, moveContent, setTopContent, cancelTopContent, sortContent,
-  offlineContent, archiveContent, toPublishContent, addContentAttribute, removeContentAttribute, toSubmitApprove, importTemplate, download
+  offlineContent, archiveContent, toPublishContent, addContentAttribute, removeContentAttribute, toSubmitApprove, submissionTrace
 } from "@/api/contentcore/content";
 import CMSCatalogSelector from "@/views/cms/contentcore/catalogSelector";
 import CMSContentSort from "@/views/cms/contentcore/contentSortDialog";
 import CMSProgress from '@/views/components/Progress';
-
 import shareSelector from "@/views/cms/contentcore/shareSelector";
 
-import { saveAs } from 'file-saver'
-import { blobValidate } from "@/utils/chestnut";
-import { getToken } from "@/utils/auth";
+import exportDialog from "@/views/cms/contentcore/exportDialog";
+import importDialog from "@/views/cms/contentcore/importDialog";
 
+import contentEditor from "@/views/cms/contentcore/contentEditor";
 
 export default {
   name: "CMSContentList",
@@ -394,7 +332,10 @@ export default {
     'cms-catalog-selector': CMSCatalogSelector,
     'cms-content-sort': CMSContentSort,
     'cms-progress': CMSProgress,
-    'share-selector': shareSelector
+    'share-selector': shareSelector,
+    exportDialog,
+    importDialog,
+    contentEditor
   },
   dicts: ['CMSContentStatus', 'CMSContentAttribute'],
   props: {
@@ -410,7 +351,6 @@ export default {
       loading: false,
       showSearch: false,
       contentTypeOptions: [],
-      // catalogId: this.cid,
       catalogId: this.$store.getters.catalogId,
       contentList: null,
       total: 0,
@@ -453,28 +393,10 @@ export default {
       openShareSelector: false,
       shareType: 0,
       share_ids: [],
-      upload: {
-        // 是否显示弹出层（用户导入）
-        open: false,
-        // 是否禁用上传
-        isUploading: false,
-        // 是否更新已经存在的用户数据
-        updateSupport: 0,
-        // 设置上传的请求头部
-        headers: { Authorization: "Bearer " + getToken() },
-        // 上传的地址
-        url: process.env.VUE_APP_BASE_API + "/cms/content/importData"
-      },
-      radio: undefined,
-      checkList: [],
-      checkList2: true,
-      exportShow: false,
-      exportForm: {
-        fileType: 3,
-        pageSizeBegin: 1,
-        pageSizeEnd: 10,
-      },
-      exportNumbers: true
+      exportDialogShow: false,
+      importDialogShow: false,
+      shareDialogVisible: false,
+      htmlContent: undefined,
     };
   },
   watch: {
@@ -487,14 +409,6 @@ export default {
         this.loadContentList();
       }
     },
-    'selectedRows'(newVal) {
-      if (newVal.length > 0) {
-        this.exportNumbers = false
-      } else {
-        this.exportNumbers = true
-
-      }
-    }
   },
   created() {
     this.changeTableHeight();
@@ -538,9 +452,10 @@ export default {
       this.multiple = !selection.length;
     },
     handleRowClick(currentRow) {
-      this.toggleAllCheckedRows();
-      this.$refs.tableContentList.toggleRowSelection(currentRow);
-      this.selectedRows.push(currentRow);
+      // this.toggleAllCheckedRows();
+      // this.$refs.tableContentList.toggleRowSelection(currentRow);
+      // this.selectedRows = []
+      // this.selectedRows.push(currentRow);
     },
     toggleAllCheckedRows() {
       this.selectedRows.forEach(row => {
@@ -573,70 +488,26 @@ export default {
 
     handleEdit(row) {
       // if (row.copyType < 2) {
-        this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId);
+      this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId);
       // }
     },
-    // 提交上传文件
-    submitFileForm() {
-      this.$refs.upload.submit();
+
+    closeExportDialog() {
+      this.exportDialogShow = false
     },
-    // 文件上传中处理
-    handleFileUploadProgress(event, file, fileList) {
-      this.upload.isUploading = true;
-    },
-    // 文件上传成功处理
-    handleFileSuccess(response, file, fileList) {
-      this.upload.open = false;
-      this.upload.isUploading = false;
-      this.$refs.upload.clearFiles();
+
+    closeImportDialog() {
+      this.importDialogShow = false
       this.loadContentList();
     },
-    importTemplate() {
-      this.download('cms/content/importTemplate', {
-      }, `calalog_template_${new Date().getTime()}.xlsx`)
-    },
+
     handleImport() {
-      this.upload.open = true;
+      this.importDialogShow = true;
     },
     handleExport() {
-      this.exportShow = true
+      this.exportDialogShow = true
     },
-    //提交导出
-    submitExport() {
-      let params = {
-        contentIds: this.selectedRows.map(row => row.contentId),
-        pageSizeBegin: this.exportForm.pageSizeBegin,
-        pageSizeEnd: this.exportForm.pageSizeEnd,
-        title: this.queryParams.title,
-        catalogId: this.catalogId
-      }
-      if (this.selectedRows.length > 0) {
-        if (params.contentIds.length > 0) {
-          params.pageSizeBegin = 0
-          params.pageSizeEnd = 0
-          params.title = ''
-          this.downloadExport(params)
-        }
-      } else {
-        params.contentIds = []
-        this.downloadExport(params)
-      }
-    },
-    //下载excel处理
-    downloadExport(params) {
-      download(params).then(async (data) => {
-        const isLogin = await blobValidate(data);
-        if (isLogin) {
-          saveAs(new Blob([data]), `信息导出_${new Date().getTime()}.xlsx`)
-          this.exportShow = false
-        } else {
-          const resText = await data.text();
-          const rspObj = JSON.parse(resText);
-          const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
-          Message.error(errMsg);
-        }
-      })
-    },
+
     handleShare(row) {
       this.share_ids = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId);
       this.shareType = 0
@@ -649,10 +520,21 @@ export default {
     handleShareSelectorClose() {
       this.openShareSelector = false
     },
+    handleRowShare(row) {
+      let type = row.copyType == 0 ? 1 : 0
+      submissionTrace({
+        contentId: row.contentId,
+        type: type
+      }).then(res => {
+        this.htmlContent = res.data
+        this.shareDialogVisible = true
+      })
+    },
     handleAccept() {
       this.shareType = 1
       this.openShareSelector = true
     },
+
     openEditor(catalogId, contentId, contentType, approveId = 0) {
       if (this.openEditorW) {
         let routeData = this.$router.resolve({
@@ -665,33 +547,47 @@ export default {
       }
 
     },
+
+
     handleDelete(row) {
-      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId);
+      let params = {
+        contentIds: row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId),
+        ope: 0
+      }
       this.$modal.confirm(this.$t("Common.ConfirmDelete")).then(function () {
-        return delContent(contentIds);
+        return delContent(params);
       }).then(() => {
-        this.loadContentList();
         this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'));
+        this.loadContentList();
       }).catch(function () { });
     },
     handlePublish(row) {
       const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId);
-      if (contentIds.length == 0) {
-        this.$modal.msgWarning(this.$t('CMS.Content.SelectRowFirst'));
-        return;
-      }
+      // if (contentIds.length == 0) {
+      //   this.$modal.msgWarning(this.$t('CMS.Content.SelectRowFirst'));
+      //   return;
+      // }
       let data = {
         contentIds,
         approveId: this.selectedRows[0].approveId
       }
-      this.$modal.loading("Loading...");
-      publishContent(data).then(response => {
-        this.$modal.closeLoading();
-        this.$modal.msgSuccess(this.$t('CMS.ContentCore.PublishSuccess'))
-        this.loadContentList();
-      }).catch(() => {
-        this.$modal.closeLoading();
-      });
+      let that = this
+      this.$modal.confirm(`您确定要发布这${contentIds.length}条记录吗`).then(function () {
+        publishContent(data).then(response => {
+          that.$modal.msgSuccess(that.$t('CMS.ContentCore.PublishSuccess'))
+          that.loadContentList();
+        })
+      })
+    },
+    handleOffline(row) {
+      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
+      let that = this
+      this.$modal.confirm(`您确定要撤稿这${contentIds.length}条记录吗`).then(function () {
+        offlineContent(contentIds).then(response => {
+          that.$modal.msgSuccess(that.$t('Common.OpSuccess'));
+          that.loadContentList();
+        })
+      })
     },
     // -------------------------------
     handlePreview(row) {
@@ -822,23 +718,18 @@ export default {
         this.loadContentList();
       });
     },
-    handleOffline(row) {
-      const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
-      offlineContent(contentIds).then(response => {
-        this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-        this.loadContentList();
-      });
-    },
+
     handleToPublish(row) {
       const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
-      toPublishContent(contentIds).then(response => {
-        this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'));
-        this.loadContentList();
-      });
+      this.$modal.confirm(`您确定要发布这${contentIds.length}条记录吗`).then(function () {
+        toPublishContent(contentIds).then(response => {
+          this.$modal.msgSuccess(this.$t('CMS.ContentCore.ToPublishSuccess'));
+          this.loadContentList();
+        });
+      })
     },
 
     handleApprove(row) {
-
       const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId);
       const approveIds = row.approveId ? [row.approveId] : this.selectedRows.map(item => item.approveId);
       let data = []
@@ -974,17 +865,11 @@ export default {
   margin-left: 2px;
 }
 
-
-:deep(input::-webkit-outer-spin-button),
-:deep(input::-webkit-inner-spin-button) {
-  -webkit-appearance: none !important;
-}
-
-:deep(.el-input input[type="number"]) {
-  -moz-appearance: textfield;
-}
-
-:deep(.el-input .el-input__inner) {
-  line-height: 1px !important;
+.svg-style {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 </style>

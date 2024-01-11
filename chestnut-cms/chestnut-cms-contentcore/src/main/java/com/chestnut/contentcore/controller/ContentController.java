@@ -100,6 +100,97 @@ public class ContentController extends BaseRestController {
     protected final Validator validator;
 
     /**
+     * 返回呈送来源
+     *
+     * @param
+     * @return
+     */
+    @GetMapping("/submissionTrace")
+    public R<?> submissionTrace(@RequestParam("contentId") Long contentId, @RequestParam("type") Integer type) {
+        // 创建一个StringBuilder对象来拼接最终的消息字符串
+        StringBuilder messageBuilder = new StringBuilder();
+        if (SubmissionTraceType.forwardOrSend == type) {
+            List<CmsContent> list = this.contentService.lambdaQuery()
+                    .eq(CmsContent::getCopyId, contentId)
+                    .list();
+            Set<Long> catalogLongs = new HashSet<>(); // 用于存储所有内容的祖籍栏目id
+            Set<Long> siteLongs = new HashSet<>(); // 用于存储所有内容的站点id
+            for (CmsContent content : list) {
+                String catalogAncestors = content.getCatalogAncestors();
+                String[] split = catalogAncestors.split(":");
+                Arrays.stream(split)
+                        .map(Long::parseLong)
+                        .forEach(catalogLongs::add); // 将栏目id添加到集合中
+                siteLongs.add(content.getSiteId()); // 将站点id添加到集合中
+            }
+
+            Map<Long, String> catalogListHashMap = this.catalogService.lambdaQuery()
+                    .in(CmsCatalog::getCatalogId, catalogLongs)
+                    .list()
+                    .stream()
+                    .collect(Collectors.toMap(CmsCatalog::getCatalogId, CmsCatalog::getName)); // 获取全部的栏目名字，并将其转换为Map
+            Map<Long, String> siteListHashMap = this.siteService.lambdaQuery()
+                    .in(CmsSite::getSiteId, siteLongs)
+                    .list()
+                    .stream()
+                    .collect(Collectors.toMap(CmsSite::getSiteId, CmsSite::getName)); // 获取全部的站点信息，并将其转换为Map
+            for (CmsContent content : list) {
+                String catalogAncestors = content.getCatalogAncestors();
+                String[] split = catalogAncestors.split(":");
+                StringBuilder magsBuilder = new StringBuilder(); // 用于拼接栏目路径
+                int lastIndex = split.length - 1; // 最后一个元素的索引位置
+                for (int i = 0; i < split.length; i++) {
+                    String catalogId = split[i];
+                    Long id = Long.parseLong(catalogId);
+                    String catalogName = catalogListHashMap.get(id);
+                    if (catalogName != null) {
+                        magsBuilder.append(catalogName);
+                        if (i != lastIndex) { // 如果不是最后一个元素，则添加斜杠
+                            magsBuilder.append("/");
+                        }
+                    }
+                }
+                String str = String.format("呈送<b>%s</b>至栏目：%s/%s</br>",
+                        ContentCopyType.IsType(content.getCopyType()),
+                        siteListHashMap.get(content.getSiteId()),
+                        magsBuilder.toString()); // 构建消息字符串
+                messageBuilder.append(str); // 将消息字符串添加到最终的消息中
+            }
+        } else {
+            CmsContent contentSon = this.contentService.getById(contentId);
+            CmsContent contentHost = this.contentService.getById(contentSon.getCopyId());
+            Set<Long> catalogLongs = Arrays.stream(contentHost.getCatalogAncestors().split(":"))
+                    .map(Long::parseLong)
+                    .collect(Collectors.toSet()); // 获取栏目id并存储为集合
+            Map<Long, String> catalogListHashMap = this.catalogService.lambdaQuery()
+                    .in(CmsCatalog::getCatalogId, catalogLongs)
+                    .list()
+                    .stream()
+                    .collect(Collectors.toMap(CmsCatalog::getCatalogId, CmsCatalog::getName)); // 获取全部的栏目名字，并将其转换为Map
+
+                String catalogAncestors = contentHost.getCatalogAncestors();
+                String[] split = catalogAncestors.split(":");
+                StringBuilder magsBuilder = new StringBuilder(); // 用于拼接栏目路径
+                int lastIndex = split.length - 1; // 最后一个元素的索引位置
+                for (int i = 0; i < split.length; i++) {
+                    String catalogId = split[i];
+                    Long id = Long.parseLong(catalogId);
+                    String catalogName = catalogListHashMap.get(id);
+                    if (catalogName != null) {
+                        magsBuilder.append(catalogName);
+                        if (i != lastIndex) { // 如果不是最后一个元素，则添加斜杠
+                            magsBuilder.append("/");
+                        }
+                    }
+                }
+
+            String str = String.format("来源于栏目：%s/%s</br>", this.siteService.getSite(contentHost.getSiteId()).getName(), magsBuilder); // 构建消息字符串
+            messageBuilder.append(str); // 将消息字符串添加到最终的消息中
+        }
+        return R.ok(messageBuilder.toString()); // 返回最终的消息字符串
+    }
+
+    /**
      * 导入内容
      */
     @RequestMapping("/importData")
@@ -183,8 +274,8 @@ public class ContentController extends BaseRestController {
                 .orderByDesc(CmsContent::getTopFlag).orderByDesc(CmsContent::getSortFlag)
                 .last("LIMIT " + pageSizeBegin + ", " + pageSizeEnd)
                 .list();
-
-        this.exportExcel(list, CmsContent.class, response);
+        List<CmsContent> records = list.stream().map(content -> ct.articleDetails(content)).toList();
+        this.exportExcel(records, CmsContent.class, response);
 
     }
 
@@ -203,6 +294,72 @@ public class ContentController extends BaseRestController {
         }
         PageRequest pr = getPageRequest();
         CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
+        boolean includeChild = IncludeChildContentPreference.getValue(StpAdminUtil.getLoginUser());
+        LambdaQueryChainWrapper<CmsContent> q = this.contentService.lambdaQuery()
+                .eq(CmsContent::getSiteId, site.getSiteId())
+                .eq(StringUtils.isNotEmpty(contentType), CmsContent::getContentType, contentType)
+                .like(StringUtils.isNotEmpty(title), CmsContent::getTitle, title)
+                .eq(StringUtils.isNotEmpty(status), CmsContent::getStatus, status);
+        if (includeChild) {
+            CmsCatalog catalog = this.catalogService.getCatalog(catalogId);
+            q.like(CmsContent::getCatalogAncestors, catalog.getAncestors());
+        } else {
+            q.eq(CmsContent::getCatalogId, catalogId);
+        }
+        if (pr.getSort().isSorted()) {
+            pr.getSort().forEach(order -> {
+                SFunction<CmsContent, ?> sfunc = CmsContent.getSFunction(order.getProperty());
+                if (Objects.nonNull(sfunc)) {
+                    q.orderBy(true, order.getDirection() == Direction.ASC, sfunc);
+                }
+            });
+        } else {
+            q.orderByDesc(CmsContent::getTopFlag).orderByDesc(CmsContent::getSortFlag);
+        }
+        Page<CmsContent> page = q.page(new Page<>(pr.getPageNumber(), pr.getPageSize(), true));
+        List<ListContentVO> list = new ArrayList<>();
+
+        page.getRecords().forEach(content -> {
+            ListContentVO vo = new ListContentVO();
+            BeanUtils.copyProperties(content, vo);
+            //处理是否显示呈送=======================begin===================
+            if (content.getCopyId() > 0l) {
+                //不是本体
+                vo.setSubmissionTrace(true);
+            } else {
+                //是本体查询有没有呈送痕迹
+                boolean hasSubmissionTrace = this.contentService.lambdaQuery()
+                        .eq(CmsContent::getCopyId, content.getContentId())
+                        .exists();
+                vo.setSubmissionTrace(hasSubmissionTrace);
+
+            }
+            //处理是否显示呈送=======================end===================
+            vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(content.getLogo()));
+            vo.setFileSrc(InternalUrlUtils.getActualPreviewUrl(content.getFile()));
+            vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
+            vo.setInternalUrl(InternalUrlUtils.getInternalUrl(InternalDataType_Content.ID, content.getContentId()));
+            list.add(vo);
+        });
+        return this.bindDataTable(list, (int) page.getTotal());
+    }
+
+    /**
+     * 内容列表
+     */
+    @GetMapping("/pullListData")
+    public R<?> pullListData(@RequestParam(name = "catalogId", required = false) Long catalogId,
+                             @RequestParam(name = "siteId", required = false) Long siteId,
+                             @RequestParam(name = "title", required = false, defaultValue = "") String title,
+                             @RequestParam(name = "contentType", required = false, defaultValue = "") String contentType,
+                             @RequestParam(name = "status", required = false) String status) {
+        LoginUser loginUser = StpAdminUtil.getLoginUser();
+        if (!IdUtils.validate(catalogId)
+                || !loginUser.hasPermission(CatalogPrivItem.View.getPermissionKey(catalogId))) {
+            return this.bindDataTable(List.of());
+        }
+        PageRequest pr = getPageRequest();
+        CmsSite site = this.siteService.getSite(siteId);
         boolean includeChild = IncludeChildContentPreference.getValue(StpAdminUtil.getLoginUser());
         LambdaQueryChainWrapper<CmsContent> q = this.contentService.lambdaQuery()
                 .eq(CmsContent::getSiteId, site.getSiteId())
@@ -281,22 +438,37 @@ public class ContentController extends BaseRestController {
         IContentType ct = ContentCoreUtils.getContentType(contentType);
         IContent<?> content = ct.readRequest(request);
         content.setOperator(StpAdminUtil.getLoginUser());
-        //当前信息为引用或链接内容时不可编辑
-        if (content.getContentEntity().getCopyType() != null && ContentCopyType.IsQuote(content.getContentEntity().getCopyType()) || ContentCopyType.IsLinkd(content.getContentEntity().getCopyType())) {
+        //当前信息为链接内容时不可编辑
+        if (content.getContentEntity().getCopyType() != null && ContentCopyType.IsLinkd(content.getContentEntity().getCopyType())) {
             return R.fail("当前信息不可编辑");
         }
         //权限校验
         PermissionUtils.checkPermission(CatalogPrivItem.EditContent.getPermissionKey(content.getCatalogId()),
                 content.getOperator());
         AsyncTask task = this.contentService.saveContent(content);
+
         return R.ok(Map.of("taskId", task.getTaskId()));
     }
 
     @Log(title = "删除内容", businessType = BusinessType.DELETE)
     @DeleteMapping
     public R<?> deleteContent(@RequestBody @Validated ContentDeleteDTO dto) {
+        //删除之前先下线被引用和链接的内容
+        ArrayList<Long> offlineContentIds = new ArrayList<>();
+        offlineContentIds.addAll(dto.getContentIds());
+        List<CmsContent> list = this.contentService.lambdaQuery()
+                .in(CmsContent::getCopyId, offlineContentIds)
+                .in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
+                .list();
+        List<Long> offlineList = list.stream().map(CmsContent::getContentId).toList();
+        if (!offlineList.isEmpty()) {
+            offlineContentIds.addAll(offlineList);
+        }
+        //同步下线所有的子体
+        this.contentService.offline(offlineContentIds, StpAdminUtil.getLoginUser());
         dto.setOperator(StpAdminUtil.getLoginUser());
         this.contentService.deleteContents(dto);
+
         return R.ok();
     }
 
@@ -363,7 +535,6 @@ public class ContentController extends BaseRestController {
             }
         }
 
-
         dto.setOperator(StpAdminUtil.getLoginUser());
         ArrayList<Long> pulling = this.contentService.pulling(dto);
         if (!pulling.isEmpty()) {
@@ -402,6 +573,10 @@ public class ContentController extends BaseRestController {
         }
         //获取到所有的目标栏目
         List<CmsCatalog> list = catalogService.lambdaQuery().in(CmsCatalog::getCatalogId, longs).list();
+        if (list.isEmpty()) {
+            return R.fail("请选择目标站点");
+
+        }
         //获取当前站点信息
         CmsCatalog byId = catalogService.getById(dto.getSourceCatalogId());
         for (CmsCatalog cmsCatalog : list) {
@@ -410,9 +585,9 @@ public class ContentController extends BaseRestController {
                 List<CmsCopyAuth> cmsCopyAuths = cmsCopyAuthService.lambdaQuery()
                         .eq(CmsCopyAuth::getShareAndAcceptType, ShareAndAcceptType.ACCEPT.getValue())
                         .eq(CmsCopyAuth::getEnabledFlag, Status.ENABLE.getValue())
-                        //当前内容呈送 查看目標站点有没有接收當前栏目
-                        .eq(CmsCopyAuth::getTargetSiteId, cmsCatalog.getSiteId())
-                        .eq(CmsCopyAuth::getSourceCatalogId, byId.getCatalogId())
+                        //当前内容呈送 查看目標栏目有没有接收當前站点
+                        .eq(CmsCopyAuth::getSourceCatalogId, cmsCatalog.getCatalogId())
+                        .eq(CmsCopyAuth::getTargetSiteId, byId.getSiteId())
                         .list();
                 if (cmsCopyAuths.isEmpty()) {
                     return R.fail("该站点没有对本栏目开放接受权限");
@@ -496,6 +671,21 @@ public class ContentController extends BaseRestController {
             }
         });
         this.contentService.offline(contentIds, StpAdminUtil.getLoginUser());
+        List<CmsContent> list = this.contentService.lambdaQuery()
+                .in(CmsContent::getCopyId, contentIds)
+                .in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
+                .list();
+        List<Long> offlineList = list.stream().map(CmsContent::getContentId).toList();
+        //同步下线所有的子体
+        if (!offlineList.isEmpty()) {
+            this.contentService.offline(offlineList, StpAdminUtil.getLoginUser());
+        }
+        //获取所有链接子体并删除
+        List<Long> listLink = list.stream().filter(c -> c.getCopyType().equals(ContentCopyType.Linkd)).map(CmsContent::getContentId).toList();
+        if (!listLink.isEmpty()) {
+            this.contentService.deleteContentsByIds(listLink);
+        }
+
         return R.ok();
     }
 

@@ -95,10 +95,10 @@ export default {
             this.params.ids = selected_data
         },
         handleOk() {
-
             this.params.ids = this.transfer_value
             adddShare(this.params).then((res) => {
                 if (res.code == 200) {
+                    this.$modal.msgSuccess(res.msg);
                     this.$emit("ok");
                 }
             })
@@ -109,7 +109,7 @@ export default {
     }
 };
 </script>
-<style lang="scss">
+<style lang="scss" scoped>
 .share-dialog {
     .el-transfer-panel__body {
         height: 430px;

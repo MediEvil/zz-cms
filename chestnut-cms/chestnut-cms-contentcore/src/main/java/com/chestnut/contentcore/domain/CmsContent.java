@@ -422,6 +422,8 @@ public class CmsContent extends BaseEntityWithLogicDelete {
     @ExcelIgnore
     private String[] publishPipe;
 
+
+
     /**
      * 发布通道属性
      */

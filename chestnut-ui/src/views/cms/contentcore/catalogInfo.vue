@@ -148,13 +148,13 @@
           <el-tab-pane v-for="pp in this.form_info.publishPipeDatas" :key="pp.pipeCode" :command="pp" :name="pp.pipeCode"
             :label="pp.pipeName">
             <el-form-item :label="$t('CMS.Catalog.IndexTemplate')" prop="indexTemplate">
-              <el-input v-model="pp.props.indexTemplate">
+              <el-input v-model="pp.props.indexTemplate" style="width: 360px;">
                 <el-button slot="append" type="primary" @click="handleSelectTemplate('indexTemplate')">{{
                   $t("Common.Select") }}</el-button>
               </el-input>
             </el-form-item>
             <el-form-item :label="$t('CMS.Catalog.ListTemplate')" prop="listTemplate">
-              <el-input v-model="pp.props.listTemplate">
+              <el-input v-model="pp.props.listTemplate" style="width: 360px;">
                 <el-button slot="append" type="primary" @click="handleSelectTemplate('listTemplate')">{{
                   $t("Common.Select") }}</el-button>
               </el-input>
@@ -163,7 +163,7 @@
             </el-form-item>
             <el-form-item v-for="ct of contentTypes" :key="ct.id" :command="ct"
               :label="ct.name + $t('CMS.Catalog.DetailTemplate')" :prop="`detailTemplate_${ct.id}`">
-              <el-input v-model="pp.props[`detailTemplate_${ct.id}`]">
+              <el-input v-model="pp.props[`detailTemplate_${ct.id}`]" style="width: 360px;">
                 <el-button slot="append" type="primary" @click="handleSelectTemplate(`detailTemplate_${ct.id}`)">{{
                   $t("Common.Select") }}</el-button>
               </el-input>
@@ -172,7 +172,7 @@
                 }}</el-button>
             </el-form-item>
             <el-form-item :label="$t('CMS.Catalog.ContentExTemplate')" prop="contentExTemplate">
-              <el-input v-model="pp.props.contentExTemplate">
+              <el-input v-model="pp.props.contentExTemplate" style="width: 360px;">
                 <el-button slot="append" type="primary" @click="handleSelectTemplate('contentExTemplate')">{{
                   $t("Common.Select") }}</el-button>
               </el-input>
@@ -353,9 +353,10 @@ export default {
       }
     },
     'form_info.informationDisclosureFlag': function (val) {
+      console.log(val);
       if (val == 'Y') {
         this.indexRule = true
-        this.form_info.indexCode = 0
+        this.$set(this.form_info, 'indexCode', 0)
       } else {
         this.indexRule = false
         delete this.form_info.indexCode
@@ -572,17 +573,22 @@ export default {
   }
 };
 </script>
-<style  lang="scss">
+<style scoped lang="scss">
 .el-form-item {
   margin-bottom: 18px;
   width: 700px;
 }
 
-.el-input,
-.el-select,
-.el-textarea {
-  width: 330px;
+.catalog-info-container {
+
+  .el-input,
+  .el-select,
+  .el-textarea {
+    width: 330px;
+  }
+
 }
+
 
 .el-card {
   margin-bottom: 10px;

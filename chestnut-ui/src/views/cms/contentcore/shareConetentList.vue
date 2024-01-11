@@ -36,7 +36,7 @@
             <el-button icon="el-icon-plus" size="mini" class="ml10" @click="showSearch = !showSearch">高级搜索</el-button>
         </div>
 
-        <el-button type="primary" size="mini" icon="el-icon-check" @click="handleSubmit">选择</el-button>
+        <el-button type="primary" class="mb12" size="mini" icon="el-icon-check" @click="handleSubmit">选择</el-button>
 
         <el-table v-loading="loading" ref="shareContentList" size="small" :data="contentList" :height="tableHeight"
             :max-height="tableMaxHeight" @row-click="handleRowClick" @selection-change="handleSelectionChange">
@@ -70,13 +70,18 @@
     </div>
 </template>
 <script>
-import { getContentList } from "@/api/contentcore/content";
+import { pullListData } from "@/api/contentcore/content";
 
 export default {
     name: "shareConetentList",
     dicts: ['CMSContentStatus', 'CMSContentAttribute'],
     props: {
         contentListId: {
+            type: String,
+            default: undefined,
+            required: false,
+        },
+        siteId: {
             type: String,
             default: undefined,
             required: false,
@@ -103,25 +108,33 @@ export default {
                 beginTime: undefined,
                 endTime: undefined,
                 sorts: '',
-                contentIds: []
+                contentIds: [],
+                siteId: ''
             },
             dateRange: [],
             contentTypeOptions: [],
-
-
         };
     },
     watch: {
         contentListId(newVal) {
-            console.log(newVal);
             this.queryParams.catalogId = newVal
             this.loadContentList()
+        },
+        siteId: {
+            handler(newVal, oldVal) {
+                if (newVal) {
+                    this.queryParams.siteId = newVal
+                } else {
+                    this.queryParams.siteId = oldVal
+                }
+            },
+            immediate: true
         }
     },
     methods: {
         loadContentList() {
             this.loading = true;
-            getContentList(this.queryParams).then(response => {
+            pullListData(this.queryParams).then(response => {
                 this.contentList = response.data.rows;
                 this.total = parseInt(response.data.total);
                 this.loading = false;
@@ -133,9 +146,10 @@ export default {
             this.multiple = !selection.length;
         },
         handleRowClick(currentRow) {
-            this.toggleAllCheckedRows();
-            this.$refs.shareContentList.toggleRowSelection(currentRow);
-            this.selectedRows.push(currentRow);
+            // this.toggleAllCheckedRows();
+            // this.$refs.shareContentList.toggleRowSelection(currentRow);
+            // this.selectedRows = []
+            // this.selectedRows.push(currentRow);
         },
         toggleAllCheckedRows() {
             this.selectedRows.forEach(row => {
@@ -150,6 +164,13 @@ export default {
         handleSubmit() {
             let contentIds = this.selectedRows.map(row => row.contentId);
             this.$emit("ok", contentIds);
+        },
+        reset() {
+            this.contentList = []
+            this.showSearch = false
+            this.total = 0
+            this.selectedRows = []
+            this.queryParams.pageNum = 1
         }
     }
 };

@@ -53,4 +53,8 @@ public class CopyContentDTO extends BaseDTO {
 	 * 目标栏目IDs
 	 */
 	public List<Long> catalogId;
+	/**
+	 * 是否是同步属性添加
+	 */
+	public boolean isSynchronous;
 }

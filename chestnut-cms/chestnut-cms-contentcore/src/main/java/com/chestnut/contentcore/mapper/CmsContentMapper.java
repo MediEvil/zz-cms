@@ -111,7 +111,22 @@ public interface CmsContentMapper extends BaseMapper<CmsContent> {
 			</script>
 			""")
 	Long deleteByIdsIgnoreLogicDel(@Param("contentIds") List<Long> contentIds);
-
+	/**
+	 * 物理删除内容
+	 *
+	 * @param backIds
+	 * @return
+	 */
+	@Delete("""
+			<script>
+			DELETE FROM cms_content WHERE content_id in (
+			<foreach item="contentId" collection="backIds" separator=",">
+			#{contentId}
+			</foreach>
+			)
+			</script>
+			""")
+	Long deleteContentsByIds(@Param("backIds") List<Long> backIds);
 	@Delete("DELETE FROM cms_content WHERE copy_id = #{contentId}")
 	Long deleteByIdIgnoreLogicDel(@Param("contentId") Long contentId);
 
@@ -120,7 +135,7 @@ public interface CmsContentMapper extends BaseMapper<CmsContent> {
 	 *
 	 * @param contentId
 	 */
-	@Delete("DELETE FROM cms_content WHERE copy_id = #{contentId} AND copy_type > " + ContentCopyType.Independency)
+	@Delete("DELETE FROM cms_content WHERE copy_id = #{contentId} AND copy_type > " + ContentCopyType.Quote)
 	Long deleteMappingIgnoreLogicDel(@Param("contentId") Long contentId);
 
 	/**

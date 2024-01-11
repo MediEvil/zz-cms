@@ -6,7 +6,10 @@ import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsSite;
 
+import java.util.List;
+
 public class ContentUtils {
+
 
     /**
      * 获取内容扩展模板静态化相对站点路径

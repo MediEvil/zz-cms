@@ -45,7 +45,10 @@ export default {
         },
         activeSubMenu() {
             const route = this.$route;
-            const { path } = route;
+            let { path } = route;
+            if (path == '/index') {
+                path = '/information/information/management'
+            }
             // if set path, the sidebar will highlight the path you set
             return [{
                 index: path

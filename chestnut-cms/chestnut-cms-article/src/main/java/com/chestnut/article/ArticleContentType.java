@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.chestnut.contentcore.enums.ContentCopyType;
+import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import jakarta.servlet.ServletInputStream;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
@@ -89,13 +91,11 @@ public class ArticleContentType implements IContentType {
      */
     @Override
     public IContent<?> importReadRequest(CmsContent Content) throws IOException {
-
         //内容详情
         CmsArticleDetail extendEntity = new CmsArticleDetail();
         extendEntity.setContentId(Content.getContentId());
         extendEntity.setSiteId(Content.getSiteId());
         extendEntity.setContentHtml(Content.getContent());
-
         ArticleContent content = new ArticleContent();
         content.setContentEntity(Content);
         content.setExtendEntity(extendEntity);
@@ -110,8 +110,20 @@ public class ArticleContentType implements IContentType {
             contentEntity = this.contentMapper.selectById(dto.getContentId());
             Assert.notNull(contentEntity,
                     () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", dto.getContentId()));
+                if (ContentCopyType.IsQuote(Integer.valueOf(contentEntity.getCopyType()))) {
+                    //如果是引用的信息
+                    contentEntity = this.contentMapper.selectById(contentEntity.getCopyId());
+                    Assert.notNull(contentEntity,
+                            () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", dto.getContentId()));
+                    contentEntity.setStatus(ContentStatus.EDITING);
+                    dto.setContentId(contentEntity.getContentId());
+                    dto.setCatalogId(contentEntity.getCatalogId());
+
+                }
+
         } else {
             contentEntity = new CmsContent();
+
         }
         BeanUtils.copyProperties(dto, contentEntity);
         CmsCatalog catalog = this.catalogService.getCatalog(dto.getCatalogId());
@@ -123,10 +135,8 @@ public class ArticleContentType implements IContentType {
             publishPipProps.put(prop.getPipeCode(), prop.getProps());
         });
         contentEntity.setPublishPipeProps(publishPipProps);
-
         CmsArticleDetail extendEntity = new CmsArticleDetail();
         BeanUtils.copyProperties(dto, extendEntity);
-
         ArticleContent content = new ArticleContent();
         content.setContentEntity(contentEntity);
         content.setExtendEntity(extendEntity);
@@ -148,7 +158,10 @@ public class ArticleContentType implements IContentType {
     public CmsContent articleDetails(CmsContent cmsContent) {
 
         CmsArticleDetail cmsArticleDetail = articleMapper.selectById(cmsContent.getContentId());
-        cmsContent.setContent(cmsArticleDetail.getContentHtml());
+        if(cmsArticleDetail!=null){
+            cmsContent.setContent(cmsArticleDetail.getContentHtml());
+        }
+
         return cmsContent;
     }
     /**
@@ -176,9 +189,14 @@ public class ArticleContentType implements IContentType {
         if (IdUtils.validate(contentId)) {
             CmsContent contentEntity = this.contentMapper.selectById(contentId);
             Assert.notNull(contentEntity, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", contentId));
-
+            //如果当前修改的信息为引用或者是链接那就返回给前端主体的内容详情
+            boolean flag = ContentCopyType.IsLinkd(Integer.valueOf(contentEntity.getCopyType()));
             CmsArticleDetail extendEntity = this.articleMapper.selectById(contentId);
+            CmsArticleDetail cmsArticleDetail = this.articleMapper.selectById(contentEntity.getCopyId());
             vo = ArticleVO.newInstance(contentEntity, extendEntity);
+            if(flag){
+                vo.setContentHtml(cmsArticleDetail.getContentHtml());
+            }
             vo.setInformationDisclosureFlag(contentEntity.getInformationDisclosureFlag());
             if (StringUtils.isNotEmpty(vo.getLogo())) {
                 vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(vo.getLogo()));

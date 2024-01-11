@@ -3,16 +3,16 @@
     <el-dialog :title="title" :visible.sync="visible" width="1000px" :close-on-click-modal="false" append-to-body
       class="share-selector" style="padding: 10px 20px;">
 
-      <div class="flex">
-        <div class="label">范围：</div>
-        <el-select v-model="selected_site" placeholder="请选择" @change="handleChange">
+      <div class="share-flex">
+        <div class="share-label">范围：</div>
+        <el-select v-model="selected_site" placeholder="请选择" @change="handleChange" :popper-append-to-body="false">
           <el-option v-for="item in siteOptions" :key="item.value" :label="item.label" :value="item.value">
           </el-option>
         </el-select>
       </div>
 
-      <div class="flex">
-        <div class="label">方式
+      <div class="share-flex">
+        <div class="share-label">方式
           <el-popover placement="bottom" width="400" v-model="tipShow">
             <p style="font-weight: 700;">信息呈送</p>
             <p>信息链接：仅提取基本属性，不产生文章页，访问时跳转到源信息页面</p>
@@ -38,7 +38,8 @@
           <el-tree :data="catalogOptions" :props="defaultProps" :filter-node-method="filterNode" v-loading="loading"
             node-key="id" ref="tree" :expand-on-click-node="false" :highlight-current="true">
             <template #default="{ node, data }">
-              <button :disabled="node.disabled" class="button" @click="handleNodeClick(data)">{{ node.label }}</button>
+              <button :disabled="node.disabled" class="tree-button" @click="handleNodeClick(data)">{{ node.label
+              }}</button>
             </template>
           </el-tree>
         </el-scrollbar>
@@ -70,7 +71,8 @@
         </el-scrollbar>
 
         <el-scrollbar v-else style="height: 400px;width: 70%;margin-left: 20px;">
-          <shareConetentList :contentListId="contentListId" @ok="handleOk"></shareConetentList>
+          <shareConetentList :contentListId="contentListId" :siteId='selected_site' @ok="handleOk"
+            ref="shareConetentList"></shareConetentList>
         </el-scrollbar>
 
       </div>
@@ -98,11 +100,6 @@ export default {
       type: Boolean,
       default: false,
       required: true
-    },
-    checkStrictly: {
-      type: Boolean,
-      default: true,
-      required: false
     },
     type: {
       type: Number,
@@ -173,6 +170,10 @@ export default {
   },
   methods: {
     getSiteList() {
+      this.selected_link = []
+      this.selecte_cite = []
+      this.selected_main = []
+      this.filter_array = []
       listSite().then(res => {
         this.siteOptions = []
         res.data.rows.map(item => {
@@ -180,9 +181,11 @@ export default {
             value: item.siteId,
             label: item.name
           })
+          if (item.siteId == this.$cache.local.get("CurrentSite")) {
+            this.selected_site = item.siteId
+          }
         })
-        this.selected_site = this.siteOptions[0].value
-        this.loadCatalogTreeData(this.siteOptions[0].value)
+        this.loadCatalogTreeData(this.$cache.local.get("CurrentSite"))
       })
     },
 
@@ -325,9 +328,16 @@ export default {
             catalogIds: ids
           })
         }
-        submitShare(params).then((res) => {
-          this.$emit("ok");
-        })
+
+        if (params.catalogIdList.length > 0) {
+          submitShare(params).then((res) => {
+            this.$modal.msgSuccess(res.msg);
+            this.$emit("ok");
+          })
+        } else {
+          this.$modal.msgError('请选择需要呈送的栏目')
+        }
+
       } else {
         let params = {}
         //最左侧的树状图ID
@@ -342,35 +352,48 @@ export default {
         // 选中的目标站点
         params.targetSiteIds = [this.selected_site]
         submitAccept(params).then((res) => {
+          this.$modal.msgSuccess(res.msg);
           this.$emit("ok");
         })
       }
     },
     handleCancel() {
+      //重置组件shareConetentList
+      if (this.type == 1) {
+        this.$refs.shareConetentList.reset()
+      }
       this.$emit("close");
     },
   }
 };
 </script>
-<style scoped>
-.button {
+<style lang="scss" >
+// 下拉框显示不全解决方案
+.el-scrollbar {
+  .el-scrollbar__wrap {
+    padding-bottom: 12px !important;
+  }
+}
+</style>
+<style scoped lang="scss">
+.tree-button {
   border: 0;
   background: 0;
   color: #606266;
 
 }
 
-.button[disabled] {
+.tree-button[disabled] {
   color: rgb(177, 171, 171) !important;
 }
 
-.flex {
+.share-flex {
   display: flex;
   align-items: center;
   margin-bottom: 20px;
   height: 30px;
 
-  .label {
+  .share-label {
     width: 60px;
     color: #6A6A6A;
   }

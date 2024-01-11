@@ -621,9 +621,9 @@ export default {
         },
 
         handleRowClick(currentRow) {
-            this.toggleAllCheckedRows();
-            this.$refs.tableContentList.toggleRowSelection(currentRow);
-            this.selectedRows.push(currentRow);
+            // this.toggleAllCheckedRows();
+            // this.$refs.tableContentList.toggleRowSelection(currentRow);
+            // this.selectedRows.push(currentRow);
         },
         toggleAllCheckedRows() {
             this.selectedRows.forEach(row => {

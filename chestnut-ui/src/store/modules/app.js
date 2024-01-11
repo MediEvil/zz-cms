@@ -12,11 +12,11 @@ const state = {
 
 const mutations = {
   TOGGLE_SIDEBAR: state => {
-    if (state.sidebar.hide) {
-      return false;
-    }
-    state.sidebar.opened = !state.sidebar.opened
-    state.sidebar.withoutAnimation = false
+    // if (state.sidebar.hide) {
+    //   return false;
+    // }
+    // state.sidebar.opened = !state.sidebar.opened
+    // state.sidebar.withoutAnimation = false
     Cookies.set('sidebarStatus', 1)
     // if (state.sidebar.opened) {
     //   Cookies.set('sidebarStatus', 1)
@@ -47,7 +47,7 @@ const actions = {
     commit('TOGGLE_SIDEBAR')
   },
   closeSideBar({ commit }, { withoutAnimation }) {
-    commit('CLOSE_SIDEBAR', withoutAnimation)
+    // commit('CLOSE_SIDEBAR', withoutAnimation)
   },
   toggleDevice({ commit }, device) {
     commit('TOGGLE_DEVICE', device)
@@ -56,7 +56,7 @@ const actions = {
     commit('SET_SIZE', size)
   },
   toggleSideBarHide({ commit }, status) {
-    commit('SET_SIDEBAR_HIDE', status)
+    // commit('SET_SIDEBAR_HIDE', status)
   }
 }
 

@@ -60,6 +60,7 @@
             v-model="form_extend.PublishedContentEdit"
             :active-text="$t('Common.Yes')"
             :inactive-text="$t('Common.No')"
+            :disabled="true"
             active-value="Y"
             inactive-value="N">
           </el-switch>

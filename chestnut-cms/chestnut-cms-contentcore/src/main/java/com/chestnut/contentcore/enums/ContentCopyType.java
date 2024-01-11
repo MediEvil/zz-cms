@@ -7,6 +7,10 @@ import java.util.Objects;
  *
  */
 public class ContentCopyType {
+	/**
+	 * 默认实体无复制单独本体
+	 */
+	public static final int Entity = 0;
 
 	/**
 	 * 独立复制，完整拷贝内容所有信息，拷贝的内容变更与源内容无关，仅仅记录来源
@@ -25,7 +29,15 @@ public class ContentCopyType {
 	 * 链接，仅拷贝标题，拷贝的标题变更跟随源内容，不可更改 发布时引用本体链接
 	 */
 	public static final int Linkd = 4;
-
+	/**
+	 * 是否独立复制内容
+	 *
+	 * @param v
+	 * @return
+	 */
+	public static boolean isEntity(Integer v) {
+		return Objects.nonNull(v) && v.intValue() == Entity;
+	}
 	/**
 	 * 是否独立复制内容
 	 * 
@@ -62,5 +74,23 @@ public class ContentCopyType {
 	 */
 	public static boolean IsLinkd(Integer v) {
 		return Objects.nonNull(v) && v.intValue() == Linkd;
+	}
+
+	/**
+	 * 引用类型
+	 * @param v
+	 * @return
+	 */
+	public static String IsType(Integer v) {
+		if(isIndependency(v)){
+			return "实体";
+		}
+		if(IsQuote(v)){
+			return "引用";
+		}
+		if(IsLinkd(v)){
+			return "链接";
+		}
+		return "";
 	}
 }

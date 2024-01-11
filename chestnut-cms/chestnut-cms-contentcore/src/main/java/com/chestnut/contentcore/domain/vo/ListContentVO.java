@@ -9,7 +9,10 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ListContentVO {
-
+	/**
+	 * 呈送痕迹
+	 */
+	private boolean submissionTrace;
 	/*
 	 * 内容ID
 	 */

@@ -39,6 +39,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -105,20 +106,52 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
             IContentType contentType = ContentCoreUtils.getContentType(xContent.getContentType());
             IContent<?> content = contentType.loadContent(xContent);
+            //先查出来被引用和被链接的
+            List<CmsContent> list = this.lambdaQuery()
+                    .eq(CmsContent::getCopyId, contentId)
+                    .in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
+                    .list();
+            //过滤出链接的内容
+            List<Long> listLinkd = list.stream().filter(c -> c.getCopyType().equals(ContentCopyType.Linkd)).map(CmsContent::getContentId).toList();
+            //过滤出引用的内容
+            List<CmsContent> listQuote = list.stream().filter(c -> c.getCopyType().equals(ContentCopyType.Quote)).toList();
+            this.deleteContentsByIds(listLinkd);
             //根据传入的ope参数，去判断进行逻辑删除，还是物理删除
             if (dto.getOpe().equals(ContentDeleteOpe.LOGICAL.getValue())) {
+                //逻辑删除
                 content.setOperator(dto.getOperator());
                 content.delete();
+                //查看有没有被引用或者链接
+                if (!listQuote.isEmpty()) {
+                    //过滤出引用的内容
+                    for (CmsContent cmsContent : listQuote) {
+                        //统一删除引用
+                        IContent<?> iContent = contentType.loadContent(cmsContent);
+                        iContent.setOperator(dto.getOperator());
+                        iContent.delete();
+                    }
+                }
             } else {
+                //物理删除
                 contentType.deleteBackups(contentId);
                 this.contentMapper.deleteByIdIgnoreLogicDel(contentId);
+                if (!listQuote.isEmpty()) {
+                    for (CmsContent cmsContent : listQuote) {
+                        //统一删除引用
+                        contentType.deleteBackups(cmsContent.getContentId());
+                        this.contentMapper.deleteByIdIgnoreLogicDel(cmsContent.getContentId());
+                    }
+                }
             }
             applicationContext.publishEvent(new AfterContentDeleteEvent(this, content));
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
+    public void deleteReference(LoginUser operator) {
+
+    }
+
     public void recoverContents(List<Long> backupIds, LoginUser operator) {
         List<CmsContent> backupContents = this.contentMapper.selectByIdsWithLogicDel(backupIds);
         for (CmsContent backupContent : backupContents) {
@@ -128,6 +161,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             this.contentMapper.recoverById(backupContent.getContentId());
         }
     }
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -215,14 +249,21 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         this.updateById(content);
     }
 
+    @Override
+    public void deleteContentsByIds(List<Long> backIds) {
+        if (!backIds.isEmpty()) {
+            this.contentMapper.deleteContentsByIds(backIds);
+        }
+
+    }
+
     /**
-     *
      * @param contentId 内容ID
      * @param catalogId 当前栏目Id
      * @param loginUser 当前登录对象
      */
     @Override
-    public void synchronousAddition(Long contentId, Long catalogId, LoginUser loginUser)  {
+    public void synchronousAddition(Long contentId, Long catalogId, LoginUser loginUser) {
         ArrayList<Long> contIds = new ArrayList<>();
         contIds.add(contentId);
         // 查找当前栏目是否绑定审核流程
@@ -232,30 +273,29 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             if (one != null) {
                 // 有审核流程
                 if (catalogById.getSyncType().equals(CatalogSyncType.WHEN_ADD.getValue())) {
-                    // 并且录入后 同步先同步呈送的再同步接收的
-                    handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(), contIds, loginUser);
-                    handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds, loginUser);
+                    // 并且录入后 同步先同步呈送的再同步接收的 新增排除链接
+                    handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(), contIds, loginUser, CatalogSyncType.WHEN_ADD.getValue());
+                    handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds, loginUser, CatalogSyncType.WHEN_ADD.getValue());
                 }
             } else {
                 // 没有审核流程直接同步同步先同步呈送的再同步接收的
-                handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(), contIds, loginUser);
-                handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds, loginUser);
+                handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(), contIds, loginUser, CatalogSyncType.DURING_REVIEW.getValue());
+                handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds, loginUser, CatalogSyncType.DURING_REVIEW.getValue());
             }
         } catch (TemplateException | IOException e) {
-            logger.error(e.getMessage(),e);
+            logger.error(e.getMessage(), e);
         }
 
     }
 
-    private void handleSynchronous(Long catalogId, String synchronousType, List<Long> contIds, LoginUser loginUser) throws TemplateException, IOException {
+    public void handleSynchronous(Long catalogId, String synchronousType, List<Long> contIds, LoginUser loginUser, String isAdd) throws TemplateException, IOException {
         //查询有没有当前站点的同步属性记录
-        List<CmsSynchronous> targetSynchronous = targetIds(catalogId, synchronousType);
+        List<CmsSynchronous> targetSynchronous = targetIds(catalogId, synchronousType, isAdd);
         if (!targetSynchronous.isEmpty()) {
             CopyContentDTO copyContentDTO = new CopyContentDTO();
             ArrayList<CopyContentCatalogDTO> copyContentCatalogDTOS = new ArrayList<>();
             for (CmsSynchronous synchronous : targetSynchronous) {
                 ArrayList<Long> catalogIds = new ArrayList<>();
-
                 CopyContentCatalogDTO copyContentCatalogDTO = new CopyContentCatalogDTO();
                 if (synchronousType.equals(SynchronousModeType.FORWARD_OR_SEND.getValue())) {
                     catalogIds.add(synchronous.getTargetCatalogId());
@@ -269,6 +309,9 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             copyContentDTO.setOperator(loginUser);
             copyContentDTO.setCatalogIdList(copyContentCatalogDTOS);
             copyContentDTO.setContentIds(contIds);
+            if(!isAdd.equals(CatalogSyncType.WHEN_ADD.getValue())){
+                copyContentDTO.setSynchronous(true);
+            }
             ArrayList<Long> pulling = this.pulling(copyContentDTO);
             if (!pulling.isEmpty()) {
                 this.publishService.publishContent(pulling, loginUser);
@@ -278,10 +321,11 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
     }
 
 
-    public List<CmsSynchronous> targetIds(Long catalogId, String type) {
+    public List<CmsSynchronous> targetIds(Long catalogId, String type, String isAdd) {
         return cmsSynchronousService.lambdaQuery()
                 .eq(CmsSynchronous::getEnabledFlag, Status.ENABLE.getValue())
                 .eq(CmsSynchronous::getSynchronousMode, type)
+                .in(isAdd.equals(CatalogSyncType.WHEN_ADD.getValue()), CmsSynchronous::getSynchronousType, String.valueOf(ContentCopyType.Quote), String.valueOf(ContentCopyType.Independency))
                 .eq(type.equals(SynchronousModeType.FORWARD_OR_SEND.getValue()), CmsSynchronous::getSourceCatalogId, catalogId)
                 .eq(type.equals(SynchronousModeType.OBTAIN.getValue()), CmsSynchronous::getTargetCatalogId, catalogId)
                 .list();
@@ -324,6 +368,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         return task;
     }
 
+
     @Transactional(rollbackFor = Exception.class)
     public void saveContent0(IContent<?> content) {
         applicationContext.publishEvent(new BeforeContentSaveEvent(this, content, false));
@@ -331,6 +376,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         applicationContext.publishEvent(new AfterContentSaveEvent(this, content, false));
         AsyncTaskManager.setTaskPercent(100);
     }
+
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -340,9 +386,9 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         for (Long contentId : ids) {
             //获取需要拉取的所有内容id并查到内容
             CmsContent cmsContent = this.getById(contentId);
-            if (cmsContent.getCopyId() > 0 && cmsContent.getCopyType()>2) {
+            if (cmsContent.getCopyId() > 0 && cmsContent.getCopyType() > 2) {
                 // 如果当前内容是引用或链接设置引用内容溯源
-                 cmsContent = this.getById(cmsContent.getCopyId());
+                cmsContent = this.getById(cmsContent.getCopyId());
             }
             Assert.notNull(cmsContent, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", contentId));
             //获取所有目标栏目的id 并过滤出()
@@ -363,6 +409,11 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
                     IContentType ct = ContentCoreUtils.getContentType(cmsContent.getContentType());
                     IContent<?> content = ct.loadContent(cmsContent);
                     content.setOperator(dto.getOperator());
+                    if(!dto.isSynchronous){
+                        if (!cmsContent.getStatus().equals(ContentStatus.PUBLISHED) && ContentCopyType.IsLinkd(copyContentCatalogDTO.getCopyType())) {
+                            continue;
+                        }
+                    }
                     CmsContent newcontent = content.pullTo(catalog, copyContentCatalogDTO.getCopyType());
                     //查询已经拉取的内容是否是已发布如果是就走发布流程
                     if (newcontent.getStatus().equals(ContentStatus.PUBLISHED)) {
@@ -394,7 +445,6 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         for (Long contentId : contentIds) {
             CmsContent cmsContent = this.getById(contentId);
             Assert.notNull(cmsContent, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", contentId));
-
             Long[] catalogIds = dto.getCatalogIds().stream().filter(id -> id != cmsContent.getCatalogId())
                     .toArray(Long[]::new);
             for (Long catalogId : catalogIds) {
@@ -471,7 +521,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             IContent<?> content = ct.loadContent(c);
             content.setOperator(operator);
             // TODO 下线待审批的内容时，需要驳回正在进行的流程
-            if (c.getApproveStatus().equals(ContentApproveStatus.WAITAPPROVED.getValue())) {
+            if (c.getApproveStatus() != null && c.getApproveStatus().equals(ContentApproveStatus.WAITAPPROVED.getValue())) {
                 //修改内容审批表数据
                 LambdaQueryWrapper<CmsContentApprove> cq = new LambdaQueryWrapper<>();
                 cq.eq(CmsContentApprove::getContentId, c.getContentId())
@@ -497,7 +547,6 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
             }
             content.offline();
-
             this.applicationContext.publishEvent(new AfterContentOfflineEvent(this, content));
 
         }
@@ -610,83 +659,87 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             logger.debug("删除内容静态文件：" + filePath);
         }
     }
-	@RequiredArgsConstructor
-	public static class CmsContentReadListener implements ReadListener<CmsContent> {
 
-		private final IContentService contentService;
+    @RequiredArgsConstructor
+    public static class CmsContentReadListener implements ReadListener<CmsContent> {
 
-		private final ICatalogService catalogService;
+        private final IContentService contentService;
 
-		private Validator validator;
-		private CmsContent basicData;
+        private final ICatalogService catalogService;
 
-		private int successCount;
+        private Validator validator;
+        private CmsContent basicData;
 
-
-		private String operator;
+        private int successCount;
 
 
-		private int failCount;
+        private String operator;
 
-		private StringWriter logWriter;
 
-		@Override
-		public void invoke(CmsContent data, AnalysisContext context) {
-			try {
-				//同步基础属性===========begin===========
-				data.setSiteId(basicData.getSiteId());
-				data.setCatalogId(basicData.getCatalogId());
-				data.setCatalogAncestors(basicData.getCatalogAncestors());
-				data.setTopCatalog(basicData.getTopCatalog());
-				data.setDeptId(basicData.getDeptId());
-				data.setDeptCode(basicData.getDeptCode());
-				data.setContentType(basicData.getContentType());
+        private int failCount;
+
+        private StringWriter logWriter;
+
+        @Override
+        public void invoke(CmsContent data, AnalysisContext context) {
+            try {
+                //同步基础属性===========begin===========
+                data.setSiteId(basicData.getSiteId());
+                data.setCatalogId(basicData.getCatalogId());
+                data.setCatalogAncestors(basicData.getCatalogAncestors());
+                data.setTopCatalog(basicData.getTopCatalog());
+                data.setDeptId(basicData.getDeptId());
+                data.setDeptCode(basicData.getDeptCode());
+                data.setContentType(basicData.getContentType());
                 data.setPublishPipe(basicData.getPublishPipe());
                 data.setPublishPipeProps(basicData.getPublishPipeProps());
-				//同步基础属性===========end===========
-				data.setContentId(IdUtils.getSnowflakeId());
-				data.setStatus(ContentStatus.DRAFT);
-				data.setSortFlag(SortUtils.getDefaultSortValue());
-				data.setIsLock(YesOrNo.NO);
-				data.createBy(operator);
-				data.setCreateTime(LocalDateTime.now());
-				//获取基本新增前置数据
-				IContentType ct = ContentCoreUtils.getContentType(basicData.getContentType());
+                //同步基础属性===========end===========
+                data.setContentId(IdUtils.getSnowflakeId());
+                data.setStatus(ContentStatus.DRAFT);
+                data.setSortFlag(SortUtils.getDefaultSortValue());
+                data.setIsLock(YesOrNo.NO);
+                data.createBy(operator);
+                data.setCreateTime(LocalDateTime.now());
+                //获取基本新增前置数据
+                IContentType ct = ContentCoreUtils.getContentType(basicData.getContentType());
                 IContent<?> content = ct.importReadRequest(data);
                 content.setOperator(StpAdminUtil.getLoginUser());
                 AsyncTask task = this.contentService.addContent(content);
-				//记录成功
-				successCount++;
-			} catch (Exception e) {
-				//异常包裹记录失败内容
-				failCount++;
-				logWriter.append("文章导入失败：" + e.getMessage() + "<br/>");
-			}
-		}
+                //记录成功
+                successCount++;
+            } catch (Exception e) {
+                //异常包裹记录失败内容
+                failCount++;
+                logWriter.append("文章导入失败：" + e.getMessage() + "<br/>");
+            }
+        }
 
-		@Override
-		public void doAfterAllAnalysed(AnalysisContext context) {
-			//最后完成时的回调
-			logWriter.append("导入完成，成功数：" + successCount + "，失败数：" + failCount);
-		}
+        @Override
+        public void doAfterAllAnalysed(AnalysisContext context) {
+            //最后完成时的回调
+            logWriter.append("导入完成，成功数：" + successCount + "，失败数：" + failCount);
+        }
 
-		public void setOperator(String operator) {
-			this.operator = operator;
-		}
+        public void setOperator(String operator) {
+            this.operator = operator;
+        }
 
-		public void setValidator(Validator validator) {
-			this.validator = validator;
-		}
-		public void setBasicData(CmsContent basicData) {
-			this.basicData = basicData;
-		}
+        public void setValidator(Validator validator) {
+            this.validator = validator;
+        }
+
+        public void setBasicData(CmsContent basicData) {
+            this.basicData = basicData;
+        }
 
 //		public void setUpdateSupport(boolean isUpdateSupport) {
 //			this.isUpdateSupport = isUpdateSupport;
 //		}
 
-		public void setLogWriter(StringWriter logWriter) {
-			this.logWriter = logWriter;
-		}
-	};
+        public void setLogWriter(StringWriter logWriter) {
+            this.logWriter = logWriter;
+        }
+    }
+
+    ;
 }

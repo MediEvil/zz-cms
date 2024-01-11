@@ -141,6 +141,12 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
                     catalog.setSynPermissions(false);
                 }
             }
+        }else {
+            for (CmsCatalog catalog : catalogs) {
+                if ( catalog.getSiteId().equals(sourceSiteId) && !catalog.getCatalogId().equals(catalogId)) {
+                    catalog.setSynPermissions(false);
+                }
+            }
         }
 
         List<TreeNode<String>> list = catalogs.stream().map(c -> {

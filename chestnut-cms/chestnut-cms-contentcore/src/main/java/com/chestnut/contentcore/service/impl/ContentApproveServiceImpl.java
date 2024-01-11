@@ -6,9 +6,11 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.chestnut.common.security.domain.LoginUser;
 import com.chestnut.contentcore.domain.*;
 import com.chestnut.contentcore.domain.dto.ContentApproveDTO;
+import com.chestnut.contentcore.domain.dto.CopyContentCatalogDTO;
 import com.chestnut.contentcore.domain.dto.CopyContentDTO;
 import com.chestnut.contentcore.domain.dto.WaitForApproveDTO;
 import com.chestnut.contentcore.enums.*;
+import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.mapper.CmsContentApproveMapper;
 import com.chestnut.contentcore.service.*;
 import com.chestnut.system.security.StpAdminUtil;
@@ -96,20 +98,7 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
                 } else {
                     publishService.publishContent(contentIdList, dto.getOperator());
                 }
-                if (content != null) {
-                    Long catalogId = content.getCatalogId();
-                    CmsCatalogApprove catalogApprove = catalogApproveService.getOne(new QueryWrapper<CmsCatalogApprove>().eq("catalog_id", catalogId));
-                    if (catalogApprove != null) {
-                        CmsCatalog catalog = this.catalogService.getById(catalogId);
-                        if (CatalogSyncType.DURING_REVIEW.getValue().equals(catalog.getSyncType())) {
-                            ArrayList<Long> contIds = new ArrayList<>();
-                            contIds.add(content.getContentId());
-                            LoginUser loginUser = StpAdminUtil.getLoginUser();
-                            handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(), contIds, loginUser); // 呈送
-                            handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds, loginUser); // 接收
-                        }
-                    }
-                }
+
             }else {
                 //更新内容审核状态
                 content.setApproveStatus(ContentApproveStatus.REJECT.getValue());
@@ -119,6 +108,8 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
                 content.setApproveBy(dto.getOperator().getUsername());
             }
             contentService.updateById(content);
+
+
         }else {if (ope == ApproveOpe.PASS.getValue()){
             this.baseMapper.updateContentApprove(contentApprove.getId(),approveLevel,0,contentApprove.getVersion(),dto.getOperator().getUserId(), dto.getRemark(), LocalDateTime.now());
         }else {
@@ -146,47 +137,62 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
             history.setRemark(dto.getRemark());
         }
         contentApproveHistoryService.save(history);
+        //查看当前文章是否为已发布如果发布了就会走同步属性
+        CmsContent content = contentService.getById(contentApprove.getContentId());
+        if (content != null && content.getStatus().equals(ContentStatus.PUBLISHED)) {
+            Long catalogId = content.getCatalogId();
+            CmsCatalogApprove catalogApprove = catalogApproveService.getOne(new QueryWrapper<CmsCatalogApprove>().eq("catalog_id", catalogId));
+            if (catalogApprove != null) {
+                CmsCatalog catalog = this.catalogService.getById(catalogId);
+                if (CatalogSyncType.DURING_REVIEW.getValue().equals(catalog.getSyncType())) {
+                    ArrayList<Long> contIds = new ArrayList<>();
+                    contIds.add(content.getContentId());
+                    LoginUser loginUser = StpAdminUtil.getLoginUser();
+                    handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(), contIds, loginUser); // 呈送
+                    handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds, loginUser); // 接收
+                }
+            }
+        }
     }
-    private void handleSynchronous(Long catalogId, String synchronousType, List<Long> contIds, LoginUser loginUser) throws TemplateException, IOException {
+
+    public void handleSynchronous(Long catalogId, String synchronousType, List<Long> contIds, LoginUser loginUser) throws TemplateException, IOException {
         //查询有没有当前站点的同步属性记录
         List<CmsSynchronous> targetSynchronous = targetIds(catalogId, synchronousType);
-        if(!targetSynchronous.isEmpty()){
+        if (!targetSynchronous.isEmpty()) {
+            CopyContentDTO copyContentDTO = new CopyContentDTO();
+            ArrayList<CopyContentCatalogDTO> copyContentCatalogDTOS = new ArrayList<>();
             for (CmsSynchronous synchronous : targetSynchronous) {
                 ArrayList<Long> catalogIds = new ArrayList<>();
+                CopyContentCatalogDTO copyContentCatalogDTO = new CopyContentCatalogDTO();
                 if (synchronousType.equals(SynchronousModeType.FORWARD_OR_SEND.getValue())) {
                     catalogIds.add(synchronous.getTargetCatalogId());
                 } else {
                     catalogIds.add(synchronous.getSourceCatalogId());
                 }
-                CopyContentDTO copyContentDTO = new CopyContentDTO();
-                copyContentDTO.setOperator(loginUser);
-                copyContentDTO.setCatalogIds(catalogIds);
-                copyContentDTO.setCopyType(Integer.valueOf(synchronous.getSynchronousType()));
-                copyContentDTO.setContentIds(contIds);
-                ArrayList<Long> pulling = this.contentService.pulling(copyContentDTO);
-                if(!pulling.isEmpty()){
-                    this.publishService.publishContent(pulling, loginUser);
-                }
+                copyContentCatalogDTO.setCatalogIds(catalogIds);
+                copyContentCatalogDTO.setCopyType(Integer.valueOf(synchronous.getSynchronousType()));
+                copyContentCatalogDTOS.add(copyContentCatalogDTO);
+            }
+            copyContentDTO.setOperator(loginUser);
+            copyContentDTO.setCatalogIdList(copyContentCatalogDTOS);
+            copyContentDTO.setContentIds(contIds);
+            ArrayList<Long> pulling = this.contentService.pulling(copyContentDTO);
+            if (!pulling.isEmpty()) {
+                this.publishService.publishContent(pulling, loginUser);
             }
         }
 
     }
-    public List<CmsSynchronous> targetIds(Long catalogId,String type){
+
+
+    public List<CmsSynchronous> targetIds(Long catalogId, String type) {
         return cmsSynchronousService.lambdaQuery()
-                .eq(CmsSynchronous::getEnabledFlag, 0)
+                .eq(CmsSynchronous::getEnabledFlag, Status.ENABLE.getValue())
                 .eq(CmsSynchronous::getSynchronousMode, type)
-                .eq(type.equals("0"), CmsSynchronous::getSourceCatalogId, catalogId)
-                .eq(type.equals("1"), CmsSynchronous::getTargetCatalogId, catalogId)
+                .eq(CmsSynchronous::getSynchronousType,String.valueOf(ContentCopyType.Linkd))
+                .eq(type.equals(SynchronousModeType.FORWARD_OR_SEND.getValue()), CmsSynchronous::getSourceCatalogId, catalogId)
+                .eq(type.equals(SynchronousModeType.OBTAIN.getValue()), CmsSynchronous::getTargetCatalogId, catalogId)
                 .list();
-//		QueryWrapper<CmsSynchronous> cmsSynchronousQueryWrapper = new QueryWrapper<>();
-//		cmsSynchronousQueryWrapper.eq("enabled_flag",0)
-//				.eq("synchronous_mode",type);
-//				if(type.equals("1")){
-//					cmsSynchronousQueryWrapper.eq("target_catalog_id",catalogId);
-//				}else {
-//					cmsSynchronousQueryWrapper.eq("source_catalog_id",catalogId);
-//				}
-//		return cmsSynchronousService.getBaseMapper().selectList(cmsSynchronousQueryWrapper);
     }
 
 }

@@ -3,34 +3,26 @@
     <el-row>
       <el-col :span="24">
         <div class="grid-btn-bar bg-purple-white">
-          <el-button plain type="success" size="mini" icon="el-icon-edit" @click="handleSave">{{ $t("Common.Save")
-          }}</el-button>
-
-
-          <el-button plain type="primary" v-if="buttonShow1" size="mini" icon="el-icon-timer"
-            @click="handleApprove()">提交审批</el-button>
-
-          <el-button plain type="primary" v-if="buttonShow2" size="mini" icon="el-icon-timer"
-            @click="handleFixed()">提交审批(修改)</el-button>
-
-
-
-          <el-button plain type="primary" v-if="buttonShow3" size="mini" icon="el-icon-timer" @click="handleToPublish">{{
-            $t('CMS.ContentCore.ToPublish') }}</el-button>
-          <el-button plain type="primary" v-if="buttonShow3" size="mini" icon="el-icon-s-promotion"
-            @click="handlePublish">{{
-              $t('CMS.ContentCore.Publish') }}</el-button>
-
-
-
-
-
-          <el-button plain type="primary" size="mini" @click="handlePreview"><svg-icon icon-class="eye-open"
-              class="mr5"></svg-icon>{{ $t('CMS.ContentCore.Preview') }}</el-button>
-          <el-button plain type="warning" v-if="isLock" size="mini" icon="el-icon-unlock"
-            @click="handleChangeLockState">{{ $t('CMS.Content.Unlock') }}</el-button>
-          <el-button plain type="primary" v-else size="mini" icon="el-icon-lock" @click="handleChangeLockState">{{
-            $t('CMS.Content.Lock') }}</el-button>
+          <template v-if="editButtonShow">
+            <el-button plain type="success" size="mini" icon="el-icon-edit" @click="handleSave">{{ $t("Common.Save")
+            }}</el-button>
+            <el-button plain type="primary" v-if="buttonShow1" size="mini" icon="el-icon-timer"
+              @click="handleApprove()">提交审批</el-button>
+            <el-button plain type="primary" v-if="buttonShow2" size="mini" icon="el-icon-timer"
+              @click="handleFixed()">提交审批(修改)</el-button>
+            <el-button plain type="primary" v-if="buttonShow3" size="mini" icon="el-icon-timer"
+              @click="handleToPublish">{{
+                $t('CMS.ContentCore.ToPublish') }}</el-button>
+            <el-button plain type="primary" v-if="buttonShow3" size="mini" icon="el-icon-s-promotion"
+              @click="handlePublish">{{
+                $t('CMS.ContentCore.Publish') }}</el-button>
+            <el-button plain type="primary" size="mini" @click="handlePreview"><svg-icon icon-class="eye-open"
+                class="mr5"></svg-icon>{{ $t('CMS.ContentCore.Preview') }}</el-button>
+            <el-button plain type="warning" v-if="isLock" size="mini" icon="el-icon-unlock"
+              @click="handleChangeLockState">{{ $t('CMS.Content.Unlock') }}</el-button>
+            <el-button plain type="primary" v-else size="mini" icon="el-icon-lock" @click="handleChangeLockState">{{
+              $t('CMS.Content.Lock') }}</el-button>
+          </template>
           <el-button v-if="openEditorW" plain type="warning" size="mini" icon="el-icon-close" @click="handleClose">{{
             $t('Common.Close') }}</el-button>
           <el-button v-else plain type="warning" size="mini" icon="el-icon-back" @click="handleGoBack">{{
@@ -177,12 +169,12 @@
 
                   <el-form-item label="上线时间" prop="onlineDate">
                     <el-date-picker v-model="form.onlineDate" value-format="yyyy-MM-dd HH:mm:ss" type="datetime"
-                      style="width:195px;"  />
+                      style="width:195px;" />
                   </el-form-item>
 
                   <el-form-item :label="$t('CMS.Content.OfflineDate')" prop="offlineDate">
-                    <el-date-picker v-model="form.offlineDate" value-format="yyyy-MM-dd HH:mm:ss" @change="handleChange(form.offlineDate)" type="datetime"
-                      style="width:195px;" />
+                    <el-date-picker v-model="form.offlineDate" value-format="yyyy-MM-dd HH:mm:ss"
+                      @change="handleChange(form.offlineDate)" type="datetime" style="width:195px;" />
                   </el-form-item>
 
                   <el-form-item :label="$t('CMS.Content.StaticPath')">
@@ -333,12 +325,11 @@ export default {
       buttonShow1: false,
       buttonShow2: false,
       buttonShow3: false,
+      editButtonShow: true
     };
   },
   created() {
     this.initData();
-
-
     //  如果contentId不等于0，说明是来修改的
     // if (this.$route.query.approveId == 0 && this.$route.query.approveId ==) {
     //   this.buttonShow1 = true
@@ -373,10 +364,7 @@ export default {
     }
   },
   methods: {
-
-
     handleChange(val) {
-      console.log(val);
     },
     handleTabClick(tab, event) {
     },
@@ -412,6 +400,9 @@ export default {
             this.showTemplate = true;
           }
         });
+        if (this.form.copyType == 4) {
+          this.editButtonShow = false
+        }
         this.initDataStr = JSON.stringify(this.form);
       });
     },
@@ -423,20 +414,22 @@ export default {
     },
 
     handleGoBack() {
-      const that = this;
-      if (this.isFormChanged()) {
-        this.$confirm(this.$t('CMS.Content.CloseContentEditorTip'), this.$t('Common.SystemTip'), {
-          confirmButtonText: this.$t('Common.Confirm'),
-          cancelButtonText: this.$t('Common.Cancel'),
-          type: "warning",
-        }).then(function () {
-          const obj = { path: "/configs/content" };
-          that.$tab.closeOpenPage(obj);
-        })
-      } else {
-        const obj = { path: "/configs/content" };
-        this.$tab.closeOpenPage(obj);
-      }
+
+      this.$router.back()
+      // const that = this;
+      // if (this.isFormChanged()) {
+      //   this.$confirm(this.$t('CMS.Content.CloseContentEditorTip'), this.$t('Common.SystemTip'), {
+      //     confirmButtonText: this.$t('Common.Confirm'),
+      //     cancelButtonText: this.$t('Common.Cancel'),
+      //     type: "warning",
+      //   }).then(function () {
+      //     const obj = { path: "/information/information/management" };
+      //     that.$tab.closeOpenPage(obj);
+      //   })
+      // } else {
+      //   const obj = { path: "/information/information/management" };
+      //   this.$tab.closeOpenPage(obj);
+      // }
     },
     handleClose() {
       if (this.isFormChanged()) {

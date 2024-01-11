@@ -560,7 +560,7 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
         for (CmsContent cmsContent : list) {
             if (cmsContent.getOfflineDate() != null && cmsContent.getOfflineDate().isBefore(currentDateTime)) {
                 newOfflineContents.add(cmsContent);
-                break;
+                continue;
 
             }
             if (cmsContent.getOfflineDate() != null && cmsContent.getOfflineDate().isAfter(currentDateTime)) {
@@ -569,12 +569,11 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
 
             if (cmsContent.getOnlineDate() == null || cmsContent.getOnlineDate().isBefore(currentDateTime)) {
                 newOnlineContents.add(cmsContent);
-                break;
+                continue;
             }
 
             if (cmsContent.getOfflineDate() == null || cmsContent.getOnlineDate().isBefore(cmsContent.getOfflineDate())) {
                 onlineDateContents.add(cmsContent);
-                break;
             }
         }
         // 处理需要延时上线的内容

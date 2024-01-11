@@ -2,11 +2,9 @@
   <el-menu :default-active="activeMenu" mode="horizontal" @select="handleSelect">
     <template v-for="(item, index) in topMenus">
       <el-menu-item :style="{ '--theme': theme }" :index="item.path">
-
-        <!-- <svg-icon :icon-class="item.meta.icon" /> -->
-        {{ item.meta.title }}</el-menu-item>
+        {{ item.meta.title }}
+      </el-menu-item>
     </template>
-
     <!-- 顶部菜单超出数量折叠 -->
     <!-- <el-submenu :style="{ '--theme': theme }" index="more" v-if="topMenus.length > visibleNumber">
       <template slot="title">{{ $t('Component.TopNav.MoreMenu') }}</template>
@@ -80,6 +78,7 @@ export default {
     // 默认激活的菜单
     activeMenu() {
       const path = this.$route.path;
+      // 默认显示信息
       let activePath = path;
       if (path !== undefined && path.lastIndexOf("/") > 0 && hideList.indexOf(path) === -1) {
         const tmpPath = path.substring(1, path.length);
@@ -90,6 +89,10 @@ export default {
       } else if (!this.$route.children) {
         activePath = path;
         this.$store.dispatch('app/toggleSideBarHide', true);
+      }
+
+      if (activePath == '/index') {
+        activePath = '/information'
       }
       this.activeRoutes(activePath);
       return activePath;
@@ -136,12 +139,16 @@ export default {
             routes.push(item);
           }
         });
-      }
-      if (routes.length > 0) {
-        this.$store.commit("SET_SIDEBAR_ROUTERS", routes);
       } else {
-        this.$store.dispatch('app/toggleSideBarHide', true);
+        routes = []
       }
+      this.$store.commit("SET_SIDEBAR_ROUTERS", routes);
+
+      // if (routes.length > 0) {
+      //   this.$store.commit("SET_SIDEBAR_ROUTERS", routes);
+      // } else {
+      //   this.$store.dispatch('app/toggleSideBarHide', true);
+      // }
     },
     ishttp(url) {
       return url.indexOf('http://') !== -1 || url.indexOf('https://') !== -1

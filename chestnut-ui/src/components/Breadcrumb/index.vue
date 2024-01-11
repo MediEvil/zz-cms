@@ -31,6 +31,7 @@ export default {
   },
   methods: {
     getBreadcrumb() {
+      console.log('面包屑');
       // only show routes with meta.title
       let matched = this.$route.matched.filter(item => item.meta && item.meta.title)
 
@@ -39,12 +40,6 @@ export default {
       // if (!this.isDashboard(first)) {
       //   matched = [{ path: '/index', meta: { title: this.$t('Router.Home') }}].concat(matched)
       // }
-
-      
-
-      if(localStorage.getItem('breadCrumb')) {
-        
-      }
 
       this.levelList = matched.filter(item => item.meta && item.meta.title && item.meta.breadcrumb !== false)
 

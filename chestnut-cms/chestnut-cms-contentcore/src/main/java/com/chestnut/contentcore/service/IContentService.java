@@ -17,6 +17,12 @@ import java.util.List;
 
 public interface IContentService extends IService<CmsContent> {
 	/**
+	 * 物理删除内容
+	 *
+	 * @param
+	 */
+	public void deleteContentsByIds(List<Long> backIds);
+	/**
 	 * 新增时同步内容
 	 *
 	 *
