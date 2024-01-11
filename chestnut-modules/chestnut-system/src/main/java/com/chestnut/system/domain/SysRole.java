@@ -47,6 +47,11 @@ public class SysRole extends BaseEntity {
 	/** 角色状态（0正常 1停用） */
 	@ExcelProperty("角色状态")
 	private String status;
+
+	/**
+	 * 角色所属站点
+	 */
+	private Long siteId;
 	
 	public SysRole() {
 		

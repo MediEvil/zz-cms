@@ -2,7 +2,7 @@
   <div class="menu-perms-container" v-loading="loading">
     <el-row :gutter="10" class="mb10">
       <el-col :span="1.5">
-        <el-select v-model="currentSiteId" size="mini" @change="handleSiteChange">
+        <el-select v-model="currentSiteId" size="mini" @change="handleSiteChange" disabled>
           <el-option
             v-for="item in siteOptions"
             :key="item.id"
@@ -20,7 +20,7 @@
     </el-row>
     <el-row>
       <el-col>
-        <el-table 
+        <el-table
           v-loading="loading"
           :data="catalogPrivs"
           :height="tableHeight"
@@ -95,7 +95,7 @@ export default {
       currentSiteId: "",
       siteOptions: []
     };
-  }, 
+  },
   created () {
     this.changeTableHeight();
     this.loadSiteOptions();

@@ -96,7 +96,7 @@
 </template>
 <style scoped></style>
 <script>
-import { delSite, addSite, listSite, publishSite } from "@/api/contentcore/site";
+import { delSite, addSite, listSite, publishSite, getSiteExtends, saveSiteExtends } from "@/api/contentcore/site";
 import CMSProgress from '@/views/components/Progress';
 import processSearch from './processSearch.vue';
 
@@ -121,7 +121,7 @@ export default {
       },
       // 表单参数
       form: {
-        
+
       },
       // 表单校验
       rules: {
@@ -204,13 +204,25 @@ export default {
         if (valid) {
           this.form.parentId = 0;
           addSite(this.form).then(response => {
-            this.$modal.msgSuccess(this.$t("Common.AddSuccess"));
-            this.open = false;
-            if (this.siteList.length == 0) {
-              this.$router.go(0); // 无站点时刷新下重置当前站点
-            } else {
-              this.loadSiteList();
-            }
+            getSiteExtends({ siteId: response.data.siteId }).then(res => {
+              const data = {};
+              Object.keys(res.data).forEach(key => {
+                if (typeof res.data[key] == 'object') {
+                  data[key] = JSON.stringify(res.data[key]);
+                } else {
+                  data[key] = res.data[key];
+                }
+              })
+              saveSiteExtends(response.data.siteId, data).then(r => {
+                this.$modal.msgSuccess(this.$t("Common.AddSuccess"));
+                this.open = false;
+                if (this.siteList.length == 0) {
+                  this.$router.go(0); // 无站点时刷新下重置当前站点
+                } else {
+                  this.loadSiteList();
+                }
+              })
+            })
           });
         }
       });

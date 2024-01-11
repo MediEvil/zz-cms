@@ -32,9 +32,11 @@ import com.chestnut.contentcore.mapper.CmsCatalogMapper;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 import com.chestnut.contentcore.perms.CatalogPermissionType;
 import com.chestnut.contentcore.util.*;
+import com.chestnut.system.domain.SysRole;
 import com.chestnut.system.enums.PermissionOwnerType;
 import com.chestnut.system.fixed.dict.YesOrNo;
 import com.chestnut.system.service.ISysPermissionService;
+import com.chestnut.system.service.ISysRoleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationContext;
@@ -72,6 +74,8 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
     private final ICatalogApproveService catalogApproveService;
 
     private final ISystemCommonService systemCommonService;
+
+    private final ISysRoleService roleService;
 
     @Override
     public CmsCatalog getCatalog(Long catalogId) {
@@ -223,6 +227,18 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
             cmsCatalogApprove.setCreateTime(LocalDateTime.now());
             catalogApproveService.save(cmsCatalogApprove);
         }
+        //刷新当前站点网站管理员角色栏目权限
+        CmsSite site = siteService.getById(dto.getSiteId());
+        LambdaQueryWrapper<SysRole> sq = new LambdaQueryWrapper<>();
+        sq.eq(SysRole::getRoleName,site.getName() + "网站管理员");
+        SysRole role = this.roleService.getOne(sq);
+        //
+        List<CmsCatalog> catalogs = this.lambdaQuery().eq(CmsCatalog::getSiteId, dto.getSiteId()).list();
+        List<String> perms= new ArrayList<>();
+        catalogs.forEach(cmsCatalog -> {
+            perms.add(CmsPrivUtils.getAllCatalogPermissions(cmsCatalog.getCatalogId()));
+        });
+        this.permissionService.grantPermission(PermissionOwnerType.Role.name(),role.getRoleId().toString(),CatalogPermissionType.ID,CmsPrivUtils.mergeBitSetPermissions(perms));
         return catalog;
     }
 

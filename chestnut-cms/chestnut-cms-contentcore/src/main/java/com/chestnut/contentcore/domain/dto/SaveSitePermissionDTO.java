@@ -18,4 +18,6 @@ public class SaveSitePermissionDTO {
     private String owner;
 
     private List<SitePrivVO> perms;
+
+    private Long siteId;
 }

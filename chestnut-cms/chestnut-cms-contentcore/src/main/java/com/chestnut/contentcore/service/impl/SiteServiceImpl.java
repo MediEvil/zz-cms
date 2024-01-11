@@ -35,11 +35,15 @@ import com.chestnut.contentcore.util.SiteUtils;
 import com.chestnut.system.domain.*;
 import com.chestnut.system.domain.dto.UserImportData;
 import com.chestnut.system.enums.PermissionOwnerType;
+import com.chestnut.system.permission.MenuPermissionType;
 import com.chestnut.system.security.StpAdminUtil;
 import com.chestnut.system.service.*;
+import com.google.common.collect.Lists;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
+import org.codehaus.jettison.json.JSONException;
+import org.codehaus.jettison.json.JSONObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
@@ -68,6 +72,10 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 	private final RedisCache redisCache;
 
 	private final ISiteApproveService siteApproveService;
+
+	private final ISysRoleService roleService;
+
+	private final ISysMenuService menuService;
 
 	private final ISysDictTypeService dictTypeService;
 
@@ -155,6 +163,21 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 			siteApproveService.save(cmsSiteApprove);
 		}
 
+		//新增该站点网站管理员角色（全部菜单权限，该站点站点权限）
+		SysRole sysRole = new SysRole();
+		sysRole.setRoleKey(site.getPath() + "siteManager");
+		sysRole.setRoleName(site.getName() + "网站管理员");
+		sysRole.setRoleSort(0);
+		sysRole.setStatus("0");
+		sysRole.setSiteId(site.getSiteId());
+		roleService.insertRole(sysRole);
+		//给角色分配所有菜单权限
+		List<SysMenu> menus = this.menuService.lambdaQuery().orderByAsc(SysMenu::getOrderNum).list();
+		Set<String> perms = new HashSet<>(Lists.transform(menus, SysMenu::getPerms));
+		this.permissionService.savePermissions(PermissionOwnerType.Role.name(),sysRole.getRoleId().toString(),perms, MenuPermissionType.ID,dto.getOperator().getUserType());
+		//给角色分配当前站点权限
+		this.permissionService.grantPermission(PermissionOwnerType.Role.name(),sysRole.getRoleId().toString(),SitePermissionType.ID,CmsPrivUtils.getAllSitePermissions(sysRole.getSiteId()));
+
 		return site;
 	}
 
@@ -236,6 +259,11 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 		site.setUpdateTime(LocalDateTime.now());
 		updateById(site);
 
+		//删除站点相关角色
+		LambdaQueryWrapper<SysRole> sq = new LambdaQueryWrapper<>();
+		sq.eq(SysRole::getSiteId,site.getSiteId());
+		this.roleService.remove(sq);
+
 		this.clearCache(site.getSiteId());
 
 		applicationContext.publishEvent(new AfterSiteDeleteEvent(this, site));
@@ -273,7 +301,6 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 	@Override
 	public void saveSiteExtend(CmsSite site, Map<String, String> configs, String operator) {
 		ConfigPropertyUtils.filterConfigProps(configs, site.getConfigProps(), IProperty.UseType.Site);
-
 		site.setConfigProps(configs);
 		site.updateBy(operator);
 		this.updateById(site);

@@ -160,15 +160,28 @@
         </el-form-item>
         <el-form-item prop="roleKey">
           <span slot="label">
-            <el-tooltip :content="$t('System.Role.RoleKeyTips')" placement="top">
+            <el-tooltip :content="$t('System.Role.RoleKeyTips')"
+                        placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
             {{ $t('System.Role.RoleKey') }}
           </span>
-          <el-input v-model="form.roleKey" :placeholder="$t('System.Role.Placeholder.RoleKey')" />
+          <el-input v-model="form.roleKey"
+                    :placeholder="$t('System.Role.Placeholder.RoleKey')"/>
         </el-form-item>
         <el-form-item :label="$t('System.Role.Sort')" prop="roleSort">
-          <el-input-number v-model="form.roleSort" controls-position="right" :min="0" />
+          <el-input-number v-model="form.roleSort" :min="0"
+                           controls-position="right"/>
+        </el-form-item>
+        <el-form-item label="所属站点" prop="siteId" >
+          <el-select v-model="form.siteId" :disabled="form.roleId !== undefined">
+            <el-option
+              v-for="site in siteList"
+              :key="site.siteId"
+              :label="site.name"
+              :value="site.siteId"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item :label="$t('System.Role.Status')">
           <el-radio-group v-model="form.status">
@@ -176,7 +189,8 @@
               v-for="dict in dict.type.EnableOrDisable"
               :key="dict.value"
               :label="dict.value"
-            >{{dict.label}}</el-radio>
+            >{{ dict.label }}
+            </el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item :label="$t('Common.Remark')">
@@ -201,14 +215,22 @@
 </template>
 
 <script>
-import { listRole, getRole, delRole, addRole, updateRole, changeRoleStatus } from "@/api/system/role";
-import RolePermission from '@/views/system/permission/permsTab';
+import {
+  listRole,
+  getRole,
+  delRole,
+  addRole,
+  updateRole,
+  changeRoleStatus,
+} from '@/api/system/role'
+import {listSite} from '@/api/contentcore/site'
+import RolePermission from '@/views/system/permission/permsTab'
 
 export default {
-  name: "Role",
+  name: 'Role',
   dicts: ['EnableOrDisable'],
-  components: { 
-    'role-permission': RolePermission 
+  components: {
+    'role-permission': RolePermission,
   },
   data() {
     return {
@@ -226,6 +248,7 @@ export default {
       total: 0,
       // 角色表格数据
       roleList: [],
+      siteList: [],
       // 弹出层标题
       title: "",
       // 是否显示弹出层
@@ -253,12 +276,16 @@ export default {
         ],
         roleSort: [
           { required: true, message: this.$t('System.Role.RuleTips.Sort'), trigger: "blur" }
-        ]
+        ],
+        siteId: [
+          { required: true, message: '请选择所属站点', trigger: 'blur' },
+        ],
       }
     };
   },
   created() {
     this.getList();
+    this.getSiteList()
   },
   methods: {
     /** 查询角色列表 */
@@ -270,6 +297,11 @@ export default {
           this.loading = false;
         }
       );
+    },
+    getSiteList() {
+      listSite().then(res => {
+        this.siteList = res.data.rows
+      })
     },
     // 角色状态修改
     handleStatusChange(row) {
@@ -298,7 +330,8 @@ export default {
         roleKey: undefined,
         roleSort: 0,
         status: "0",
-        remark: undefined
+        remark: undefined,
+        siteId: undefined,
       };
       this.resetForm("form");
     },
@@ -359,7 +392,7 @@ export default {
             });
           } else {
             addRole(this.form).then(response => {
-              this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'));
+              this.$modal.msgSuccess(this.$t('Common.Success'));
               this.open = false;
               this.getList();
             });

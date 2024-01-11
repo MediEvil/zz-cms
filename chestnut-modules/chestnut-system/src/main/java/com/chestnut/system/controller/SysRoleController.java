@@ -97,7 +97,7 @@ public class SysRoleController extends BaseRestController {
 	public R<?> add(@Validated @RequestBody SysRole role) {
 		role.setCreateBy(StpAdminUtil.getLoginUser().getUsername());
 		roleService.insertRole(role);
-		return R.ok();
+		return R.ok(role);
 	}
 
 	/**

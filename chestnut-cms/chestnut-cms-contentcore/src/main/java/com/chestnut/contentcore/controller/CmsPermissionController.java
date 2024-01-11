@@ -4,10 +4,7 @@ import com.chestnut.common.domain.R;
 import com.chestnut.common.exception.CommonErrorCode;
 import com.chestnut.common.security.anno.Priv;
 import com.chestnut.common.security.web.BaseRestController;
-import com.chestnut.common.utils.Assert;
-import com.chestnut.common.utils.IdUtils;
-import com.chestnut.common.utils.ServletUtils;
-import com.chestnut.common.utils.StringUtils;
+import com.chestnut.common.utils.*;
 import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.contentcore.domain.CmsPageWidget;
 import com.chestnut.contentcore.domain.CmsSite;
@@ -80,7 +77,7 @@ public class CmsPermissionController extends BaseRestController {
 			SitePrivVO vo = new SitePrivVO();
 			vo.setSiteId(site.getSiteId());
 			vo.setName(site.getName());
-			SitePrivItem[] values = SitePrivItem.values();
+			SitePrivItem[] values =  SitePrivItem.values();
 			for (SitePrivItem privItem : values) {
 				String permissionKey = privItem.getPermissionKey(site.getSiteId());
 				boolean has = permissionKeys.contains(permissionKey);
@@ -110,6 +107,17 @@ public class CmsPermissionController extends BaseRestController {
 		});
 		this.permissionService.savePermissions(dto.getOwnerType(), dto.getOwner(), perms,
 				SitePermissionType.ID, StpAdminUtil.getLoginUser().getUsername());
+		return R.ok();
+	}
+
+	/**
+	 * 角色分配站点权限接口
+	 * @param dto
+	 * @return
+	 */
+	@PutMapping("/setRoleSite")
+	public R<?> setRoleSite(@RequestBody @Validated SaveSitePermissionDTO dto){
+		this.permissionService.grantPermission(dto.getOwnerType(),dto.getOwner(),SitePermissionType.ID,CmsPrivUtils.getAllSitePermissions(dto.getSiteId()));
 		return R.ok();
 	}
 
