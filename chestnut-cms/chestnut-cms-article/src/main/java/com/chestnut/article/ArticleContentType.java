@@ -141,9 +141,9 @@ public class ArticleContentType implements IContentType {
         content.setContentEntity(contentEntity);
         content.setExtendEntity(extendEntity);
         content.setParams(dto.getParams());
-        if (content.hasExtendEntity() && StringUtils.isEmpty(extendEntity.getContentHtml())) {
-            throw CommonErrorCode.NOT_EMPTY.exception("contentHtml");
-        }
+//        if (content.hasExtendEntity() && StringUtils.isEmpty(extendEntity.getContentHtml())) {
+//            throw CommonErrorCode.NOT_EMPTY.exception("contentHtml");
+//        }
         return content;
     }
 

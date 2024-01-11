@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.alibaba.excel.annotation.ExcelIgnore;
 import com.chestnut.common.security.domain.LoginUser;
 import org.springframework.beans.BeanUtils;
 
@@ -237,9 +238,23 @@ public class ContentDTO {
 	private String file;
 
 	/**
+	 * 显示时间
+	 */
+	private LocalDateTime displayTime;
+
+	/**
+	 * 显示时间类型，0-创建时间、1-审核时间、2-发布时间、3-自定义
+	 */
+	private Integer displayTimeType;
+
+	/**
 	 * 保存操作类型
 	 */
 	private Integer saveOpe;
+	/**
+	 * 是否开启定时任务
+	 */
+	private String timedTasks;
 	
 	public static ContentDTO newInstance(CmsContent cmsContent) {
 		ContentDTO dto = new ContentDTO();

@@ -18,7 +18,7 @@ public class ChestnutApplication {
 	
 	public static void main(String[] args) {
 		long s = System.currentTimeMillis();
-		System.setProperty("spring.devtools.restart.enabled", "false");
+		System.setProperty("spring.devtools.restart.enabled", "false ");
 		SpringApplication.run(ChestnutApplication.class, args);
 		//定时生成脚本文件所需代码
 		ScheduledScriptExecution.ScheduledScript();

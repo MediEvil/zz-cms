@@ -231,3 +231,24 @@ export function submissionTrace(query) {
 
 
 
+// 标题查重
+export function checkRepeat(query) {
+  return request({
+    url: '/cms/content/checkRepeat',
+    method: 'get',
+    params: query
+  })
+}
+
+
+export function getUserList(query) {
+  return request({
+    url: '/cms/content/getUserList',
+    method: 'get',
+    params: query
+  })
+}
+
+
+
+

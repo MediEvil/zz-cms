@@ -84,7 +84,7 @@
                     <el-button type="primary" icon="el-icon-search" plain @click="handleQuery">{{ $t("Common.Search")
                     }}</el-button>
                     <el-button plain icon="el-icon-refresh" @click="resetQuery">{{ $t("Common.Reset") }}</el-button>
-                    <!-- <el-button 
+                    <!-- <el-button
                       plain
                       icon="el-icon-scissors"
                       @click="alert('没空做')">{{ $t('CMS.Resource.Cut') }}{{</el-button> -->
@@ -362,6 +362,7 @@ export default {
       }
     },
     handleOk() {
+      console.log("????")
       if (this.activeName === "local") {
         if (this.form_upload.source === 'local') {
           Object.keys(this.form_upload).forEach(key => this.upload.data[key] = this.form_upload[key]);

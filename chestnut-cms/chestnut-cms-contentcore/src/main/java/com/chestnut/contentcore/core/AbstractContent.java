@@ -148,8 +148,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		content.setStatus(ContentStatus.DRAFT);
 		content.setSortFlag(SortUtils.getDefaultSortValue());
 		content.setIsLock(YesOrNo.NO);
-		content.createBy(this.getOperator().getUsername());
-
+		content.createBy(this.getOperator().getUsername(),this.getContentEntity().getCreateTime());
 		// 栏目内容数+1
 		catalog.setContentCount(catalog.getContentCount() + 1);
 		this.getCatalogService().updateById(catalog);

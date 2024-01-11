@@ -225,6 +225,7 @@ public class SysUserController extends BaseRestController {
 	@GetMapping("/deptTree")
 	public R<?> deptTree(SysDept dept) {
 		List<SysDept> depts = this.deptService.list(new LambdaQueryWrapper<SysDept>()
+				.eq(Objects.nonNull(dept.getDeptId()),SysDept::getDeptId,dept.getDeptId())
 				.like(StringUtils.isNotEmpty(dept.getDeptName()), SysDept::getDeptName, dept.getDeptName()));
 		return R.ok(deptService.buildDeptTreeSelect(depts));
 	}

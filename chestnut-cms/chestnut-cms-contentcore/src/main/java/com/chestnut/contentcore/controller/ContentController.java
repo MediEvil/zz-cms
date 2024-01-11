@@ -38,9 +38,12 @@ import com.chestnut.contentcore.util.CatalogUtils;
 import com.chestnut.contentcore.util.CmsPrivUtils;
 import com.chestnut.contentcore.util.ContentCoreUtils;
 import com.chestnut.contentcore.util.InternalUrlUtils;
+import com.chestnut.system.domain.SysUser;
 import com.chestnut.system.permission.PermissionUtils;
 import com.chestnut.system.security.AdminUserType;
 import com.chestnut.system.security.StpAdminUtil;
+import com.chestnut.system.service.ISysDeptService;
+import com.chestnut.system.service.ISysUserService;
 import com.chestnut.system.validator.LongId;
 import freemarker.template.TemplateException;
 import jakarta.annotation.Resource;
@@ -96,6 +99,9 @@ public class ContentController extends BaseRestController {
 
     private final ApplicationContext applicationContext;
 
+    private final ISysUserService userService;
+
+    private final ISysDeptService deptService;
 
     protected final Validator validator;
 
@@ -782,5 +788,28 @@ public class ContentController extends BaseRestController {
         contentService.addContentApprove(dtos);
 
         return R.ok();
+    }
+
+    @Priv(type = AdminUserType.TYPE)
+    @GetMapping("/getUserList")
+    public R<?> getUserList(String keyWord,String type,Long deptId) {
+        PageRequest pr = this.getPageRequest();
+        LambdaQueryChainWrapper<SysUser> sysUserLambdaQueryChainWrapper = userService.lambdaQuery();
+        if (type.equals("userName")){
+            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord),SysUser::getUserName, keyWord);
+        } else if (type.equals("nickName")) {
+            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord),SysUser::getNickName, keyWord);
+        } else {
+            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord),SysUser::getUserName, keyWord);
+            sysUserLambdaQueryChainWrapper.or();
+            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord),SysUser::getNickName, keyWord);
+        }
+        sysUserLambdaQueryChainWrapper.eq(IdUtils.validate(deptId), SysUser::getDeptId, deptId);
+        sysUserLambdaQueryChainWrapper.orderByDesc(SysUser::getUserId);
+        Page<SysUser> page = sysUserLambdaQueryChainWrapper.page(new Page<>(pr.getPageNumber(), pr.getPageSize()));
+        page.getRecords().forEach(u -> {
+            this.deptService.getDept(u.getDeptId()).ifPresent(d -> u.setDeptName(d.getDeptName()));
+        });
+        return bindDataTable(page);
     }
 }

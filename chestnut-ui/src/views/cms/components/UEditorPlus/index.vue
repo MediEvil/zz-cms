@@ -1,6 +1,6 @@
 <template>
   <div class="ueditor">
-    <vue-ueditor-wrap 
+    <vue-ueditor-wrap
       v-model="contentHtml"
       :editor-id="editorId"
       :config="editorConfig"
@@ -9,9 +9,9 @@
       @ready="handleReady"
       :style="styles" />
     <!-- 素材库 -->
-    <cms-resource-dialog 
+    <cms-resource-dialog
       :open.sync="openResourceDialog"
-      :upload-limit="100" 
+      :upload-limit="100"
       :rtype="resourceType"
       @ok="handleResourceDialogOk">
     </cms-resource-dialog>
@@ -127,7 +127,7 @@ export default {
           link: UE_HOME + "dialogs/link/link.html?20220503",
           spechars: UE_HOME + "dialogs/spechars/spechars.html?20220503",
           searchreplace: UE_HOME + "dialogs/searchreplace/searchreplace.html?20220503",
-          // insertvideo: UE_HOME + "dialogs/video/video.html?20220503",
+          insertvideo: UE_HOME + "dialogs/video/video.html?20220503",
           help: UE_HOME + "dialogs/help/help.html?20220503",
           preview: UE_HOME + "dialogs/preview/preview.html?20220503",
           emotion: UE_HOME + "dialogs/emotion/emotion.html?20220503",
@@ -145,97 +145,119 @@ export default {
         },
         toolbars: [
           [
-            "fullscreen",   // 全屏
-            "source",       // 源代码
-            "|",
+            // "fullscreen",   // 全屏
+            // "source",       // 源代码
             "undo",         // 撤销
             "redo",         // 重做
+            "|",
+            "removeformat", // 清除格式
+            "autotypeset", //自动排版
+            "pasteplain",   // 纯文本粘贴模式
+            "formatmatch",  // 格式刷
             "|",
             "bold",         // 加粗
             "italic",       // 斜体
             "underline",    // 下划线
-            "fontborder",   // 字符边框
             "strikethrough",// 删除线
-            "superscript",  // 上标
-            "subscript",    // 下标
-            "removeformat", // 清除格式
-            "formatmatch",  // 格式刷
-            "autotypeset",  // 自动排版
-            "blockquote",   // 引用
-            "pasteplain",   // 纯文本粘贴模式
-            "|",
             "forecolor",    // 字体颜色
             "backcolor",    // 背景色
+            "|",
+            "paragraph",           // 段落格式
+            "fontfamily",          // 字体
+            "fontsize",            // 字号
+            "searchreplace",       // 查询替换
+            "|",
+            "indent",              // 首行缩进
+            "justifyleft",         // 居左对齐
+            "justifycenter",       // 居中对齐
+            "justifyright",        // 右对齐
+            "justifyjustify",      // 两端对齐
+            "|",
+            "link",                // 超链接
+            "unlink",              // 取消链接
+            "|",
             "insertorderedlist",   // 有序列表
             "insertunorderedlist", // 无序列表
-            "selectall",    // 全选
-            "cleardoc",     // 清空文档
             "|",
             "rowspacingtop",// 段前距
             "rowspacingbottom",    // 段后距
             "lineheight",          // 行间距
             "|",
-            "emotion",             // 表情
-            "customstyle",         // 自定义标题
-            "paragraph",           // 段落格式
-            "fontfamily",          // 字体
-            "fontsize",            // 字号
+            "xy-image", // 单图上传
+            // 'insertimage', // 多图上传
+            'xy-file', // 插入附件
+            // 选择附件
+            "xy-video", //视频
+            // 插入动画
+            // 图库
             "|",
-            "directionalityltr",   // 从左向右输入
-            "directionalityrtl",   // 从右向左输入
-            "indent",              // 首行缩进
-            "|",
-            "justifyleft",         // 居左对齐
-            "justifycenter",       // 居中对齐
-            "justifyright",
-            "justifyjustify",      // 两端对齐
-            "|",
-            "touppercase",         // 字母大写
-            "tolowercase",         // 字母小写
-            "|",
-            "link",                // 超链接
-            "unlink",              // 取消链接
-            "anchor",              // 锚点
-            "|",
-            "imagenone",           // 图片默认
-            "imageleft",           // 图片左浮动
-            "imageright",          // 图片右浮动
-            "imagecenter",         // 图片居中
-            "|",
-            // "scrawl",              // 涂鸦
-            "xy-third-video",         // 视频
-            'xy-resource',
-            'xy-content',
-            "xy-check-word",
-            // "insertframe",         // 插入Iframe
             "xy-baidu-map",        // 百度地图
-            "insertcode",          // 插入代码
             "pagebreak",           // 分页
-            "template",            // 模板
-            "background",          // 背景
-            "formula",             // 公式
-            "|",
-            "horizontal",          // 分隔线
-            "date",                // 日期
-            "time",                // 时间
-            "spechars",            // 特殊字符
             "|",
             "inserttable",         // 插入表格
-            "deletetable",         // 删除表格
-            "insertparagraphbeforetable",     // 表格前插入行
-            "insertrow",           // 前插入行
-            "deleterow",           // 删除行
-            "insertcol",           // 前插入列
-            "deletecol",           // 删除列
-            "mergecells",          // 合并多个单元格
-            "mergeright",          // 右合并单元格
-            "mergedown",           // 下合并单元格
-            "splittocells",        // 完全拆分单元格
-            "splittorows",         // 拆分成行
-            "splittocols",         // 拆分成列
+            // 表格左对齐
+            // 表格居中
+            // 表格右对齐
             "|",
-            "searchreplace",       // 查询替换
-            "xiumi-dialog",
+            "template",            // 模板
+            ],[
+            "autotypeset", //自动排版
+            "indent",              // 首行缩进
+            // 清除空行
+            "pasteplain",   // 纯文本粘贴模式
+            "|",
+            'xy-catalog', // 栏目链接
+            'xy-content-new', // 文章链接
+              // 热链
+            "|",
+            // 半角
+            // 全角
+            // 提取摘要
+            // 'xy-resource',
+            // 'xy-content', // 文章链接
+            // 'attachment', // 附件
+            // "fontborder",   // 字符边框
+            // "superscript",  // 上标
+            // "subscript",    // 下标
+            // "blockquote",   // 引用
+            // "selectall",    // 全选
+            // "cleardoc",     // 清空文档
+            // "emotion",             // 表情
+            // "customstyle",         // 自定义标题
+            // "directionalityltr",   // 从左向右输入
+            // "directionalityrtl",   // 从右向左输入
+            // "touppercase",         // 字母大写
+            // "tolowercase",         // 字母小写
+            // "anchor",              // 锚点
+            // "imagenone",           // 图片默认
+            // "imageleft",           // 图片左浮动
+            // "imageright",          // 图片右浮动
+            // "imagecenter",         // 图片居中
+            // // "scrawl",              // 涂鸦
+            // "xy-third-video",         // 视频
+            // "xy-check-word",
+            // // "insertframe",         // 插入Iframe
+            // "insertcode",          // 插入代码
+            // "pagebreak",           // 分页
+            // "background",          // 背景
+            // "formula",             // 公式
+            // "horizontal",          // 分隔线
+            // "date",                // 日期
+            // "time",                // 时间
+            // "spechars",            // 特殊字符
+            // "deletetable",         // 删除表格
+            // "insertparagraphbeforetable",     // 表格前插入行
+            // "insertrow",           // 前插入行
+            // "deleterow",           // 删除行
+            // "insertcol",           // 前插入列
+            // "deletecol",           // 删除列
+            // "mergecells",          // 合并多个单元格
+            // "mergeright",          // 右合并单元格
+            // "mergedown",           // 下合并单元格
+            // "splittocells",        // 完全拆分单元格
+            // "splittorows",         // 拆分成行
+            // "splittocols",         // 拆分成列
+            // "xiumi-dialog",
           ],
         ]
       },
@@ -261,6 +283,12 @@ export default {
       this.addThirdVideoButton(editorId)
       this.addXyWordCheckButton(editorId)
       this.addBaiduMapButton(editorId)
+      // 拆分栏目、文章、视频、单图
+      this.addXySplitCatalogButton(editorId)
+      this.addXySplitContentButton(editorId)
+      this.addXySplitVideoButton(editorId)
+      this.addXySplitImageButton(editorId)
+      this.addXySplitFileButton(editorId)
     },
     handleReady(editorInstance) {
       // console.log('ueditor-plus.ready: ' + editorInstance.key, editorInstance)
@@ -512,6 +540,68 @@ export default {
         return ui;
       });
     },
+    // 拆分出来的栏目链接
+    addXySplitCatalogButton(eidtorId) {
+      const that = this
+      window.UE.registerUI('xy-catalog', function (editor, uiName) {
+        editor.registerCommand(uiName,{
+          execCommand:function(cmdName,value){
+            that.openCatalogSelector = true
+          }
+        });
+        const _onMenuClick = function() {
+          editor.execCommand(uiName, this.value);
+        }
+        const items =
+          {
+            label: "栏目链接",
+            value: "catalog",
+            theme: editor.options.theme,
+            onclick: _onMenuClick
+          };
+        const ui = new UE.ui.Button({
+          editor: editor,
+          className: "edui-for-" + uiName,
+          title: items.label,
+          items: items,
+          onclick: function() {
+            editor.execCommand(uiName, that.contentType);
+          }
+        });
+        return ui;
+      });
+    },
+    // 拆分出来的文章链接
+    addXySplitContentButton(eidtorId) {
+      const that = this
+      window.UE.registerUI('xy-content-new', function (editor, uiName) {
+        editor.registerCommand(uiName,{
+          execCommand:function(cmdName,value){
+            that.openContentSelector = true
+          }
+        });
+        const _onMenuClick = function() {
+          editor.execCommand(uiName, this.value);
+        }
+        const items =
+          {
+            label: "文章链接",
+            value: "content",
+            theme: editor.options.theme,
+            onclick: _onMenuClick
+          };
+        const ui = new UE.ui.Button({
+          editor: editor,
+          className: "edui-for-" + uiName,
+          title: items.label,
+          items: items,
+          onclick: function() {
+            editor.execCommand(uiName, that.contentType);
+          }
+        });
+        return ui;
+      });
+    },
     handleXyContentButtonClick(cmd, value) {
       if (value == 'catalog') {
         this.openCatalogSelector = true
@@ -603,6 +693,99 @@ export default {
         return ui;
       });
     },
+    // 拆分出来的插入视频
+    addXySplitVideoButton(eidtorId) {
+      const that = this
+      window.UE.registerUI('xy-video', function (editor, uiName) {
+        editor.registerCommand(uiName,{
+          execCommand:function(cmdName,value){
+            that.handleXyResourceButtonClick(cmdName, value);
+          }
+        });
+        const _onMenuClick = function() {
+          editor.execCommand(uiName, this.value);
+        }
+        const items =
+          {
+            label: "插入视频",
+            value: "video",
+            theme: editor.options.theme,
+            onclick: _onMenuClick
+          };
+        const ui = new UE.ui.Button({
+          editor: editor,
+          className: "edui-for-" + uiName,
+          title: items.label,
+          items: items,
+          onclick: function() {
+            editor.execCommand(uiName, that.resourceType);
+          }
+        });
+        return ui;
+      });
+    },
+    // 拆分出来的插入单图
+    addXySplitImageButton(eidtorId) {
+      const that = this
+      window.UE.registerUI('xy-image', function (editor, uiName) {
+        editor.registerCommand(uiName,{
+          execCommand:function(cmdName,value){
+            that.handleXyResourceButtonClick(cmdName, value);
+          }
+        });
+        const _onMenuClick = function() {
+          editor.execCommand(uiName, this.value);
+        }
+        const items =
+          {
+            label: "插入图片",
+            value: "image",
+            theme: editor.options.theme,
+            onclick: _onMenuClick
+          };
+        const ui = new UE.ui.Button({
+          editor: editor,
+          className: "edui-for-" + uiName,
+          title: items.label,
+          items: items,
+          onclick: function() {
+            editor.execCommand(uiName, that.resourceType);
+          }
+        });
+        return ui;
+      });
+    },
+    // 拆分出来的插入附件
+    addXySplitFileButton(eidtorId) {
+      const that = this
+      window.UE.registerUI('xy-file', function (editor, uiName) {
+        editor.registerCommand(uiName,{
+          execCommand:function(cmdName,value){
+            that.handleXyResourceButtonClick(cmdName, value);
+          }
+        });
+        const _onMenuClick = function() {
+          editor.execCommand(uiName, this.value);
+        }
+        const items =
+          {
+            label: "插入附件",
+            value: "file",
+            theme: editor.options.theme,
+            onclick: _onMenuClick
+          };
+        const ui = new UE.ui.Button({
+          editor: editor,
+          className: "edui-for-" + uiName,
+          title: items.label,
+          items: items,
+          onclick: function() {
+            editor.execCommand(uiName, that.resourceType);
+          }
+        });
+        return ui;
+      });
+    },
     handleXyResourceButtonClick(cmd, value) {
       this.openResourceDialog = true
       this.resourceType = value
@@ -612,7 +795,7 @@ export default {
         const r = results[0];
         var html;
         if (r.resourceType == 'image') {
-          html = "<img src='" + r.src + "' iurl='" + r.path + "' class='art-body-img' />" 
+          html = "<img src='" + r.src + "' iurl='" + r.path + "' class='art-body-img' />"
         } else {
           html = '<a href="' + r.src + '" iurl="' + r.path + '" target="_blank">' + r.name + '</a>'
         }
@@ -692,7 +875,7 @@ export default {
                     distinguishCancelAndClose: true
                   }).then(() => {
                     editor.execCommand('xy-replace-word', response.data)
-                  }).catch(() => {  
+                  }).catch(() => {
                     editor.execCommand('xy-highlight-word', response.data.map(item => item.w))
                   });
                 }
@@ -810,5 +993,20 @@ export default {
 }
 .edui-for-xy-baidu-map .edui-button-body .edui-icon {
   background-image: url('./images/map.png') !important;
+}
+.edui-for-xy-file .edui-button-body .edui-icon {
+  background-image: url('./images/file.png') !important;
+}
+.edui-for-xy-image .edui-button-body .edui-icon {
+  background-image: url('./images/image.png') !important;
+}
+.edui-for-xy-video .edui-button-body .edui-icon {
+  background-image: url('./images/video.png') !important;
+}
+.edui-for-xy-content-new .edui-icon {
+  background-image: url('./images/article.png') !important;
+}
+.edui-for-xy-catalog .edui-icon {
+  background-image: url('./images/catalog.png') !important;
 }
 </style>

@@ -26,8 +26,8 @@ import com.chestnut.contentcore.domain.CmsPageWidget;
 import com.chestnut.contentcore.domain.CmsPublishPipe;
 import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.enums.ContentCopyType;
+import com.chestnut.contentcore.enums.ContentTimedTasks;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
-import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.listener.event.AfterContentOfflineEvent;
 import com.chestnut.contentcore.listener.event.AfterContentPublishEvent;
 import com.chestnut.contentcore.properties.MaxPageOnContentPublishProperty;
@@ -68,7 +68,6 @@ import org.springframework.stereotype.Service;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -552,28 +551,21 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
         List<CmsContent> onlineDateContents = new ArrayList<>();
         // 保存需要下线的内容
         List<CmsContent> offlineContents = new ArrayList<>();
-        // 保存需要新建下线时间的内容
-        List<CmsContent> newOfflineContents = new ArrayList<>();
         // 保存需要新建上线时间的内容
-        List<CmsContent> newOnlineContents = new ArrayList<>();
+        List<CmsContent> nowOnlineContents = new ArrayList<>();
 
         for (CmsContent cmsContent : list) {
-            if (cmsContent.getOfflineDate() != null && cmsContent.getOfflineDate().isBefore(currentDateTime)) {
-                newOfflineContents.add(cmsContent);
-                continue;
-
-            }
+            // 失效撤稿
             if (cmsContent.getOfflineDate() != null && cmsContent.getOfflineDate().isAfter(currentDateTime)) {
                 offlineContents.add(cmsContent);
             }
 
-            if (cmsContent.getOnlineDate() == null || cmsContent.getOnlineDate().isBefore(currentDateTime)) {
-                newOnlineContents.add(cmsContent);
-                continue;
-            }
-
-            if (cmsContent.getOfflineDate() == null || cmsContent.getOnlineDate().isBefore(cmsContent.getOfflineDate())) {
+            // 定时发布
+            if (ContentTimedTasks.isOpen(cmsContent.getTimedTasks()) && cmsContent.getOnlineDate().isAfter(currentDateTime)) {
                 onlineDateContents.add(cmsContent);
+            }
+            else {
+                nowOnlineContents.add(cmsContent);
             }
         }
         // 处理需要延时上线的内容
@@ -581,15 +573,7 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
         // 处理需要延时下线的内容
         offlineContents.forEach(cmsContent -> delayedOffline(cmsContent, operator));
         // 处理需要新建上线时间的内容
-        newOnlineContents.forEach(cmsContent -> nowOnline(cmsContent, operator));
-        // 处理需要新建下线时间的内容
-        if (!newOfflineContents.isEmpty()) {
-            newOfflineContents.forEach(cmsContent -> {
-                //因为先保存的数据我们需要给状态修改为上线方便发布下线内容的逻辑执行
-                cmsContent.setStatus(ContentStatus.PUBLISHED);
-                executeContentOffline(cmsContent, operator);
-            });
-        }
+        nowOnlineContents.forEach(cmsContent -> nowOnline(cmsContent, operator));
     }
 
     /**
@@ -657,7 +641,7 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
     }
 
     /**
-     * 处理需要下线的内容
+     * 处理需要延时下线的内容
      */
     private void delayedOffline(CmsContent cmsContent, LoginUser operator) {
 
@@ -681,6 +665,11 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
         }
     }
 
+    /**
+     * 当时下线
+     * @param cmsContent
+     * @param operator
+     */
     private void executeContentOffline(CmsContent cmsContent, LoginUser operator) {
         // 获取内容类型
         IContentType contentType = ContentCoreUtils.getContentType(cmsContent.getContentType());

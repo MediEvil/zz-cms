@@ -32,10 +32,7 @@ import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.CmsPrivUtils;
 import com.chestnut.contentcore.util.ConfigPropertyUtils;
 import com.chestnut.contentcore.util.SiteUtils;
-import com.chestnut.system.domain.SysDept;
-import com.chestnut.system.domain.SysPost;
-import com.chestnut.system.domain.SysRole;
-import com.chestnut.system.domain.SysUser;
+import com.chestnut.system.domain.*;
 import com.chestnut.system.domain.dto.UserImportData;
 import com.chestnut.system.enums.PermissionOwnerType;
 import com.chestnut.system.security.StpAdminUtil;
@@ -71,6 +68,8 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 	private final RedisCache redisCache;
 
 	private final ISiteApproveService siteApproveService;
+
+	private final ISysDictTypeService dictTypeService;
 
 	@Override
 	public CmsSite getSite(Long siteId) {
@@ -132,6 +131,19 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 				dto.getOperator().getUserId().toString(), SitePermissionType.ID,
 				CmsPrivUtils.getAllSitePermissions(site.getSiteId()));
 		this.permissionService.resetLoginUserPermissions(dto.getOperator());
+
+		//字典type表中增加作者和来源数据
+		List<SysDictType> dictTypes = new ArrayList<>();
+		SysDictType sysDictTypeAuthor = new SysDictType();
+		sysDictTypeAuthor.setDictName(site.getName() + "作者");
+		sysDictTypeAuthor.setDictType("CMSContentAuthor" + site.getSiteId());
+		dictTypes.add(sysDictTypeAuthor);
+		SysDictType sysDictTypeSource = new SysDictType();
+		sysDictTypeSource.setDictName(site.getName() + "来源");
+		sysDictTypeSource.setDictType("CMSContentSource" + site.getSiteId());
+		dictTypes.add(sysDictTypeSource);
+		dictTypes.forEach(dictTypeService::insertDictType);
+
 
 		//新增关联流程信息
 		if (Objects.nonNull(dto.getApproveId())) {

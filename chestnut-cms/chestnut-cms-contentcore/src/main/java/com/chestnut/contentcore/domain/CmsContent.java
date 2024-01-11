@@ -407,7 +407,11 @@ public class CmsContent extends BaseEntityWithLogicDelete {
     @ColumnWidth(20)
     @ExcelProperty(value = "是否锁定",converter = YesOrNoConverter.class)
     private String isLock;
-
+    /**
+     * 是否开启定时任务
+     */
+    @ExcelIgnore
+    private String timedTasks;
     /**
      * 锁定用户名
      */

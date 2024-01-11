@@ -61,18 +61,17 @@
 import userAvatar from "./userAvatar";
 import userInfo from "./userInfo";
 import resetPwd from "./resetPwd";
-import { getUserProfile } from "@/api/system/user";
 import userMenu from "./userMenu.vue";
 import userSet from "./userSet.vue";
+import { getUserProfile } from "@/api/system/user";
 
 export default {
   name: "Profile",
   components: { userAvatar, userInfo, resetPwd, userMenu, userSet },
   data() {
     return {
-      userInfoData: {}, 
+      userInfoData: {},
       userSetData: {},
-
     };
   },
   created() {

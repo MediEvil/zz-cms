@@ -3,15 +3,15 @@
     <div>
       <div class="mb12" v-show="showSearch">
         <el-form :model="queryParams" ref="queryForm" size="small" class="el-form-search" style="text-align:left;"
-          :inline="true" label-width="80px">
+                 :inline="true" label-width="80px">
           <div class="mb12">
             <el-form-item prop="title" label="关键字">
               <el-input v-model="queryParams.title" :placeholder="$t('CMS.Content.Placeholder.Title')" clearable
-                style="width: 200px" @keyup.enter.native="handleQuery" />
+                        style="width: 200px" @keyup.enter.native="handleQuery" />
             </el-form-item>
             <el-form-item prop="contentType" label="搜索范围">
               <el-select v-model="queryParams.contentType" :placeholder="$t('CMS.Content.ContentType')" clearable
-                style="width: 125px">
+                         style="width: 125px">
                 <el-option v-for="ct in contentTypeOptions" :key="ct.id" :label="ct.name" :value="ct.id" />
               </el-select>
             </el-form-item>
@@ -26,16 +26,16 @@
           <div class="mb12">
             <el-form-item prop="status" label="审核状态">
               <el-select v-model="queryParams.status" :placeholder="$t('CMS.Content.Status')" clearable
-                style="width: 110px">
+                         style="width: 110px">
                 <el-option v-for="dict in dict.type.CMSContentStatus" :key="dict.value" :label="dict.label"
-                  :value="dict.value" />
+                           :value="dict.value" />
               </el-select>
             </el-form-item>
             <el-form-item prop="status" label="发布状态">
               <el-select v-model="queryParams.status" :placeholder="$t('CMS.Content.Status')" clearable
-                style="width: 110px">
+                         style="width: 110px">
                 <el-option v-for="dict in dict.type.CMSContentStatus" :key="dict.value" :label="dict.label"
-                  :value="dict.value" />
+                           :value="dict.value" />
               </el-select>
             </el-form-item>
           </div>
@@ -43,8 +43,8 @@
           <div class="mb12">
             <el-form-item label="显示时间">
               <el-date-picker v-model="dateRange" style="width: 240px" value-format="yyyy-MM-dd" type="daterange"
-                range-separator="-" :start-placeholder="$t('Common.BeginDate')"
-                :end-placeholder="$t('Common.EndDate')"></el-date-picker>
+                              range-separator="-" :start-placeholder="$t('Common.BeginDate')"
+                              :end-placeholder="$t('Common.EndDate')"></el-date-picker>
             </el-form-item>
           </div>
 
@@ -57,23 +57,35 @@
 
       <div style="display: flex;justify-content: space-between;align-items: center;" class="mb12">
         <div>
-          <el-popover placement="bottom-start" :width="350" trigger="click" class="mr10">
-            <el-row style="margin-bottom:20px;text-align:right;">
-              <el-radio-group v-model="addContentType">
-                <el-radio-button v-for="ct in contentTypeOptions" :key="ct.id" :label="ct.id">{{ ct.name
-                }}</el-radio-button>
-              </el-radio-group>
-            </el-row>
-            <el-row style="text-align:right;">
-              <el-button plain type="primary" size="small" @click="handleAdd">{{ $t('Common.Confirm') }}</el-button>
-            </el-row>
-            <el-button type="primary" slot="reference" size="mini" plain>{{ $t("Common.Add") }}<i
-                class="el-icon-arrow-down el-icon--right"></i>
-            </el-button>
-          </el-popover>
+
+          <el-button type="primary" size="mini" @click="handleAdd" plain>{{ $t("Common.Add") }}
+          </el-button>
 
           <el-button plain type="primary" size="mini" :disabled="multiple" @click="handleDelete">删除
           </el-button>
+          <!-- <el-row :gutter="10" class="mb12">-->
+          <!--      <el-col :span="1.5">-->
+          <!--&lt;!&ndash;        <el-popover placement="bottom-start" :width="350" trigger="click">&ndash;&gt;-->
+          <!--&lt;!&ndash;          <el-row style="margin-bottom:20px;text-align:right;">&ndash;&gt;-->
+          <!--&lt;!&ndash;            <el-radio-group v-model="addContentType">&ndash;&gt;-->
+          <!--&lt;!&ndash;              <el-radio-button v-for="ct in contentTypeOptions" :key="ct.id" :label="ct.id">{{ ct.name&ndash;&gt;-->
+          <!--&lt;!&ndash;              }}</el-radio-button>&ndash;&gt;-->
+          <!--&lt;!&ndash;            </el-radio-group>&ndash;&gt;-->
+          <!--&lt;!&ndash;          </el-row>&ndash;&gt;-->
+          <!--&lt;!&ndash;          <el-row style="text-align:right;">&ndash;&gt;-->
+          <!--&lt;!&ndash;            <el-button plain type="primary" size="small" @click="handleAdd">{{ $t('Common.Confirm') }}</el-button>&ndash;&gt;-->
+          <!--&lt;!&ndash;          </el-row>&ndash;&gt;-->
+          <!--&lt;!&ndash;          <el-button type="primary" slot="reference" icon="el-icon-plus" size="mini" plain>{{ $t("Common.Add") }}<i&ndash;&gt;-->
+          <!--&lt;!&ndash;              class="el-icon-arrow-down el-icon&#45;&#45;right"></i>&ndash;&gt;-->
+          <!--&lt;!&ndash;          </el-button>&ndash;&gt;-->
+          <!--&lt;!&ndash;        </el-popover>&ndash;&gt;-->
+          <!--        <el-button type="primary" size="mini" @click="handleAdd"><i class="el-icon-plus"></i>新增</el-button>-->
+          <!--      </el-col>-->
+          <!--      <el-col :span="1.5">-->
+          <!--        <el-button plain type="danger" icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete">{{-->
+          <!--          $t("Common.Delete") }}-->
+          <!--        </el-button>-->
+          <!--      </el-col> -->
 
           <el-button plain type="primary" size="mini" :disabled="multiple" @click="handleApprove">申请
           </el-button>
@@ -88,7 +100,7 @@
           </el-button> -->
 
           <el-button plain type="primary" size="mini" :disabled="multiple" @click="handlePublish">{{
-            $t("CMS.ContentCore.Publish") }}
+              $t("CMS.ContentCore.Publish") }}
           </el-button>
 
           <el-button plain class="mr10" type="danger" size="mini" :disabled="multiple" @click="handleOffline">撤稿
@@ -139,7 +151,7 @@
 
         <div v-show="!showSearch">
           <el-input v-model="queryParams.title" size="mini" placeholder="输入关键字" clearable style="width: 200px;"
-            @keyup.enter.native="handleQuery" class="mr10" />
+                    @keyup.enter.native="handleQuery" class="mr10" />
           <el-button type="primary" size="mini" icon="el-icon-search" @click="handleQuery">检索</el-button>
           <el-button icon="el-icon-plus" size="mini" class="ml10" @click="showSearch = !showSearch">高级搜索</el-button>
         </div>
@@ -148,7 +160,7 @@
 
 
     <el-table v-loading="loading" ref="tableContentList" size="small" :data="contentList" :height="tableHeight"
-      :max-height="tableMaxHeight" @row-click="handleRowClick" @selection-change="handleSelectionChange">
+              :max-height="tableMaxHeight" @row-click="handleRowClick" @selection-change="handleSelectionChange">
 
       <el-table-column type="selection" width="50" align="center" />
 
@@ -213,7 +225,7 @@
         <template slot-scope="scope">
           <div v-if="scope.row.submissionTrace" @click="handleRowShare(scope.row)" class="svg-style">
             <svg t="1704761882315" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg"
-              p-id="4224" width="20" height="20">
+                 p-id="4224" width="20" height="20">
               <path
                 d="M933.376 573.696C873.408 513.664 423.68 64 423.68 64L64 64l0 359.744 509.632 509.632c0 0 59.968 59.968 119.872 0l239.872-239.808C933.376 693.568 993.344 633.6 933.376 573.696M303.808 303.872c-33.152 33.088-86.784 33.152-119.936 0-33.088-33.088-33.088-86.784 0-119.936 33.152-33.088 86.784-33.088 119.936 0C336.896 217.152 336.896 270.72 303.808 303.872"
                 fill="#000000" p-id="4225"></path>
@@ -263,15 +275,15 @@
       </el-table-column> -->
     </el-table>
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-      @pagination="loadContentList" />
+                @pagination="loadContentList" />
 
     <!-- 置顶时间设置弹窗 -->
     <el-dialog :title="$t('CMS.Content.SetTop')" width="400px" :visible.sync="topDialogVisible"
-      :close-on-click-modal="false" append-to-body>
+               :close-on-click-modal="false" append-to-body>
       <el-form ref="top_form" label-width="100px" :model="topForm">
         <el-form-item :label="$t('CMS.Content.TopEndTime')" prop="topEndTime">
           <el-date-picker v-model="topForm.topEndTime" :picker-options="topEndTimePickerOptions"
-            value-format="yyyy-MM-dd HH:mm:ss" type="datetime">
+                          value-format="yyyy-MM-dd HH:mm:ss" type="datetime">
           </el-date-picker>
         </el-form-item>
       </el-form>
@@ -302,10 +314,10 @@
 
     <!-- 栏目选择组件 -->
     <share-selector :open="openShareSelector" :type="shareType" :shareIds="share_ids" :cid="catalogId"
-      @ok="handleShareSelectorOk" @close="handleShareSelectorClose"></share-selector>
+                    @ok="handleShareSelectorOk" @close="handleShareSelectorClose"></share-selector>
     <!-- 内容排序组件 -->
     <cms-content-sort :open="openContentSortDialog" :cid="catalogId" @ok="handleContentSortDialogOk"
-      @close="handleContentSortDialogClose"></cms-content-sort>
+                      @close="handleContentSortDialogClose"></cms-content-sort>
   </div>
 </template>
 <script>
@@ -378,7 +390,7 @@ export default {
       },
       topEndTimePickerOptions: {
         disabledDate(time) {
-          return time.getTime() < Date.now() - 8.64e7;//如果没有后面的-8.64e7就是不可以选择今天的 
+          return time.getTime() < Date.now() - 8.64e7;//如果没有后面的-8.64e7就是不可以选择今天的
         }
       },
       openProgress: false,
@@ -393,6 +405,30 @@ export default {
       openShareSelector: false,
       shareType: 0,
       share_ids: [],
+      upload: {
+        // 是否显示弹出层（用户导入）
+        open: false,
+        // 是否禁用上传
+        isUploading: false,
+        // 是否更新已经存在的用户数据
+        updateSupport: 0,
+        // 设置上传的请求头部
+        headers: { Authorization: "Bearer " + getToken() },
+        // 上传的地址
+        url: process.env.VUE_APP_BASE_API + "/cms/content/importData"
+      },
+      radio: undefined,
+      checkList: [],
+      checkList2: true,
+      exportShow: false,
+      exportForm: {
+        fileType: 3,
+        pageSizeBegin: 1,
+        pageSizeEnd: 10,
+      },
+      exportNumbers: true,
+      editorDialogShow: false,
+      editorParams: {}
       exportDialogShow: false,
       importDialogShow: false,
       shareDialogVisible: false,
@@ -477,18 +513,17 @@ export default {
         this.$modal.msgError(this.$t("CMS.Content.SelectCatalogFirst"));
         return;
       }
-      let id
-      if (this.contentList.length > 0 && this.contentList[0].approveId !== undefined) {
-        id = this.contentList[0].approveId
-      } else {
-        id = 0
-      }
-      this.openEditor(this.catalogId, 0, this.addContentType, id);
+      // let id
+      // if (this.contentList.length > 0 && this.contentList[0].approveId !== undefined) {
+      //   id = this.contentList[0].approveId
+      // } else {
+      //   id = 0
+      // }
+      this.openEditor(this.catalogId, 0, 'article', 0);
     },
-
     handleEdit(row) {
       // if (row.copyType < 2) {
-      this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId);
+      this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId, row.copyType);
       // }
     },
 
@@ -520,6 +555,13 @@ export default {
     handleShareSelectorClose() {
       this.openShareSelector = false
     },
+    editorDialogClose() {
+      this.editorDialogShow = false
+    },
+    editorDialogOk() {
+      this.editorDialogShow = false
+      this.loadContentList();
+    },
     handleRowShare(row) {
       let type = row.copyType == 0 ? 1 : 0
       submissionTrace({
@@ -534,33 +576,40 @@ export default {
       this.shareType = 1
       this.openShareSelector = true
     },
-
-    openEditor(catalogId, contentId, contentType, approveId = 0) {
-      if (this.openEditorW) {
-        let routeData = this.$router.resolve({
-          path: "/cms/content/editorW",
-          query: { type: contentType, catalogId: catalogId, id: contentId, approveId: approveId },
-        });
-        window.open(routeData.href, '_blank');
-      } else {
-        this.$router.push({ path: "/cms/content/editor", query: { type: contentType, catalogId: catalogId, id: contentId, w: this.openEditorW, approveId: approveId } });
+    openEditor(catalogId, contentId, contentType, approveId = 0, copyType = 0) {
+      this.editorDialogShow = true
+      this.editorParams = {
+        catalogId,
+        contentId,
+        contentType,
+        approveId,
+        copyType
       }
-
+      // if (this.openEditorW) {
+      //   let routeData = this.$router.resolve({
+      //     path: "/cms/content/editorW",
+      //     query: { type: contentType, catalogId: catalogId, id: contentId, approveId: approveId },
+      //   });
+      //   window.open(routeData.href, '_blank');
+      // } else {
+      //   this.$router.push({ path: "/cms/content/editorW", query: { type: contentType, catalogId: catalogId, id: contentId, w: this.openEditorW, approveId: approveId } });
+      // }
     },
 
 
     handleDelete(row) {
-      let params = {
+      let parmas = {
         contentIds: row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId),
         ope: 0
       }
       this.$modal.confirm(this.$t("Common.ConfirmDelete")).then(function () {
-        return delContent(params);
+        return delContent(parmas);
       }).then(() => {
         this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'));
         this.loadContentList();
       }).catch(function () { });
     },
+
     handlePublish(row) {
       const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId);
       // if (contentIds.length == 0) {
@@ -873,3 +922,4 @@ export default {
   align-items: center;
 }
 </style>
+

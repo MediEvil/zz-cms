@@ -70,6 +70,13 @@ public abstract class BaseEntity implements Serializable {
 		this.updateTime = this.createTime;
 	}
 
+	public void createBy(String username,LocalDateTime createTime) {
+		this.createBy = username;
+		this.createTime = createTime;
+		this.updateBy = this.createBy;
+		this.updateTime = this.createTime;
+	}
+
 	public void updateBy(String username) {
 		this.updateBy = username;
 		this.updateTime = LocalDateTime.now();

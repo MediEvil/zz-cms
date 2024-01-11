@@ -13761,6 +13761,16 @@ UE.commands["preview"] = {
   notNeedUndo: 1
 };
 
+  UE.plugins["test"] = function() {
+    var me = this;
+    me.commands["test"] = {
+      execCommand: function() {
+        console.log("sssssssssss")
+      },
+      notNeedUndo: 1
+    };
+
+  };
 
 // plugins/selectall.js
 /**
@@ -24652,6 +24662,11 @@ UE.plugins["contextmenu"] = function() {
   var lang = me.getLang("contextMenu"),
     menu,
     items = me.options.contextMenu || [
+      { label: "test", cmdName: "test",
+        // exec: function() {
+        //   console.log("qwe")
+        // }
+      },
       { label: lang["selectall"], cmdName: "selectall" },
       {
         label: lang.cleardoc,

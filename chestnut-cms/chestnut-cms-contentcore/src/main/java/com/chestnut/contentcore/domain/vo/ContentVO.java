@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.alibaba.excel.annotation.ExcelIgnore;
 import org.springframework.beans.BeanUtils;
 
 import com.chestnut.common.utils.StringUtils;
@@ -214,6 +215,21 @@ public class ContentVO {
      * 独立路径
      */
     private String staticPath;
+
+    /**
+     * 是否开启定时任务
+     */
+    private String timedTasks;
+
+    /**
+     * 显示时间
+     */
+    private LocalDateTime displayTime;
+
+    /**
+     * 显示时间类型，0-创建时间、1-审核时间、2-发布时间、3-自定义
+     */
+    private Integer displayTimeType;
 
     /**
      * 引题
