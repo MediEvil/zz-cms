@@ -4,7 +4,7 @@ export function getRecycleContentList(query) {
   return request({
     url: '/cms/content/recycle',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -12,7 +12,7 @@ export function recoverRecycleContent(backupIds) {
   return request({
     url: '/cms/content/recycle/recover',
     method: 'post',
-    data: backupIds
+    data: backupIds,
   })
 }
 
@@ -20,6 +20,6 @@ export function deleteRecycleContents(backupIds) {
   return request({
     url: '/cms/content/recycle',
     method: 'delete',
-    data: backupIds
+    data: backupIds,
   })
 }

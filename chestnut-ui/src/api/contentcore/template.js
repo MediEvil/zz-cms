@@ -5,7 +5,7 @@ export function getTemplateList(query) {
   return request({
     url: '/cms/template',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -13,7 +13,7 @@ export function getTemplateList(query) {
 export function getTemplateDetail(templateId) {
   return request({
     url: '/cms/template/' + templateId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -22,7 +22,7 @@ export function renameTemplate(data) {
   return request({
     url: '/cms/template/rename',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -31,7 +31,7 @@ export function addTemplate(data) {
   return request({
     url: '/cms/template',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -40,7 +40,7 @@ export function editTemplate(data) {
   return request({
     url: '/cms/template',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -49,7 +49,7 @@ export function delTemplate(templates) {
   return request({
     url: '/cms/template',
     method: 'delete',
-    data: templates
+    data: templates,
   })
 }
 
@@ -58,6 +58,6 @@ export function clearIncludeCache(templates) {
   return request({
     url: '/cms/template/clearIncludeCache',
     method: 'delete',
-    data: templates
+    data: templates,
   })
 }

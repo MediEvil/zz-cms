@@ -9,7 +9,8 @@
           size="small"
           @click="handleAdd"
           v-hasPermi="['system:role:add']"
-        >{{ $t('Common.Add') }}</el-button>
+          >{{ $t('Common.Add') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -20,7 +21,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:role:edit']"
-        >{{ $t('Common.Edit') }}</el-button>
+          >{{ $t('Common.Edit') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -31,7 +33,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:role:remove']"
-        >{{ $t('Common.Delete') }}</el-button>
+          >{{ $t('Common.Delete') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -41,7 +44,8 @@
           size="small"
           @click="handleExport"
           v-hasPermi="['system:role:export']"
-        >{{ $t('Common.Export') }}</el-button>
+          >{{ $t('Common.Export') }}</el-button
+        >
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -110,7 +114,12 @@
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column :label="$t('Common.Operation')" align="center" class-name="small-padding fixed-width" width="280">
+      <el-table-column
+        :label="$t('Common.Operation')"
+        align="center"
+        class-name="small-padding fixed-width"
+        width="280"
+      >
         <template slot-scope="scope" v-if="scope.row.roleId !== 1">
           <el-button
             size="small"
@@ -118,34 +127,38 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:role:edit']"
-          >{{ $t('Common.Edit') }}</el-button>
+            >{{ $t('Common.Edit') }}</el-button
+          >
           <el-button
             size="small"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:role:remove']"
-          >{{ $t('Common.Delete') }}</el-button>
+            >{{ $t('Common.Delete') }}</el-button
+          >
           <el-button
             size="small"
             type="text"
             icon="el-icon-circle-check"
             @click="handleGrantPerms(scope.row)"
             v-hasPermi="['system:role:edit']"
-          >{{ $t('System.Role.PermissionSetting') }}</el-button>
+            >{{ $t('System.Role.PermissionSetting') }}</el-button
+          >
           <el-button
             size="small"
             type="text"
             icon="el-icon-user"
             @click="handleAuthUser(scope.row)"
             v-hasPermi="['system:role:edit']"
-          >{{ $t('System.Role.UserSetting') }}</el-button>
+            >{{ $t('System.Role.UserSetting') }}</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
 
     <pagination
-      v-show="total>0"
+      v-show="total > 0"
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
@@ -160,36 +173,25 @@
         </el-form-item>
         <el-form-item prop="roleKey">
           <span slot="label">
-            <el-tooltip :content="$t('System.Role.RoleKeyTips')"
-                        placement="top">
+            <el-tooltip :content="$t('System.Role.RoleKeyTips')" placement="top">
               <i class="el-icon-question"></i>
             </el-tooltip>
             {{ $t('System.Role.RoleKey') }}
           </span>
-          <el-input v-model="form.roleKey"
-                    :placeholder="$t('System.Role.Placeholder.RoleKey')"/>
+          <el-input v-model="form.roleKey" :placeholder="$t('System.Role.Placeholder.RoleKey')" />
         </el-form-item>
         <el-form-item :label="$t('System.Role.Sort')" prop="roleSort">
-          <el-input-number v-model="form.roleSort" :min="0"
-                           controls-position="right"/>
+          <el-input-number v-model="form.roleSort" :min="0" controls-position="right" />
         </el-form-item>
-        <el-form-item label="所属站点" prop="siteId" >
+        <el-form-item label="所属站点" prop="siteId">
           <el-select v-model="form.siteId" :disabled="form.roleId !== undefined">
-            <el-option
-              v-for="site in siteList"
-              :key="site.siteId"
-              :label="site.name"
-              :value="site.siteId"
-            />
+            <el-option v-for="site in siteList" :key="site.siteId" :label="site.name" :value="site.siteId" />
           </el-select>
         </el-form-item>
         <el-form-item :label="$t('System.Role.Status')">
           <el-radio-group v-model="form.status">
-            <el-radio
-              v-for="dict in dict.type.EnableOrDisable"
-              :key="dict.value"
-              :label="dict.value"
-            >{{ dict.label }}
+            <el-radio v-for="dict in dict.type.EnableOrDisable" :key="dict.value" :label="dict.value"
+              >{{ dict.label }}
             </el-radio>
           </el-radio-group>
         </el-form-item>
@@ -208,212 +210,216 @@
       size="50%"
       :with-header="false"
       :visible.sync="openPermissionDialog"
-      :before-close="handleGrantPermsClose">
-      <role-permission owner-type='Role' :owner='owner'></role-permission>
+      :before-close="handleGrantPermsClose"
+    >
+      <role-permission owner-type="Role" :owner="owner"></role-permission>
     </el-drawer>
   </div>
 </template>
 
 <script>
-import {
-  listRole,
-  getRole,
-  delRole,
-  addRole,
-  updateRole,
-  changeRoleStatus,
-} from '@/api/system/role'
-import {listSite} from '@/api/contentcore/site'
-import RolePermission from '@/views/system/permission/permsTab'
+  import { listRole, getRole, delRole, addRole, updateRole, changeRoleStatus } from '@/api/system/role'
+  import { listSite } from '@/api/contentcore/site'
+  import RolePermission from '@/views/system/permission/permsTab'
 
-export default {
-  name: 'Role',
-  dicts: ['EnableOrDisable'],
-  components: {
-    'role-permission': RolePermission,
-  },
-  data() {
-    return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 角色表格数据
-      roleList: [],
-      siteList: [],
-      // 弹出层标题
-      title: "",
-      // 是否显示弹出层
-      open: false,
-      // 是否显示弹出层（数据权限）
-      openPermissionDialog: false,
-      owner: undefined,
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        roleName: undefined,
-        roleKey: undefined,
-        status: undefined
+  export default {
+    name: 'Role',
+    dicts: ['EnableOrDisable'],
+    components: {
+      'role-permission': RolePermission,
+    },
+    data() {
+      return {
+        // 遮罩层
+        loading: true,
+        // 选中数组
+        ids: [],
+        // 非单个禁用
+        single: true,
+        // 非多个禁用
+        multiple: true,
+        // 显示搜索条件
+        showSearch: true,
+        // 总条数
+        total: 0,
+        // 角色表格数据
+        roleList: [],
+        siteList: [],
+        // 弹出层标题
+        title: '',
+        // 是否显示弹出层
+        open: false,
+        // 是否显示弹出层（数据权限）
+        openPermissionDialog: false,
+        owner: undefined,
+        // 查询参数
+        queryParams: {
+          pageNum: 1,
+          pageSize: 10,
+          roleName: undefined,
+          roleKey: undefined,
+          status: undefined,
+        },
+        // 表单参数
+        form: {},
+        // 表单校验
+        rules: {
+          roleName: [{ required: true, message: this.$t('System.Role.RuleTips.RoleName'), trigger: 'blur' }],
+          roleKey: [
+            {
+              required: true,
+              pattern: '^[A-Za-z0-9_]+$',
+              message: this.$t('System.Role.RuleTips.RoleKey'),
+              trigger: 'blur',
+            },
+          ],
+          roleSort: [{ required: true, message: this.$t('System.Role.RuleTips.Sort'), trigger: 'blur' }],
+          siteId: [{ required: true, message: '请选择所属站点', trigger: 'blur' }],
+        },
+      }
+    },
+    created() {
+      this.getList()
+      this.getSiteList()
+    },
+    methods: {
+      /** 查询角色列表 */
+      getList() {
+        this.loading = true
+        listRole(this.queryParams).then(response => {
+          this.roleList = response.data.rows
+          this.total = parseInt(response.data.total)
+          this.loading = false
+        })
       },
-      // 表单参数
-      form: {},
-      // 表单校验
-      rules: {
-        roleName: [
-          { required: true, message: this.$t('System.Role.RuleTips.RoleName'), trigger: "blur" }
-        ],
-        roleKey: [
-          { required: true, pattern: "^[A-Za-z0-9_]+$", message: this.$t('System.Role.RuleTips.RoleKey'), trigger: "blur" }
-        ],
-        roleSort: [
-          { required: true, message: this.$t('System.Role.RuleTips.Sort'), trigger: "blur" }
-        ],
-        siteId: [
-          { required: true, message: '请选择所属站点', trigger: 'blur' },
-        ],
-      }
-    };
-  },
-  created() {
-    this.getList();
-    this.getSiteList()
-  },
-  methods: {
-    /** 查询角色列表 */
-    getList() {
-      this.loading = true;
-      listRole(this.queryParams).then(response => {
-          this.roleList = response.data.rows;
-          this.total = parseInt(response.data.total);
-          this.loading = false;
+      getSiteList() {
+        listSite().then(res => {
+          this.siteList = res.data.rows
+        })
+      },
+      // 角色状态修改
+      handleStatusChange(row) {
+        let text = row.status === '0' ? this.$t('System.Role.Enable') : this.$t('System.Role.Disable')
+        this.$modal
+          .confirm(this.$t('System.Role.ConfirmChangeStatus', [text, row.roleName]))
+          .then(function () {
+            return changeRoleStatus(row.roleId, row.status)
+          })
+          .then(() => {
+            this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+          })
+          .catch(function () {
+            row.status = row.status === '0' ? '1' : '0'
+          })
+      },
+      // 取消按钮
+      cancel() {
+        this.open = false
+        this.reset()
+      },
+      // 表单重置
+      reset() {
+        if (this.$refs.menu != undefined) {
+          this.$refs.menu.setCheckedKeys([])
         }
-      );
-    },
-    getSiteList() {
-      listSite().then(res => {
-        this.siteList = res.data.rows
-      })
-    },
-    // 角色状态修改
-    handleStatusChange(row) {
-      let text = row.status === "0" ? this.$t('System.Role.Enable') : this.$t('System.Role.Disable');
-      this.$modal.confirm(this.$t('System.Role.ConfirmChangeStatus', [ text, row.roleName ])).then(function() {
-        return changeRoleStatus(row.roleId, row.status);
-      }).then(() => {
-        this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-      }).catch(function() {
-        row.status = row.status === "0" ? "1" : "0";
-      });
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false;
-      this.reset();
-    },
-    // 表单重置
-    reset() {
-      if (this.$refs.menu != undefined) {
-        this.$refs.menu.setCheckedKeys([]);
-      }
-      this.form = {
-        roleId: undefined,
-        roleName: undefined,
-        roleKey: undefined,
-        roleSort: 0,
-        status: "0",
-        remark: undefined,
-        siteId: undefined,
-      };
-      this.resetForm("form");
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.roleId)
-      this.single = selection.length!=1
-      this.multiple = !selection.length
-    },
-    handleGrantPerms(row) {
-      this.openPermissionDialog = true;
-      this.owner = row.roleId;
-    },
-    // 取消按钮（授权）
-    handleGrantPermsClose() {
-      this.openPermissionDialog = false;
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = this.$t('System.Role.Dialog.Add');
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset();
-      const roleId = row.roleId || this.ids
-      getRole(roleId).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = this.$t('System.Role.Dialog.Edit');
-      });
-    },
-    /** 分配用户操作 */
-    handleAuthUser: function(row) {
-      const roleId = row.roleId;
-      this.$router.push("/system/role-auth/user/" + roleId);
-    },
-    /** 提交按钮 */
-    submitForm: function() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.roleId != undefined) {
-            updateRole(this.form).then(response => {
-              this.$modal.msgSuccess(this.$t('Common.Success'));
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addRole(this.form).then(response => {
-              this.$modal.msgSuccess(this.$t('Common.Success'));
-              this.open = false;
-              this.getList();
-            });
+        this.form = {
+          roleId: undefined,
+          roleName: undefined,
+          roleKey: undefined,
+          roleSort: 0,
+          status: '0',
+          remark: undefined,
+          siteId: undefined,
+        }
+        this.resetForm('form')
+      },
+      /** 搜索按钮操作 */
+      handleQuery() {
+        this.queryParams.pageNum = 1
+        this.getList()
+      },
+      /** 重置按钮操作 */
+      resetQuery() {
+        this.resetForm('queryForm')
+        this.handleQuery()
+      },
+      // 多选框选中数据
+      handleSelectionChange(selection) {
+        this.ids = selection.map(item => item.roleId)
+        this.single = selection.length != 1
+        this.multiple = !selection.length
+      },
+      handleGrantPerms(row) {
+        this.openPermissionDialog = true
+        this.owner = row.roleId
+      },
+      // 取消按钮（授权）
+      handleGrantPermsClose() {
+        this.openPermissionDialog = false
+      },
+      /** 新增按钮操作 */
+      handleAdd() {
+        this.reset()
+        this.open = true
+        this.title = this.$t('System.Role.Dialog.Add')
+      },
+      /** 修改按钮操作 */
+      handleUpdate(row) {
+        this.reset()
+        const roleId = row.roleId || this.ids
+        getRole(roleId).then(response => {
+          this.form = response.data
+          this.open = true
+          this.title = this.$t('System.Role.Dialog.Edit')
+        })
+      },
+      /** 分配用户操作 */
+      handleAuthUser: function (row) {
+        const roleId = row.roleId
+        this.$router.push('/system/role-auth/user/' + roleId)
+      },
+      /** 提交按钮 */
+      submitForm: function () {
+        this.$refs['form'].validate(valid => {
+          if (valid) {
+            if (this.form.roleId != undefined) {
+              updateRole(this.form).then(response => {
+                this.$modal.msgSuccess(this.$t('Common.Success'))
+                this.open = false
+                this.getList()
+              })
+            } else {
+              addRole(this.form).then(response => {
+                this.$modal.msgSuccess(this.$t('Common.Success'))
+                this.open = false
+                this.getList()
+              })
+            }
           }
-        }
-      });
+        })
+      },
+      handleDelete(row) {
+        const roleIds = row.roleId ? [row.roleId] : this.ids
+        this.$modal
+          .confirm(this.$t('Common.ConfirmDelete'))
+          .then(function () {
+            return delRole(roleIds)
+          })
+          .then(() => {
+            this.getList()
+            this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'))
+          })
+          .catch(() => {})
+      },
+      handleExport() {
+        this.download(
+          'system/role/export',
+          {
+            ...this.queryParams,
+          },
+          `role_${new Date().getTime()}.xlsx`,
+        )
+      },
     },
-    handleDelete(row) {
-      const roleIds = row.roleId ? [ row.roleId ] : this.ids;
-      this.$modal.confirm(this.$t('Common.ConfirmDelete')).then(function() {
-        return delRole(roleIds);
-      }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'));
-      }).catch(() => {});
-    },
-    handleExport() {
-      this.download('system/role/export', {
-        ...this.queryParams
-      }, `role_${new Date().getTime()}.xlsx`)
-    }
   }
-};
 </script>

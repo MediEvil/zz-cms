@@ -5,7 +5,7 @@ export function savePermissions(data) {
   return request({
     url: '/system/permission',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -14,6 +14,6 @@ export function getMenuPerms(params) {
   return request({
     url: '/system/permission/menu',
     method: 'get',
-    params: params
+    params: params,
   })
 }

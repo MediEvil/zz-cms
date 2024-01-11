@@ -5,7 +5,7 @@ export function getContentList(query) {
   return request({
     url: '/cms/content/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -13,15 +13,15 @@ export function pullListData(query) {
   return request({
     url: '/cms/content/pullListData',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
 // 初始化内容编辑数据
 export function getInitContentEditorData(catalogId, contentType, contentId) {
   return request({
-    url: '/cms/content/init/' + catalogId + "/" + contentType + "/" + contentId,
-    method: 'get'
+    url: '/cms/content/init/' + catalogId + '/' + contentType + '/' + contentId,
+    method: 'get',
   })
 }
 
@@ -30,7 +30,7 @@ export function addContent(data) {
   return request({
     url: '/cms/content?contentType=' + data.contentType,
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -39,7 +39,7 @@ export function saveContent(data) {
   return request({
     url: '/cms/content?contentType=' + data.contentType,
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -48,7 +48,7 @@ export function delContent(data) {
   return request({
     url: '/cms/content',
     method: 'delete',
-    data: data
+    data: data,
   })
 }
 
@@ -57,7 +57,7 @@ export function publishContent(data) {
   return request({
     url: '/cms/content/publish',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -65,7 +65,7 @@ export function publishContent(data) {
 export function lockContent(contentId) {
   return request({
     url: '/cms/content/lock/' + contentId,
-    method: 'post'
+    method: 'post',
   })
 }
 
@@ -73,14 +73,14 @@ export function lockContent(contentId) {
 export function unLockContent(contentId) {
   return request({
     url: '/cms/content/unlock/' + contentId,
-    method: 'post'
+    method: 'post',
   })
 }
 
 export function createIndexes(contentId) {
   return request({
     url: '/cms/search/build/' + contentId,
-    method: 'post'
+    method: 'post',
   })
 }
 
@@ -88,7 +88,7 @@ export function copyContent(data) {
   return request({
     url: '/cms/content/copy',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -96,7 +96,7 @@ export function moveContent(data) {
   return request({
     url: '/cms/content/move',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -104,7 +104,7 @@ export function setTopContent(data) {
   return request({
     url: '/cms/content/set_top',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -112,7 +112,7 @@ export function cancelTopContent(data) {
   return request({
     url: '/cms/content/cancel_top',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -120,7 +120,7 @@ export function sortContent(data) {
   return request({
     url: '/cms/content/sort',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -128,7 +128,7 @@ export function offlineContent(data) {
   return request({
     url: '/cms/content/offline',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -136,17 +136,16 @@ export function toPublishContent(contentIds) {
   return request({
     url: '/cms/content/to_publish',
     method: 'post',
-    data: contentIds
+    data: contentIds,
   })
 }
-
 
 // 提交审批
 export function toSubmitApprove(data) {
   return request({
     url: '/cms/content/approve',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -154,7 +153,7 @@ export function archiveContent(data) {
   return request({
     url: '/cms/content/archive',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -162,7 +161,7 @@ export function addContentAttribute(data) {
   return request({
     url: '/cms/content/attr',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -170,7 +169,7 @@ export function removeContentAttribute(data) {
   return request({
     url: '/cms/content/attr',
     method: 'delete',
-    data: data
+    data: data,
   })
 }
 
@@ -187,7 +186,7 @@ export function importData(data) {
   return request({
     url: '/cms/content/importData',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -197,7 +196,7 @@ export function download(data) {
     url: '/cms/content/download',
     method: 'post',
     data: data,
-    responseType: 'blob'
+    responseType: 'blob',
   })
 }
 
@@ -206,7 +205,7 @@ export function submitShare(data) {
   return request({
     url: '/cms/content/SubmitContent',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -215,7 +214,7 @@ export function submitAccept(data) {
   return request({
     url: '/cms/content/pullContent',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -224,31 +223,23 @@ export function submissionTrace(query) {
   return request({
     url: '/cms/content/submissionTrace',
     method: 'get',
-    params: query
+    params: query,
   })
 }
-
-
-
 
 // 标题查重
 export function checkRepeat(query) {
   return request({
     url: '/cms/content/checkRepeat',
     method: 'get',
-    params: query
+    params: query,
   })
 }
-
 
 export function getUserList(query) {
   return request({
     url: '/cms/content/getUserList',
     method: 'get',
-    params: query
+    params: query,
   })
 }
-
-
-
-

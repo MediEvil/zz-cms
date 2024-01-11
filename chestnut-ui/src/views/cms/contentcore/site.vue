@@ -4,27 +4,28 @@
       <el-col :span="12">
         <el-row :gutter="10">
           <el-col :span="1.5">
-            <el-button plain type="primary" icon="el-icon-plus" size="mini" @click="handleAdd">{{ $t("Common.Add")
+            <el-button plain type="primary" icon="el-icon-plus" size="mini" @click="handleAdd">{{
+              $t('Common.Add')
             }}</el-button>
           </el-col>
         </el-row>
       </el-col>
-      <el-col :span="12" style="text-align:right">
+      <el-col :span="12" style="text-align: right">
         <el-form :model="queryParams" ref="queryForm" :inline="true" size="mini" class="el-form-search">
           <el-form-item prop="siteName">
             <el-input :placeholder="$t('CMS.Site.Name')" v-model="queryParams.siteName"></el-input>
           </el-form-item>
           <el-form-item>
             <el-button-group>
-              <el-button type="primary" icon="el-icon-search" @click="handleQuery">{{ $t("Common.Search") }}</el-button>
-              <el-button icon="el-icon-refresh" @click="resetQuery">{{ $t("Common.Reset") }}</el-button>
+              <el-button type="primary" icon="el-icon-search" @click="handleQuery">{{ $t('Common.Search') }}</el-button>
+              <el-button icon="el-icon-refresh" @click="resetQuery">{{ $t('Common.Reset') }}</el-button>
             </el-button-group>
           </el-form-item>
         </el-form>
       </el-col>
     </el-row>
     <el-row>
-      <el-table v-loading="siteListLoading" :data="siteList" style="width:100%;line-height: normal;">
+      <el-table v-loading="siteListLoading" :data="siteList" style="width: 100%; line-height: normal">
         <el-table-column label="ID" width="200" prop="siteId" />
         <el-table-column :label="$t('CMS.Site.Name')">
           <template slot-scope="scope">
@@ -34,22 +35,35 @@
           </template>
         </el-table-column>
         <el-table-column :label="$t('CMS.Site.Path')" prop="path" />
-        <el-table-column :label="$t('Common.Operation')" align="center" width="310"
-          class-name="small-padding fixed-width">
+        <el-table-column
+          :label="$t('Common.Operation')"
+          align="center"
+          width="310"
+          class-name="small-padding fixed-width"
+        >
           <template slot-scope="scope">
             <el-button type="text" icon="el-icon-s-promotion" size="small" @click="handlePublish(scope.row)">{{
-              $t('CMS.Site.PublishHome') }}</el-button>
-            <el-button type="text" size="small" @click="handlePreview(scope.row)"><svg-icon icon-class="eye-open"
-                class="mr2"></svg-icon>{{ $t('CMS.ContentCore.Preview') }}</el-button>
-            <el-button type="text" icon="el-icon-edit" size="small" @click="handleEdit(scope.row)">{{ $t("Common.Edit")
+              $t('CMS.Site.PublishHome')
+            }}</el-button>
+            <el-button type="text" size="small" @click="handlePreview(scope.row)"
+              ><svg-icon icon-class="eye-open" class="mr2"></svg-icon>{{ $t('CMS.ContentCore.Preview') }}</el-button
+            >
+            <el-button type="text" icon="el-icon-edit" size="small" @click="handleEdit(scope.row)">{{
+              $t('Common.Edit')
             }}</el-button>
             <el-button type="text" icon="el-icon-delete" size="small" @click="handleDelete(scope.row)">{{
-              $t("Common.Delete") }}</el-button>
+              $t('Common.Delete')
+            }}</el-button>
           </template>
         </el-table-column>
       </el-table>
-      <pagination v-show="siteTotal > 0" :total="siteTotal" :page.sync="queryParams.pageNum"
-        :limit.sync="queryParams.pageSize" @pagination="loadSiteList" />
+      <pagination
+        v-show="siteTotal > 0"
+        :total="siteTotal"
+        :page.sync="queryParams.pageNum"
+        :limit.sync="queryParams.pageSize"
+        @pagination="loadSiteList"
+      />
     </el-row>
     <!-- 添加站点对话框 -->
     <el-dialog :title="$t('CMS.Site.Dialog.AddTitle')" :visible.sync="open" width="600px" append-to-body>
@@ -67,20 +81,17 @@
           <el-input v-model="form.description" type="textarea" :maxlength="300" />
         </el-form-item>
 
-
         <el-form-item label="流程名称">
           <el-input v-model="form.approveName" @focus="handleFocus()" />
         </el-form-item>
-
       </el-form>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="handleAddSave">{{ $t("Common.Confirm") }}</el-button>
-        <el-button @click="cancel">{{ $t("Common.Cancel") }}</el-button>
+        <el-button type="primary" @click="handleAddSave">{{ $t('Common.Confirm') }}</el-button>
+        <el-button @click="cancel">{{ $t('Common.Cancel') }}</el-button>
       </div>
     </el-dialog>
 
-    <el-dialog title="流程名称" :visible.sync="openProcessSearch" width="60%" append-to-body style="margin-top: 10vh;">
-
+    <el-dialog title="流程名称" :visible.sync="openProcessSearch" width="60%" append-to-body style="margin-top: 10vh">
       <processSearch ref="processSearch" @changeParent="changeList"></processSearch>
 
       <div slot="footer" class="dialog-footer">
@@ -88,177 +99,174 @@
       </div>
     </el-dialog>
 
-
     <!-- 进度条 -->
-    <cms-progress :title="$t('CMS.Site.DeleteProgressTitle')" :open.sync="openProgress" :taskId="taskId"
-      @close="handleCloseProgress"></cms-progress>
+    <cms-progress
+      :title="$t('CMS.Site.DeleteProgressTitle')"
+      :open.sync="openProgress"
+      :taskId="taskId"
+      @close="handleCloseProgress"
+    ></cms-progress>
   </div>
 </template>
 <style scoped></style>
 <script>
-import { delSite, addSite, listSite, publishSite, getSiteExtends, saveSiteExtends } from "@/api/contentcore/site";
-import CMSProgress from '@/views/components/Progress';
-import processSearch from './processSearch.vue';
+  import { delSite, addSite, listSite, publishSite, getSiteExtends, saveSiteExtends } from '@/api/contentcore/site'
+  import CMSProgress from '@/views/components/Progress'
+  import processSearch from './processSearch.vue'
 
-
-export default {
-  name: "Site",
-  components: {
-    'cms-progress': CMSProgress,
-    processSearch
-  },
-  data() {
-    return {
-      open: false,
-      openProcessSearch: false,
-      siteList: undefined,
-      siteListLoading: true,
-      siteTotal: 0,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        siteName: undefined
-      },
-      // 表单参数
-      form: {
-
-      },
-      // 表单校验
-      rules: {
-        name: [
-          { required: true, message: this.$t("CMS.Site.RuleTips.Name"), trigger: "blur" }
-        ],
-        path: [
-          { required: true, pattern: "^[A-Za-z0-9]+$", message: this.$t("CMS.Site.RuleTips.Path"), trigger: "blur" }
-        ]
-      },
-      openProgress: false,
-      taskId: "",
-      parentType: {
-
+  export default {
+    name: 'Site',
+    components: {
+      'cms-progress': CMSProgress,
+      processSearch,
+    },
+    data() {
+      return {
+        open: false,
+        openProcessSearch: false,
+        siteList: undefined,
+        siteListLoading: true,
+        siteTotal: 0,
+        queryParams: {
+          pageNum: 1,
+          pageSize: 10,
+          siteName: undefined,
+        },
+        // 表单参数
+        form: {},
+        // 表单校验
+        rules: {
+          name: [{ required: true, message: this.$t('CMS.Site.RuleTips.Name'), trigger: 'blur' }],
+          path: [
+            { required: true, pattern: '^[A-Za-z0-9]+$', message: this.$t('CMS.Site.RuleTips.Path'), trigger: 'blur' },
+          ],
+        },
+        openProgress: false,
+        taskId: '',
+        parentType: {},
       }
-    };
-  },
-  created() {
-    this.loadSiteList();
-  },
-  methods: {
+    },
+    created() {
+      this.loadSiteList()
+    },
+    methods: {
+      handleFocus() {
+        this.openProcessSearch = true
+        this.$nextTick(() => {
+          this.$refs['processSearch'].getList()
+        })
+      },
+      changeList(childData) {
+        this.openProcessSearch = false
+        this.form.approveId = childData.id
+        this.form.approveName = childData.name
+      },
 
-    handleFocus() {
-      this.openProcessSearch = true
-      this.$nextTick(() => {
-        this.$refs['processSearch'].getList()
-      })
-    },
-    changeList(childData) {
-      this.openProcessSearch = false
-      this.form.approveId = childData.id
-      this.form.approveName = childData.name
-    },
-
-
-    /** 查询站点列表 */
-    loadSiteList() {
-      this.siteListLoading = true;
-      listSite(this.queryParams).then(response => {
-        this.siteList = response.data.rows;
-        this.siteTotal = parseInt(response.data.total);
-        this.siteListLoading = false;
-      });
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.loadSiteList();
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false;
-      this.resetAddForm();
-    },
-    // 表单重置
-    resetAddForm() {
-      this.form = {
-        name: undefined,
-        description: undefined,
-        path: undefined,
-        url: undefined,
-
-      };
-      this.resetForm("form");
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.resetAddForm();
-      this.title = "添加站点";
-      this.open = true;
-    },
-    /** 新增站点提交 */
-    handleAddSave: function () {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          this.form.parentId = 0;
-          addSite(this.form).then(response => {
-            getSiteExtends({ siteId: response.data.siteId }).then(res => {
-              const data = {};
-              Object.keys(res.data).forEach(key => {
-                if (typeof res.data[key] == 'object') {
-                  data[key] = JSON.stringify(res.data[key]);
-                } else {
-                  data[key] = res.data[key];
-                }
-              })
-              saveSiteExtends(response.data.siteId, data).then(r => {
-                this.$modal.msgSuccess(this.$t("Common.AddSuccess"));
-                this.open = false;
-                if (this.siteList.length == 0) {
-                  this.$router.go(0); // 无站点时刷新下重置当前站点
-                } else {
-                  this.loadSiteList();
-                }
+      /** 查询站点列表 */
+      loadSiteList() {
+        this.siteListLoading = true
+        listSite(this.queryParams).then(response => {
+          this.siteList = response.data.rows
+          this.siteTotal = parseInt(response.data.total)
+          this.siteListLoading = false
+        })
+      },
+      /** 搜索按钮操作 */
+      handleQuery() {
+        this.queryParams.pageNum = 1
+        this.loadSiteList()
+      },
+      /** 重置按钮操作 */
+      resetQuery() {
+        this.resetForm('queryForm')
+        this.handleQuery()
+      },
+      // 取消按钮
+      cancel() {
+        this.open = false
+        this.resetAddForm()
+      },
+      // 表单重置
+      resetAddForm() {
+        this.form = {
+          name: undefined,
+          description: undefined,
+          path: undefined,
+          url: undefined,
+        }
+        this.resetForm('form')
+      },
+      /** 新增按钮操作 */
+      handleAdd() {
+        this.resetAddForm()
+        this.title = '添加站点'
+        this.open = true
+      },
+      /** 新增站点提交 */
+      handleAddSave: function () {
+        this.$refs['form'].validate(valid => {
+          if (valid) {
+            this.form.parentId = 0
+            addSite(this.form).then(response => {
+              getSiteExtends({ siteId: response.data.siteId }).then(res => {
+                const data = {}
+                Object.keys(res.data).forEach(key => {
+                  if (typeof res.data[key] == 'object') {
+                    data[key] = JSON.stringify(res.data[key])
+                  } else {
+                    data[key] = res.data[key]
+                  }
+                })
+                saveSiteExtends(response.data.siteId, data).then(r => {
+                  this.$modal.msgSuccess(this.$t('Common.AddSuccess'))
+                  this.open = false
+                  if (this.siteList.length == 0) {
+                    this.$router.go(0) // 无站点时刷新下重置当前站点
+                  } else {
+                    this.loadSiteList()
+                  }
+                })
               })
             })
-          });
-        }
-      });
+          }
+        })
+      },
+      handleEdit(row) {
+        const siteId = row.siteId
+        this.$router.push({ path: '/cms/site/tabs', query: { siteId: siteId } })
+      },
+      /** 删除按钮操作 */
+      handleDelete(row) {
+        const siteId = row.siteId
+        this.$modal
+          .confirm(this.$t('Common.ConfirmDelete'))
+          .then(function () {
+            return delSite(siteId)
+          })
+          .then(response => {
+            this.taskId = response.data
+            this.openProgress = true
+          })
+          .catch(function () {})
+      },
+      handleCloseProgress() {
+        this.$router.go(0) // 删除站点时刷新下，当前站点删除需要重置当前站点
+      },
+      handlePreview(row) {
+        const siteId = row.siteId
+        let routeData = this.$router.resolve({
+          path: '/cms/preview',
+          query: { type: 'site', dataId: siteId },
+        })
+        window.open(routeData.href, '_blank')
+      },
+      handlePublish(row) {
+        publishSite({ siteId: row.siteId, publishIndex: true }).then(response => {
+          if (response.code == 200) {
+            this.$modal.msgSuccess(this.$t('CMS.ContentCore.PublishSuccess'))
+          }
+        })
+      },
     },
-    handleEdit(row) {
-      const siteId = row.siteId;
-      this.$router.push({ path: "/cms/site/tabs", query: { siteId: siteId } });
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const siteId = row.siteId;
-      this.$modal.confirm(this.$t("Common.ConfirmDelete")).then(function () {
-        return delSite(siteId);
-      }).then(response => {
-        this.taskId = response.data;
-        this.openProgress = true;
-      }).catch(function () { });
-    },
-    handleCloseProgress() {
-      this.$router.go(0); // 删除站点时刷新下，当前站点删除需要重置当前站点
-    },
-    handlePreview(row) {
-      const siteId = row.siteId;
-      let routeData = this.$router.resolve({
-        path: "/cms/preview",
-        query: { type: "site", dataId: siteId },
-      });
-      window.open(routeData.href, '_blank');
-    },
-    handlePublish(row) {
-      publishSite({ siteId: row.siteId, publishIndex: true }).then(response => {
-        if (response.code == 200) {
-          this.$modal.msgSuccess(this.$t("CMS.ContentCore.PublishSuccess"));
-        }
-      });
-    }
   }
-};
 </script>

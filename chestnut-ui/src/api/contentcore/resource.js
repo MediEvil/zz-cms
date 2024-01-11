@@ -3,7 +3,7 @@ import request from '@/utils/request'
 export function getResourceTypes() {
   return request({
     url: '/cms/resource/types',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -12,27 +12,24 @@ export function getResrouceList(query) {
   return request({
     url: '/cms/resource',
     method: 'get',
-    params: query
+    params: query,
   })
 }
-
 
 // 获取资源列表
 export function getResource(query) {
   return request({
     url: '/cms/resourceClass/getResource',
     method: 'get',
-    params: query
+    params: query,
   })
 }
-
-
 
 // 获取资源详情
 export function getResourceDetail(resourceId) {
   return request({
     url: '/cms/resource/' + resourceId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -43,8 +40,8 @@ export function addResource(data) {
     method: 'post',
     data: data,
     headers: {
-      "Content-type": "multipart/form-data"
-    }
+      'Content-type': 'multipart/form-data',
+    },
   })
 }
 
@@ -53,7 +50,7 @@ export function updateResource(data) {
   return request({
     url: '/cms/resource',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -62,9 +59,6 @@ export function delResource(resourceIds) {
   return request({
     url: '/cms/resource',
     method: 'delete',
-    data: resourceIds
+    data: resourceIds,
   })
 }
-
-
-

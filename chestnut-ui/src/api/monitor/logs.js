@@ -4,6 +4,6 @@ import request from '@/utils/request'
 export function getLogMenus() {
   return request({
     url: '/monitor/logs',
-    method: 'get'
+    method: 'get',
   })
 }

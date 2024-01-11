@@ -4,7 +4,7 @@ import request from '@/utils/request'
 export function getDirectoryTreeData() {
   return request({
     url: '/cms/file/directoryTreeData',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -12,7 +12,7 @@ export function getDirectoryTreeData() {
 export function getFileList(filePath, fileName) {
   return request({
     url: '/cms/file/list?filePath=' + filePath + '&fileName=' + fileName,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -21,7 +21,7 @@ export function renameFile(data) {
   return request({
     url: '/cms/file/rename',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -30,7 +30,7 @@ export function addFile(data) {
   return request({
     url: '/cms/file/add',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -39,7 +39,7 @@ export function readFile(data) {
   return request({
     url: '/cms/file/read',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -48,7 +48,7 @@ export function editFile(data) {
   return request({
     url: '/cms/file/edit',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -57,6 +57,6 @@ export function deleteFile(data) {
   return request({
     url: '/cms/file/delete',
     method: 'post',
-    data: data
+    data: data,
   })
 }

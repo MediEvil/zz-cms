@@ -1,7 +1,7 @@
 const state = {
   visitedViews: [],
   cachedViews: [],
-  iframeViews: []
+  iframeViews: [],
 }
 
 const mutations = {
@@ -9,16 +9,16 @@ const mutations = {
     if (state.iframeViews.some(v => v.path === view.path)) return
     state.iframeViews.push(
       Object.assign({}, view, {
-        title: view.meta.title || 'no-name'
-      })
+        title: view.meta.title || 'no-name',
+      }),
     )
   },
   ADD_VISITED_VIEW: (state, view) => {
     if (state.visitedViews.some(v => v.path === view.path)) return
     state.visitedViews.push(
       Object.assign({}, view, {
-        title: view.meta.title || 'no-name'
-      })
+        title: view.meta.title || 'no-name',
+      }),
     )
   },
   ADD_CACHED_VIEW: (state, view) => {
@@ -88,7 +88,7 @@ const mutations = {
       if (i > -1) {
         state.cachedViews.splice(i, 1)
       }
-      if(item.meta.link) {
+      if (item.meta.link) {
         const fi = state.iframeViews.findIndex(v => v.path === item.path)
         state.iframeViews.splice(fi, 1)
       }
@@ -108,13 +108,13 @@ const mutations = {
       if (i > -1) {
         state.cachedViews.splice(i, 1)
       }
-      if(item.meta.link) {
+      if (item.meta.link) {
         const fi = state.iframeViews.findIndex(v => v.path === item.path)
         state.iframeViews.splice(fi, 1)
       }
       return false
     })
-  }
+  },
 }
 
 const actions = {
@@ -137,7 +137,7 @@ const actions = {
       dispatch('delCachedView', view)
       resolve({
         visitedViews: [...state.visitedViews],
-        cachedViews: [...state.cachedViews]
+        cachedViews: [...state.cachedViews],
       })
     })
   },
@@ -165,7 +165,7 @@ const actions = {
       dispatch('delOthersCachedViews', view)
       resolve({
         visitedViews: [...state.visitedViews],
-        cachedViews: [...state.cachedViews]
+        cachedViews: [...state.cachedViews],
       })
     })
   },
@@ -187,7 +187,7 @@ const actions = {
       dispatch('delAllCachedViews', view)
       resolve({
         visitedViews: [...state.visitedViews],
-        cachedViews: [...state.cachedViews]
+        cachedViews: [...state.cachedViews],
       })
     })
   },
@@ -224,5 +224,5 @@ export default {
   namespaced: true,
   state,
   mutations,
-  actions
+  actions,
 }

@@ -5,7 +5,7 @@ export function listTable(query) {
   return request({
     url: '/tool/gen/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 // 查询db数据库列表
@@ -13,7 +13,7 @@ export function listDbTable(query) {
   return request({
     url: '/tool/gen/db/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -21,7 +21,7 @@ export function listDbTable(query) {
 export function getGenTable(tableId) {
   return request({
     url: '/tool/gen/' + tableId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -30,7 +30,7 @@ export function updateGenTable(data) {
   return request({
     url: '/tool/gen',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -39,7 +39,7 @@ export function importTable(data) {
   return request({
     url: '/tool/gen/importTable',
     method: 'post',
-    params: data
+    params: data,
   })
 }
 
@@ -47,7 +47,7 @@ export function importTable(data) {
 export function previewTable(tableId) {
   return request({
     url: '/tool/gen/preview/' + tableId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -56,7 +56,7 @@ export function delTable(tableIds) {
   return request({
     url: '/tool/gen/',
     method: 'delete',
-    data: tableIds
+    data: tableIds,
   })
 }
 
@@ -64,7 +64,7 @@ export function delTable(tableIds) {
 export function genCode(tableName) {
   return request({
     url: '/tool/gen/genCode/' + tableName,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -72,6 +72,6 @@ export function genCode(tableName) {
 export function synchDb(tableName) {
   return request({
     url: '/tool/gen/synchDb/' + tableName,
-    method: 'get'
+    method: 'get',
   })
 }

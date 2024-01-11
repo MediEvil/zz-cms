@@ -4,7 +4,7 @@ export function getLinkList(params) {
   return request({
     url: '/cms/link',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -12,7 +12,7 @@ export function addLink(params) {
   return request({
     url: '/cms/link',
     method: 'post',
-    data: params
+    data: params,
   })
 }
 
@@ -20,7 +20,7 @@ export function editLink(params) {
   return request({
     url: '/cms/link',
     method: 'put',
-    data: params
+    data: params,
   })
 }
 
@@ -28,6 +28,6 @@ export function deleteLink(params) {
   return request({
     url: '/cms/link',
     method: 'delete',
-    data: params
+    data: params,
   })
 }

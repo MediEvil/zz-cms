@@ -22,18 +22,19 @@ export function validUsername(str) {
  * @returns {Boolean}
  */
 export function validURL(url) {
-  const reg = /^(https?|ftp):\/\/([a-zA-Z0-9.-]+(:[a-zA-Z0-9.&%$-]+)*@)*((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]?)(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|([a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+\.(com|edu|gov|int|mil|net|org|biz|arpa|info|name|pro|aero|coop|museum|[a-zA-Z]{2}))(:[0-9]+)*(\/($|[a-zA-Z0-9.,?'\\+&%$#=~_-]+))*$/
+  const reg =
+    /^(https?|ftp):\/\/([a-zA-Z0-9.-]+(:[a-zA-Z0-9.&%$-]+)*@)*((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]?)(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|([a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+\.(com|edu|gov|int|mil|net|org|biz|arpa|info|name|pro|aero|coop|museum|[a-zA-Z]{2}))(:[0-9]+)*(\/($|[a-zA-Z0-9.,?'\\+&%$#=~_-]+))*$/
   return reg.test(url)
 }
 
 export function urlValidator(rule, value, callback) {
   if (!value || value.length == 0) {
-    return callback(new Error(i18n.t('Common.RuleTips.NotEmpty')));
+    return callback(new Error(i18n.t('Common.RuleTips.NotEmpty')))
   }
   if (!validURL(value)) {
-    return callback(new Error(i18n.t('Common.RuleTips.Url')));
+    return callback(new Error(i18n.t('Common.RuleTips.Url')))
   }
-  callback();
+  callback()
 }
 
 /**
@@ -68,15 +69,16 @@ export function validAlphabets(str) {
  * @returns {Boolean}
  */
 export function validEmail(email) {
-  const reg = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+  const reg =
+    /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
   return reg.test(email)
 }
 
 export function emailValidator(rule, value, callback) {
   if (!validEmail(value)) {
-    return callback(new Error(i18n.t('Common.RuleTips.Email')));
+    return callback(new Error(i18n.t('Common.RuleTips.Email')))
   }
-  callback();
+  callback()
 }
 
 export function validPhoneNumber(phoneNumber) {
@@ -86,13 +88,13 @@ export function validPhoneNumber(phoneNumber) {
 
 export function phoneNumberValidator(rule, value, callback) {
   if (!validPhoneNumber(value)) {
-    return callback(new Error(i18n.t('Common.RuleTips.PhoneNumber')));
+    return callback(new Error(i18n.t('Common.RuleTips.PhoneNumber')))
   }
-  callback();
+  callback()
 }
 
 export function isBlank(value) {
-  return !value || value.trim().length == 0;
+  return !value || value.trim().length == 0
 }
 
 /**
@@ -118,21 +120,21 @@ export function isArray(arg) {
 }
 
 /**
- * 
- * @param {String} code 
+ *
+ * @param {String} code
  * @returns {Boolean}
  */
 export function validCode(code) {
   const reg = /^[A-Za-z0-9_]+$/
-  return reg.test(code);
+  return reg.test(code)
 }
 
 export function codeValidator(rule, value, callback) {
   if (!value || value.length == 0) {
-    return callback(new Error(i18n.t('Common.RuleTips.NotEmpty')));
+    return callback(new Error(i18n.t('Common.RuleTips.NotEmpty')))
   }
   if (!validCode(value)) {
-    return callback(new Error(i18n.t('Common.RuleTips.Code')));
+    return callback(new Error(i18n.t('Common.RuleTips.Code')))
   }
-  callback();
+  callback()
 }

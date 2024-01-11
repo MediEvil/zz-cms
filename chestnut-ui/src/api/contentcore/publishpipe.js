@@ -5,7 +5,7 @@ export function getPublishPipeList(query) {
   return request({
     url: '/cms/publishpipe/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -14,7 +14,7 @@ export function getPublishPipeSelectData(query) {
   return request({
     url: '/cms/publishpipe/selectData',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -22,7 +22,7 @@ export function getPublishPipeSelectData(query) {
 export function getPublishPipeData(siteId) {
   return request({
     url: '/cms/publishpipe/' + siteId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -31,7 +31,7 @@ export function addPublishPipe(data) {
   return request({
     url: '/cms/publishpipe',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -40,7 +40,7 @@ export function updatePublishPipe(data) {
   return request({
     url: '/cms/publishpipe',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -49,6 +49,6 @@ export function delPublishPipe(publishPipeIds) {
   return request({
     url: '/cms/publishpipe',
     method: 'delete',
-    data: publishPipeIds
+    data: publishPipeIds,
   })
 }

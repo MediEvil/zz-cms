@@ -3,36 +3,33 @@
     <el-row>
       <el-form size="small" :inline="true">
         <el-form-item>
-          <el-input 
+          <el-input
             v-model="funcName"
             :placeholder="$t('CMS.Staticize.InputFuncName')"
             clearable
             style="width: 200px"
-            @input="handleQuery" />
+            @input="handleQuery"
+          />
         </el-form-item>
       </el-form>
     </el-row>
     <el-row>
-      <el-table 
-        v-loading="loading" 
-        ref="funcListTable" 
-        :data="funcList"
-        @row-click="handleRowClick">
+      <el-table v-loading="loading" ref="funcListTable" :data="funcList" @row-click="handleRowClick">
         <el-table-column type="expand">
           <template slot-scope="scope">
-            <el-row v-if="scope.row.description!=''" style="padding:0 20px;">
+            <el-row v-if="scope.row.description != ''" style="padding: 0 20px">
               <el-descriptions :title="$t('CMS.Staticize.UsageDesc')" :colon="false">
-                <el-descriptions-item :contentStyle="{width:'100%'}">{{ scope.row.desc }}</el-descriptions-item>
+                <el-descriptions-item :contentStyle="{ width: '100%' }">{{ scope.row.desc }}</el-descriptions-item>
               </el-descriptions>
               <el-descriptions :title="$t('CMS.Staticize.FuncArgs')" :colon="false">
-                <el-descriptions-item :contentStyle="{width:'100%'}">
+                <el-descriptions-item :contentStyle="{ width: '100%' }">
                   <el-table :data="scope.row.funcArgs" border>
                     <el-table-column :label="$t('CMS.Staticize.FuncAttr')" align="center" width="150" type="index" />
                     <el-table-column :label="$t('CMS.Staticize.FuncAttrName')" align="center" width="150" prop="name" />
                     <el-table-column :label="$t('CMS.Staticize.FuncAttrType')" align="center" width="100" prop="type" />
                     <el-table-column :label="$t('CMS.Staticize.FuncAttrRequired')" align="center" width="80">
                       <template slot-scope="scope">
-                        <dict-tag :options="dict.type.YesOrNo" :value="scope.row.required?'Y':'N'"/>
+                        <dict-tag :options="dict.type.YesOrNo" :value="scope.row.required ? 'Y' : 'N'" />
                       </template>
                     </el-table-column>
                     <el-table-column :label="$t('CMS.Staticize.FuncAttrDesc')" align="left" prop="desc">
@@ -49,53 +46,56 @@
     </el-row>
   </div>
 </template>
-<style>
-</style>
+<style></style>
 <script>
-import { getFunctionList } from "@/api/contentcore/staticize";
+  import { getFunctionList } from '@/api/contentcore/staticize'
 
-export default {
-  name: "CMSTemlateFunc",
-  dicts: ['YesOrNo'],
-  data () {
-    return {
-      loading: false,
-      defaultProps: {
-        children: "children",
-        label: "label"
+  export default {
+    name: 'CMSTemlateFunc',
+    dicts: ['YesOrNo'],
+    data() {
+      return {
+        loading: false,
+        defaultProps: {
+          children: 'children',
+          label: 'label',
+        },
+        sourceFuncList: [],
+        funcList: [],
+        funcName: undefined,
+      }
+    },
+    created() {
+      this.loadFuncList()
+    },
+    methods: {
+      loadFuncList() {
+        this.loading = true
+        getFunctionList().then(response => {
+          this.funcList = response.data
+          this.sourceFuncList = response.data
+          this.loading = false
+        })
       },
-      sourceFuncList: [],
-      funcList: [],
-      funcName: undefined
-    };
-  },
-  created () {
-    this.loadFuncList();
-  },
-  methods: {
-    loadFuncList() {
-      this.loading = true;
-      getFunctionList().then(response => {
-        this.funcList = response.data;
-        this.sourceFuncList = response.data;
-        this.loading = false;
-      });
+      handleQuery() {
+        this.funcList = this.sourceFuncList.filter(data => {
+          if (!this.funcName) {
+            return true
+          }
+          if (
+            this.funcName &&
+            this.funcName.length > 0 &&
+            !data.funcName.toLowerCase().includes(this.funcName.toLowerCase()) &&
+            !data.funcName.toLowerCase().includes(this.funcName.toLowerCase())
+          ) {
+            return false
+          }
+          return true
+        })
+      },
+      handleRowClick(row) {
+        this.$refs.funcListTable.toggleRowExpansion(row)
+      },
     },
-    handleQuery() {
-      this.funcList = this.sourceFuncList.filter(data => {
-        if (!this.funcName) {
-          return true;
-        }
-        if (this.funcName && this.funcName.length > 0 && !data.funcName.toLowerCase().includes(this.funcName.toLowerCase()) 
-            && !data.funcName.toLowerCase().includes(this.funcName.toLowerCase())) {
-          return false;
-        }
-        return true;
-      });
-    },
-    handleRowClick(row) {
-      this.$refs.funcListTable.toggleRowExpansion(row);
-    }
   }
-};
 </script>

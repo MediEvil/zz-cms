@@ -1,7 +1,7 @@
 import i18n from '@/i18n'
 import { Message, MessageBox, Notification, Loading } from 'element-ui'
 
-let loadingInstance;
+let loadingInstance
 
 export default {
   // 消息提示
@@ -42,7 +42,7 @@ export default {
   },
   // 错误通知
   notifyError(content) {
-    Notification.error(content);
+    Notification.error(content)
   },
   // 成功通知
   notifySuccess(content) {
@@ -57,7 +57,7 @@ export default {
     return MessageBox.confirm(content, i18n.t('Common.SystemTip'), {
       confirmButtonText: i18n.t('Common.Confirm'),
       cancelButtonText: i18n.t('Common.Cancel'),
-      type: "warning",
+      type: 'warning',
     })
   },
   // 提交内容
@@ -65,7 +65,7 @@ export default {
     return MessageBox.prompt(content, i18n.t('Common.SystemTip'), {
       confirmButtonText: i18n.t('Common.Confirm'),
       cancelButtonText: i18n.t('Common.Cancel'),
-      type: "warning",
+      type: 'warning',
     })
   },
   // 打开遮罩层
@@ -73,12 +73,12 @@ export default {
     loadingInstance = Loading.service({
       lock: true,
       text: content,
-      spinner: "el-icon-loading",
-      background: "rgba(0, 0, 0, 0.7)",
+      spinner: 'el-icon-loading',
+      background: 'rgba(0, 0, 0, 0.7)',
     })
   },
   // 关闭遮罩层
   closeLoading() {
-    loadingInstance.close();
-  }
+    loadingInstance.close()
+  },
 }

@@ -5,7 +5,7 @@ export function getDictWords(params) {
   return request({
     url: '/search/dict',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 // 添加词库新词
@@ -13,7 +13,7 @@ export function addDictWord(words) {
   return request({
     url: '/search/dict',
     method: 'post',
-    data: words
+    data: words,
   })
 }
 
@@ -22,7 +22,7 @@ export function deleteDictWords(dictWordIds) {
   return request({
     url: '/search/dict',
     method: 'delete',
-    data: dictWordIds
+    data: dictWordIds,
   })
 }
 
@@ -31,6 +31,6 @@ export function wordAnalyze(text) {
   return request({
     url: '/search/dict/analyze',
     method: 'post',
-    data: text
+    data: text,
   })
 }

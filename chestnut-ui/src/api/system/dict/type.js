@@ -5,7 +5,7 @@ export function listType(query) {
   return request({
     url: '/system/dict/type/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -13,7 +13,7 @@ export function listType(query) {
 export function getType(dictId) {
   return request({
     url: '/system/dict/type/' + dictId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -22,7 +22,7 @@ export function addType(data) {
   return request({
     url: '/system/dict/type',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -31,7 +31,7 @@ export function updateType(data) {
   return request({
     url: '/system/dict/type',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -40,7 +40,7 @@ export function delType(dictIds) {
   return request({
     url: '/system/dict/type',
     method: 'delete',
-    data: dictIds
+    data: dictIds,
   })
 }
 
@@ -48,7 +48,7 @@ export function delType(dictIds) {
 export function refreshCache() {
   return request({
     url: '/system/dict/type/refreshCache',
-    method: 'delete'
+    method: 'delete',
   })
 }
 
@@ -56,6 +56,6 @@ export function refreshCache() {
 export function optionselect() {
   return request({
     url: '/system/dict/type/optionselect',
-    method: 'get'
+    method: 'get',
   })
 }

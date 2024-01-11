@@ -4,14 +4,14 @@ export function getResrouceList(query) {
   return request({
     url: '/ccfile/resource/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
 export function getResourceDetail(resourceId) {
   return request({
     url: '/ccfile/resource/info/' + resourceId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -21,8 +21,8 @@ export function addResource(data) {
     method: 'post',
     data: data,
     headers: {
-      "Content-type": "multipart/form-data"
-    }
+      'Content-type': 'multipart/form-data',
+    },
   })
 }
 
@@ -31,7 +31,7 @@ export function updateResource(data) {
   return request({
     url: '/ccfile/resource',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -39,6 +39,6 @@ export function updateResource(data) {
 export function delResource(resourceIds) {
   return request({
     url: '/ccfile/resource/' + resourceIds,
-    method: 'delete'
+    method: 'delete',
   })
 }

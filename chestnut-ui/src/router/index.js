@@ -38,29 +38,29 @@ export const constantRoutes = [
     children: [
       {
         path: '/redirect/:path(.*)',
-        component: () => import('@/views/redirect')
-      }
-    ]
+        component: () => import('@/views/redirect'),
+      },
+    ],
   },
   {
     path: '/login',
     component: () => import('@/views/login'),
-    hidden: true
+    hidden: true,
   },
   {
     path: '/register',
     component: () => import('@/views/register'),
-    hidden: true
+    hidden: true,
   },
   {
     path: '/404',
     component: () => import('@/views/error/404'),
-    hidden: true
+    hidden: true,
   },
   {
     path: '/401',
     component: () => import('@/views/error/401'),
-    hidden: true
+    hidden: true,
   },
   {
     path: '',
@@ -71,9 +71,9 @@ export const constantRoutes = [
         path: 'index',
         component: () => import('@/views/index'),
         name: 'Index',
-        meta: { title: i18n.t('Router.Home'), icon: 'dashboard', affix: true }
-      }
-    ]
+        meta: { title: i18n.t('Router.Home'), icon: 'dashboard', affix: true },
+      },
+    ],
   },
   {
     path: '/user',
@@ -85,28 +85,28 @@ export const constantRoutes = [
         path: 'profile',
         component: () => import('@/views/system/user/profile/index'),
         name: 'Profile',
-        meta: { title: i18n.t('Router.AccountCenter'), icon: 'user' }
+        meta: { title: i18n.t('Router.AccountCenter'), icon: 'user' },
       },
       {
         path: 'preference',
         component: () => import('@/views/system/user/userPreference'),
         name: 'UserPreference',
-        meta: { title: i18n.t('Router.UserPreference'), icon: 'user' }
-      }
-    ]
+        meta: { title: i18n.t('Router.UserPreference'), icon: 'user' },
+      },
+    ],
   },
   {
     path: '/cms/preview',
     component: () => import('@/views/cms/contentcore/preview'),
     hidden: true,
-    name: 'ContentCorePreview'
+    name: 'ContentCorePreview',
   },
   {
     path: '/cms/content/editorW',
     component: () => import('@/views/cms/contentcore/contentEditor'),
     hidden: true,
     name: 'CMSContentEditorW',
-    meta: { title: i18n.t('CMS.ContentCore.Route.EditContent') }
+    meta: { title: i18n.t('CMS.ContentCore.Route.EditContent') },
   },
   {
     path: '/cms',
@@ -118,51 +118,59 @@ export const constantRoutes = [
         path: 'site/tabs',
         component: () => import('@/views/cms/contentcore/siteTab'),
         name: 'CMSSiteTab',
-        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditSite'), activeMenu: '/configs/site'}
+        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditSite'), activeMenu: '/configs/site' },
       },
       {
         path: 'template/editor',
         component: () => import('@/views/cms/contentcore/templateEditor'),
         name: 'CMSTemplateEditor',
-        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditTemplate'), activeMenu: '/configs/template'}
+        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditTemplate'), activeMenu: '/configs/template' },
       },
       {
         path: 'file/editor',
         component: () => import('@/views/cms/contentcore/fileEditor'),
         name: 'CMSFileEditor',
-        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditFile'), activeMenu: '/configs/file'}
+        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditFile'), activeMenu: '/configs/file' },
       },
       {
         path: 'content/editor',
         component: () => import('@/views/cms/contentcore/contentEditor'),
         name: 'CMSContentEditor',
-        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditContent'), activeMenu: '/configs/content'}
+        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditContent'), activeMenu: '/configs/content' },
       },
       {
         path: 'exmodel/fields',
         component: () => import('@/views/meta/fieldList'),
         name: 'CMSEXModelFields',
-        meta: { noCache: true, title: i18n.t('CMS.ExModel.RouteExModelField'), activeMenu: '/configs/exmodel'}
+        meta: { noCache: true, title: i18n.t('CMS.ExModel.RouteExModelField'), activeMenu: '/configs/exmodel' },
       },
       {
         path: 'block/manual/editor',
         component: () => import('@/views/cms/block/manualBlockEditor'),
         name: 'CMSBlockManualEditor',
-        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditManualBlock'), activeMenu: '/configs/content'}
+        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditManualBlock'), activeMenu: '/configs/content' },
       },
       {
         path: 'adspace/editor',
         component: () => import('@/views/cms/ad/adSpaceEditor'),
         name: 'CMSAdSpaceEditor',
-        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditAdvSpace'), activeMenu: '/operations/advertisement'}
+        meta: {
+          noCache: true,
+          title: i18n.t('CMS.ContentCore.Route.EditAdvSpace'),
+          activeMenu: '/operations/advertisement',
+        },
       },
       {
         path: 'ad/editor',
         component: () => import('@/views/cms/ad/advertisementEditor'),
         name: 'CMSAdvertisementEditor',
-        meta: { noCache: true, title: i18n.t('CMS.ContentCore.Route.EditAdv'), activeMenu: '/operations/advertisement'}
-      }
-    ]
+        meta: {
+          noCache: true,
+          title: i18n.t('CMS.ContentCore.Route.EditAdv'),
+          activeMenu: '/operations/advertisement',
+        },
+      },
+    ],
   },
   {
     path: '/operations',
@@ -174,22 +182,22 @@ export const constantRoutes = [
         path: 'link/list',
         component: () => import('@/views/cms/link/link'),
         name: 'CmsLink',
-        meta: { noCache: true, title: i18n.t('CMS.FriendLink.RouteLinkList'), activeMenu: '/operations/link'}
+        meta: { noCache: true, title: i18n.t('CMS.FriendLink.RouteLinkList'), activeMenu: '/operations/link' },
       },
       {
         path: 'customform/fields',
         component: () => import('@/views/meta/fieldList'),
         name: 'CmsCustomFields',
-        meta: { noCache: true, title: i18n.t('CMS.CustomForm.RouteFieldList'), activeMenu: '/operations/customform'}
+        meta: { noCache: true, title: i18n.t('CMS.CustomForm.RouteFieldList'), activeMenu: '/operations/customform' },
       },
       {
         path: 'customform/data',
         component: () => import('@/views/cms/customform/data'),
         name: 'CmsCustomData',
-        meta: { noCache: true, title: i18n.t('CMS.CustomForm.RouteData'), activeMenu: '/operations/customform'}
-      }
-    ]
-  }
+        meta: { noCache: true, title: i18n.t('CMS.CustomForm.RouteData'), activeMenu: '/operations/customform' },
+      },
+    ],
+  },
 ]
 
 // 动态路由，基于用户权限动态去加载
@@ -204,9 +212,9 @@ export const dynamicRoutes = [
         path: 'user/:roleId(\\d+)',
         component: () => import('@/views/system/role/authUser'),
         name: 'AuthUser',
-        meta: { title: i18n.t('System.Role.UserSetting'), activeMenu: '/system/role' }
-      }
-    ]
+        meta: { title: i18n.t('System.Role.UserSetting'), activeMenu: '/system/role' },
+      },
+    ],
   },
   {
     path: '/system/dict-data',
@@ -218,9 +226,9 @@ export const dynamicRoutes = [
         path: 'index/:dictId(\\d+)',
         component: () => import('@/views/system/dict/data'),
         name: 'Data',
-        meta: { title: i18n.t('System.Dict.DataList'), activeMenu: '/system/dict' }
-      }
-    ]
+        meta: { title: i18n.t('System.Dict.DataList'), activeMenu: '/system/dict' },
+      },
+    ],
   },
   {
     path: '/monitor/job-log',
@@ -232,9 +240,9 @@ export const dynamicRoutes = [
         path: 'index/:jobId(\\d+)',
         component: () => import('@/views/monitor/job/log'),
         name: 'JobLog',
-        meta: { title: i18n.t('Monitor.Job.Logs'), activeMenu: '/monitor/job' }
-      }
-    ]
+        meta: { title: i18n.t('Monitor.Job.Logs'), activeMenu: '/monitor/job' },
+      },
+    ],
   },
   {
     path: '/tool/gen-edit',
@@ -246,14 +254,14 @@ export const dynamicRoutes = [
         path: 'index/:tableId(\\d+)',
         component: () => import('@/views/tool/gen/editTable'),
         name: 'GenEdit',
-        meta: { title: i18n.t('System.GenCode.EditGenConfig'), activeMenu: '/tool/gen' }
-      }
-    ]
-  }
+        meta: { title: i18n.t('System.GenCode.EditGenConfig'), activeMenu: '/tool/gen' },
+      },
+    ],
+  },
 ]
 
 // 防止连续点击多次路由报错
-let routerPush = Router.prototype.push;
+let routerPush = Router.prototype.push
 Router.prototype.push = function push(location) {
   return routerPush.call(this, location).catch(err => err)
 }
@@ -262,5 +270,5 @@ export default new Router({
   base: process.env.VUE_APP_PATH,
   mode: 'history', // 去掉url中的#
   scrollBehavior: () => ({ y: 0 }),
-  routes: constantRoutes
+  routes: constantRoutes,
 })

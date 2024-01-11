@@ -9,7 +9,8 @@
           size="small"
           @click="handleAdd"
           v-hasPermi="['system:config:add']"
-        >{{ $t('Common.Add') }}</el-button>
+          >{{ $t('Common.Add') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -20,7 +21,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:config:edit']"
-        >{{ $t('Common.Edit') }}</el-button>
+          >{{ $t('Common.Edit') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -31,7 +33,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:config:remove']"
-        >{{ $t('Common.Delete') }}</el-button>
+          >{{ $t('Common.Delete') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -41,7 +44,8 @@
           size="small"
           @click="handleExport"
           v-hasPermi="['system:config:export']"
-        >{{ $t('Common.Export') }}</el-button>
+          >{{ $t('Common.Export') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -51,7 +55,8 @@
           size="small"
           @click="handleRefreshCache"
           v-hasPermi="['system:config:remove']"
-        >{{ $t('Common.RefreshCache') }}</el-button>
+          >{{ $t('Common.RefreshCache') }}</el-button
+        >
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -87,12 +92,22 @@
     <el-table v-loading="loading" :data="configList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column :label="$t('System.Config.ConfigId')" align="center" prop="configId" />
-      <el-table-column :label="$t('System.Config.ConfigName')" align="center" prop="configName" :show-overflow-tooltip="true" />
-      <el-table-column :label="$t('System.Config.ConfigKey')" align="center" prop="configKey" :show-overflow-tooltip="true" />
+      <el-table-column
+        :label="$t('System.Config.ConfigName')"
+        align="center"
+        prop="configName"
+        :show-overflow-tooltip="true"
+      />
+      <el-table-column
+        :label="$t('System.Config.ConfigKey')"
+        align="center"
+        prop="configKey"
+        :show-overflow-tooltip="true"
+      />
       <el-table-column :label="$t('System.Config.ConfigValue')" align="center" prop="configValue" />
       <el-table-column :label="$t('System.Config.ConfigType')" align="center" prop="fixed">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.YesOrNo" :value="scope.row.fixed"/>
+          <dict-tag :options="dict.type.YesOrNo" :value="scope.row.fixed" />
         </template>
       </el-table-column>
       <el-table-column :label="$t('Common.Remark')" align="center" prop="remark" :show-overflow-tooltip="true" />
@@ -109,20 +124,22 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:config:edit']"
-          >{{ $t('Common.Edit') }}</el-button>
+            >{{ $t('Common.Edit') }}</el-button
+          >
           <el-button
             size="small"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:config:remove']"
-          >{{ $t('Common.Delete') }}</el-button>
+            >{{ $t('Common.Delete') }}</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
 
     <pagination
-      v-show="total>0"
+      v-show="total > 0"
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
@@ -134,7 +151,11 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
         <el-form-item :label="$t('System.Config.ConfigName')" prop="configName">
           <el-input v-model="form.configName" :placeholder="$t('System.Config.Placeholder.ConfigName')">
-            <i18n-editor slot="append" v-if="form.configKey&&form.configKey.length>0" :languageKey="'CONFIG.' + form.configKey"></i18n-editor>
+            <i18n-editor
+              slot="append"
+              v-if="form.configKey && form.configKey.length > 0"
+              :languageKey="'CONFIG.' + form.configKey"
+            ></i18n-editor>
           </el-input>
         </el-form-item>
         <el-form-item :label="$t('System.Config.ConfigKey')" prop="configKey">
@@ -156,163 +177,164 @@
 </template>
 
 <script>
-import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache } from "@/api/system/config";
-import I18nEditor from '@/views/components/I18nFieldEditor';
+  import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache } from '@/api/system/config'
+  import I18nEditor from '@/views/components/I18nFieldEditor'
 
-export default {
-  name: "Config",
-  components: {
-    I18nEditor,
-  },
-  dicts: ['YesOrNo'],
-  data() {
-    return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 参数表格数据
-      configList: [],
-      // 弹出层标题
-      title: "",
-      // 是否显示弹出层
-      open: false,
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        configName: undefined,
-        configKey: undefined,
-        configType: undefined
-      },
-      // 表单参数
-      form: {},
-      // 表单校验
-      rules: {
-        configName: [
-          { required: true, message: this.$t('System.Config.RuleTips.ConfigName'), trigger: "blur" }
-        ],
-        configKey: [
-          { required: true, message: this.$t('System.Config.RuleTips.ConfigKey'), trigger: "blur" }
-        ],
-        configValue: [
-          { required: true, message: this.$t('System.Config.RuleTips.ConfigValue'), trigger: "blur" }
-        ]
+  export default {
+    name: 'Config',
+    components: {
+      I18nEditor,
+    },
+    dicts: ['YesOrNo'],
+    data() {
+      return {
+        // 遮罩层
+        loading: true,
+        // 选中数组
+        ids: [],
+        // 非单个禁用
+        single: true,
+        // 非多个禁用
+        multiple: true,
+        // 显示搜索条件
+        showSearch: true,
+        // 总条数
+        total: 0,
+        // 参数表格数据
+        configList: [],
+        // 弹出层标题
+        title: '',
+        // 是否显示弹出层
+        open: false,
+        // 查询参数
+        queryParams: {
+          pageNum: 1,
+          pageSize: 10,
+          configName: undefined,
+          configKey: undefined,
+          configType: undefined,
+        },
+        // 表单参数
+        form: {},
+        // 表单校验
+        rules: {
+          configName: [{ required: true, message: this.$t('System.Config.RuleTips.ConfigName'), trigger: 'blur' }],
+          configKey: [{ required: true, message: this.$t('System.Config.RuleTips.ConfigKey'), trigger: 'blur' }],
+          configValue: [{ required: true, message: this.$t('System.Config.RuleTips.ConfigValue'), trigger: 'blur' }],
+        },
       }
-    };
-  },
-  created() {
-    this.getList();
-  },
-  methods: {
-    /** 查询参数列表 */
-    getList() {
-      this.loading = true;
-      listConfig(this.queryParams).then(response => {
-          this.configList = response.data.rows;
-          this.total = parseInt(response.data.total);
-          this.loading = false;
+    },
+    created() {
+      this.getList()
+    },
+    methods: {
+      /** 查询参数列表 */
+      getList() {
+        this.loading = true
+        listConfig(this.queryParams).then(response => {
+          this.configList = response.data.rows
+          this.total = parseInt(response.data.total)
+          this.loading = false
+        })
+      },
+      // 取消按钮
+      cancel() {
+        this.open = false
+        this.reset()
+      },
+      // 表单重置
+      reset() {
+        this.form = {
+          configId: undefined,
+          configName: undefined,
+          configKey: undefined,
+          configValue: undefined,
+          remark: undefined,
         }
-      );
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false;
-      this.reset();
-    },
-    // 表单重置
-    reset() {
-      this.form = {
-        configId: undefined,
-        configName: undefined,
-        configKey: undefined,
-        configValue: undefined,
-        remark: undefined
-      };
-      this.resetForm("form");
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = this.$t("System.Config.Dialog.Add");
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.configId)
-      this.single = selection.length!=1
-      this.multiple = !selection.length
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset();
-      const configId = row.configId || this.ids
-      getConfig(configId).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = this.$t("System.Config.Dialog.Edit");
-      });
-    },
-    /** 提交按钮 */
-    submitForm: function() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.configId != undefined) {
-            updateConfig(this.form).then(response => {
-              this.$modal.msgSuccess(this.$t("Common.Success"));
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addConfig(this.form).then(response => {
-              this.$modal.msgSuccess(this.$t("Common.AddSuccess"));
-              this.open = false;
-              this.getList();
-            });
+        this.resetForm('form')
+      },
+      /** 搜索按钮操作 */
+      handleQuery() {
+        this.queryParams.pageNum = 1
+        this.getList()
+      },
+      /** 重置按钮操作 */
+      resetQuery() {
+        this.resetForm('queryForm')
+        this.handleQuery()
+      },
+      /** 新增按钮操作 */
+      handleAdd() {
+        this.reset()
+        this.open = true
+        this.title = this.$t('System.Config.Dialog.Add')
+      },
+      // 多选框选中数据
+      handleSelectionChange(selection) {
+        this.ids = selection.map(item => item.configId)
+        this.single = selection.length != 1
+        this.multiple = !selection.length
+      },
+      /** 修改按钮操作 */
+      handleUpdate(row) {
+        this.reset()
+        const configId = row.configId || this.ids
+        getConfig(configId).then(response => {
+          this.form = response.data
+          this.open = true
+          this.title = this.$t('System.Config.Dialog.Edit')
+        })
+      },
+      /** 提交按钮 */
+      submitForm: function () {
+        this.$refs['form'].validate(valid => {
+          if (valid) {
+            if (this.form.configId != undefined) {
+              updateConfig(this.form).then(response => {
+                this.$modal.msgSuccess(this.$t('Common.Success'))
+                this.open = false
+                this.getList()
+              })
+            } else {
+              addConfig(this.form).then(response => {
+                this.$modal.msgSuccess(this.$t('Common.AddSuccess'))
+                this.open = false
+                this.getList()
+              })
+            }
           }
-        }
-      });
+        })
+      },
+      /** 删除按钮操作 */
+      handleDelete(row) {
+        const configIds = row.configId ? [row.configId] : this.ids
+        this.$modal
+          .confirm(this.$t('System.Config.ConfirmDelete', [configIds]))
+          .then(function () {
+            return delConfig(configIds)
+          })
+          .then(() => {
+            this.getList()
+            this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'))
+          })
+          .catch(() => {})
+      },
+      /** 导出按钮操作 */
+      handleExport() {
+        this.download(
+          'system/config/export',
+          {
+            ...this.queryParams,
+          },
+          `config_${new Date().getTime()}.xlsx`,
+        )
+      },
+      /** 刷新缓存按钮操作 */
+      handleRefreshCache() {
+        refreshCache().then(() => {
+          this.$modal.msgSuccess(this.$t('Common.Success'))
+        })
+      },
     },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const configIds = row.configId ? [ row.configId ] : this.ids;
-      this.$modal.confirm(this.$t('System.Config.ConfirmDelete', [ configIds ])).then(function() {
-          return delConfig(configIds);
-        }).then(() => {
-          this.getList();
-          this.$modal.msgSuccess(this.$t("Common.DeleteSuccess"));
-        }).catch(() => {});
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download('system/config/export', {
-        ...this.queryParams
-      }, `config_${new Date().getTime()}.xlsx`)
-    },
-    /** 刷新缓存按钮操作 */
-    handleRefreshCache() {
-      refreshCache().then(() => {
-        this.$modal.msgSuccess(this.$t("Common.Success"));
-      });
-    }
   }
-};
 </script>

@@ -5,7 +5,7 @@ export function listRole(query) {
   return request({
     url: '/system/role/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -13,7 +13,7 @@ export function listRole(query) {
 export function getRole(roleId) {
   return request({
     url: '/system/role/' + roleId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -22,7 +22,7 @@ export function addRole(data) {
   return request({
     url: '/system/role',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -31,7 +31,7 @@ export function updateRole(data) {
   return request({
     url: '/system/role',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -39,12 +39,12 @@ export function updateRole(data) {
 export function changeRoleStatus(roleId, status) {
   const data = {
     roleId,
-    status
+    status,
   }
   return request({
     url: '/system/role/changeStatus',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -53,7 +53,7 @@ export function delRole(roleIds) {
   return request({
     url: '/system/role',
     method: 'delete',
-    data: roleIds
+    data: roleIds,
   })
 }
 
@@ -62,7 +62,7 @@ export function allocatedUserList(query) {
   return request({
     url: '/system/role/authUser/allocatedList',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -71,7 +71,7 @@ export function unallocatedUserList(query) {
   return request({
     url: '/system/role/authUser/unallocatedList',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -80,7 +80,7 @@ export function authUserCancel(data) {
   return request({
     url: '/system/role/authUser/cancel?roleId=' + data.roleId,
     method: 'put',
-    data: data.userIds
+    data: data.userIds,
   })
 }
 
@@ -89,7 +89,6 @@ export function authUserAdd(data) {
   return request({
     url: '/system/role/authUser/grant?roleId=' + data.roleId,
     method: 'put',
-    data: data.userIds
+    data: data.userIds,
   })
 }
-

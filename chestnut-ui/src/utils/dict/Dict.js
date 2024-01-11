@@ -1,5 +1,5 @@
 import Vue from 'vue'
-import { mergeRecursive } from "@/utils/chestnut";
+import { mergeRecursive } from '@/utils/chestnut'
 import DictMeta from './DictMeta'
 import DictData from './DictData'
 
@@ -62,21 +62,20 @@ export default class Dict {
  * @returns {Promise}
  */
 function loadDict(dict, dictMeta) {
-  return dictMeta.request(dictMeta)
-    .then(response => {
-      const type = dictMeta.type
-      let dicts = dictMeta.responseConverter(response, dictMeta)
-      if (!(dicts instanceof Array)) {
-        console.error('the return of responseConverter must be Array.<DictData>')
-        dicts = []
-      } else if (dicts.filter(d => d instanceof DictData).length !== dicts.length) {
-        console.error('the type of elements in dicts must be DictData')
-        dicts = []
-      }
-      dict.type[type].splice(0, Number.MAX_SAFE_INTEGER, ...dicts)
-      dicts.forEach(d => {
-        Vue.set(dict.label[type], d.value, d.label)
-      })
-      return dicts
+  return dictMeta.request(dictMeta).then(response => {
+    const type = dictMeta.type
+    let dicts = dictMeta.responseConverter(response, dictMeta)
+    if (!(dicts instanceof Array)) {
+      console.error('the return of responseConverter must be Array.<DictData>')
+      dicts = []
+    } else if (dicts.filter(d => d instanceof DictData).length !== dicts.length) {
+      console.error('the type of elements in dicts must be DictData')
+      dicts = []
+    }
+    dict.type[type].splice(0, Number.MAX_SAFE_INTEGER, ...dicts)
+    dicts.forEach(d => {
+      Vue.set(dict.label[type], d.value, d.label)
     })
+    return dicts
+  })
 }

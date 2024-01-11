@@ -5,7 +5,7 @@ export function list(data) {
   return request({
     url: '/cms/approve/list',
     method: 'get',
-    params: data
+    params: data,
   })
 }
 
@@ -22,7 +22,7 @@ export function addList(data) {
   return request({
     url: '/cms/approve',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -31,7 +31,7 @@ export function editList(data) {
   return request({
     url: '/cms/approve/edit',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -40,7 +40,7 @@ export function roleList(data) {
   return request({
     url: '/cms/approve/roleList',
     method: 'get',
-    params: data
+    params: data,
   })
 }
 
@@ -49,7 +49,7 @@ export function userList(data) {
   return request({
     url: '/cms/approve/userList',
     method: 'get',
-    params: data
+    params: data,
   })
 }
 
@@ -58,7 +58,7 @@ export function freezeList(data) {
   return request({
     url: '/cms/approve/freeze',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -69,8 +69,3 @@ export function deleteList(approveId) {
     method: 'delete',
   })
 }
-
-
-
-
-

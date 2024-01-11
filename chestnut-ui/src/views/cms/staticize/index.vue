@@ -14,26 +14,26 @@
   </div>
 </template>
 <script>
-import CMSTemplateTag from '@/views/cms/staticize/tagList';
-import CMSTemplateFunc from '@/views/cms/staticize/funcList';
-import CMSDynamicTemplate from '@/views/cms/staticize/dynamicList';
+  import CMSTemplateTag from '@/views/cms/staticize/tagList'
+  import CMSTemplateFunc from '@/views/cms/staticize/funcList'
+  import CMSDynamicTemplate from '@/views/cms/staticize/dynamicList'
 
-export default {
-  name: "CMSStaticize",
-  components: {
-    'cms-template-tag': CMSTemplateTag,
-    'cms-template-function': CMSTemplateFunc,
-    'cms-dynamic-template': CMSDynamicTemplate,
-  },
-  data () {
-    return {
-      activeName: 'tag'
-    };
+  export default {
+    name: 'CMSStaticize',
+    components: {
+      'cms-template-tag': CMSTemplateTag,
+      'cms-template-function': CMSTemplateFunc,
+      'cms-dynamic-template': CMSDynamicTemplate,
+    },
+    data() {
+      return {
+        activeName: 'tag',
+      }
+    },
   }
-};
 </script>
 <style scoped>
-.el-tabs__header {
-  margin-bottom: 10px;
-}
+  .el-tabs__header {
+    margin-bottom: 10px;
+  }
 </style>

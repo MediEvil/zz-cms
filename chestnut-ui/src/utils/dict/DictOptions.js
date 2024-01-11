@@ -1,4 +1,4 @@
-import { mergeRecursive } from "@/utils/chestnut";
+import { mergeRecursive } from '@/utils/chestnut'
 import dictConverter from './DictConverter'
 
 export const options = {
@@ -7,7 +7,7 @@ export const options = {
       /**
        * 字典请求，方法签名为function(dictMeta: DictMeta): Promise
        */
-      request: (dictMeta) => {
+      request: dictMeta => {
         console.log(`load dict ${dictMeta.type}`)
         return Promise.resolve([])
       },

@@ -12,32 +12,32 @@
 </template>
 
 <script>
-import { getPublishTaskCount, clearPublishTask } from "@/api/contentcore/publish";
+  import { getPublishTaskCount, clearPublishTask } from '@/api/contentcore/publish'
 
-export default {
-  name: "CMSPublishTask",
-  data() {
-    return {
-      taskCount: 0
-    }
-  },
-  created() {
-    // 每5秒更新一次数据
-    setInterval(this.loadPublishTaskCount, 5000); 
-  },
-  methods: {
-    loadPublishTaskCount() {
-      getPublishTaskCount().then(res => {
-        this.taskCount = res.data;
-      })
-    },
-    handleCommand(command) {
-      if (command === 'clear') {
-        clearPublishTask().then(res => {
-          this.loadPublishTaskCount();
-        })
+  export default {
+    name: 'CMSPublishTask',
+    data() {
+      return {
+        taskCount: 0,
       }
-    }
+    },
+    created() {
+      // 每5秒更新一次数据
+      setInterval(this.loadPublishTaskCount, 5000)
+    },
+    methods: {
+      loadPublishTaskCount() {
+        getPublishTaskCount().then(res => {
+          this.taskCount = res.data
+        })
+      },
+      handleCommand(command) {
+        if (command === 'clear') {
+          clearPublishTask().then(res => {
+            this.loadPublishTaskCount()
+          })
+        }
+      },
+    },
   }
-}
 </script>

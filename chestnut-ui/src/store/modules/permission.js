@@ -11,7 +11,7 @@ const permission = {
     addRoutes: [],
     defaultRoutes: [],
     topbarRouters: [],
-    sidebarRouters: []
+    sidebarRouters: [],
   },
   mutations: {
     SET_ROUTES: (state, routes) => {
@@ -38,9 +38,9 @@ const permission = {
           const rdata = JSON.parse(JSON.stringify(res.data))
           const sidebarRoutes = filterAsyncRouter(sdata)
           const rewriteRoutes = filterAsyncRouter(rdata, false, true)
-          const asyncRoutes = filterDynamicRoutes(dynamicRoutes);
+          const asyncRoutes = filterDynamicRoutes(dynamicRoutes)
           rewriteRoutes.push({ path: '*', redirect: '/404', hidden: true })
-          router.addRoutes(asyncRoutes);
+          router.addRoutes(asyncRoutes)
           commit('SET_ROUTES', rewriteRoutes)
           commit('SET_SIDEBAR_ROUTERS', constantRoutes.concat(sidebarRoutes))
           commit('SET_DEFAULT_ROUTES', sidebarRoutes)
@@ -48,8 +48,8 @@ const permission = {
           resolve(rewriteRoutes)
         })
       })
-    }
-  }
+    },
+  },
 }
 
 // 遍历后台传来的路由字符串，转换为组件对象
@@ -130,8 +130,8 @@ export function filterDynamicRoutes(routes) {
 //   }
 // }
 
-export const loadView = (view) => {
-  return (resolve) => require([`@/views/${view}`], resolve)
+export const loadView = view => {
+  return resolve => require([`@/views/${view}`], resolve)
 }
 
 export default permission

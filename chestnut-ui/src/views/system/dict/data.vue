@@ -9,7 +9,8 @@
           size="small"
           @click="handleAdd"
           v-hasPermi="['system:dict:add']"
-        >{{ $t('Common.Add') }}</el-button>
+          >{{ $t('Common.Add') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -20,7 +21,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:dict:edit']"
-        >{{ $t('Common.Edit') }}</el-button>
+          >{{ $t('Common.Edit') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -31,7 +33,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:dict:remove']"
-        >{{ $t('Common.Delete') }}</el-button>
+          >{{ $t('Common.Delete') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -41,29 +44,21 @@
           size="small"
           @click="handleExport"
           v-hasPermi="['system:dict:export']"
-        >{{ $t('Common.Export') }}</el-button>
+          >{{ $t('Common.Export') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-close"
-          size="small"
-          @click="handleClose"
-        >{{ $t('Common.Close') }}</el-button>
+        <el-button type="warning" plain icon="el-icon-close" size="small" @click="handleClose">{{
+          $t('Common.Close')
+        }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <el-row v-show="showSearch">
       <el-form :model="queryParams" ref="queryForm" size="small" class="el-form-search mb12" :inline="true">
         <el-form-item :label="$t('System.Dict.DictType')" prop="dictType">
-          <el-select v-model="queryParams.dictType" style="width:200px">
-            <el-option
-              v-for="item in typeOptions"
-              :key="item.dictId"
-              :label="item.dictName"
-              :value="item.dictType"
-            />
+          <el-select v-model="queryParams.dictType" style="width: 200px">
+            <el-option v-for="item in typeOptions" :key="item.dictId" :label="item.dictName" :value="item.dictType" />
           </el-select>
         </el-form-item>
         <el-form-item :label="$t('System.Dict.DictLabel')" prop="dictLabel">
@@ -76,7 +71,7 @@
         </el-form-item>
         <el-form-item>
           <el-button-group>
-            <el-button type="primary" icon="el-icon-search"  @click="handleQuery">{{ $t('Common.Search') }}</el-button>
+            <el-button type="primary" icon="el-icon-search" @click="handleQuery">{{ $t('Common.Search') }}</el-button>
             <el-button icon="el-icon-refresh" @click="resetQuery">{{ $t('Common.Reset') }}</el-button>
           </el-button-group>
         </el-form-item>
@@ -88,20 +83,22 @@
       <el-table-column :label="$t('System.Dict.DictCode')" align="center" prop="dictCode" />
       <el-table-column :label="$t('System.Dict.DictLabel')" align="center" prop="dictLabel">
         <template slot-scope="scope">
-          <span v-if="scope.row.listClass == '' || scope.row.listClass == 'default'">{{scope.row.dictLabel}}</span>
-          <el-tag v-else :type="scope.row.listClass == 'primary' ? '' : scope.row.listClass">{{scope.row.dictLabel}}</el-tag>
+          <span v-if="scope.row.listClass == '' || scope.row.listClass == 'default'">{{ scope.row.dictLabel }}</span>
+          <el-tag v-else :type="scope.row.listClass == 'primary' ? '' : scope.row.listClass">{{
+            scope.row.dictLabel
+          }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column :label="$t('System.Dict.DictValue')" align="center" prop="dictValue" />
       <el-table-column :label="$t('System.Dict.DictSort')" align="center" prop="dictSort" />
       <el-table-column :label="$t('System.Dict.SystemFixed')" align="center" prop="fixed">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.YesOrNo" :value="scope.row.fixed"/>
+          <dict-tag :options="dict.type.YesOrNo" :value="scope.row.fixed" />
         </template>
       </el-table-column>
       <el-table-column :label="$t('System.Dict.Status')" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.EnableOrDisable" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.EnableOrDisable" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column :label="$t('Common.Remark')" align="center" prop="remark" :show-overflow-tooltip="true" />
@@ -118,20 +115,22 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:dict:edit']"
-          >{{ $t('Common.Edit') }}</el-button>
+            >{{ $t('Common.Edit') }}</el-button
+          >
           <el-button
             size="small"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:dict:remove']"
-          >{{ $t('Common.Delete') }}</el-button>
+            >{{ $t('Common.Delete') }}</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
 
     <pagination
-      v-show="total>0"
+      v-show="total > 0"
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
@@ -145,7 +144,11 @@
         </el-form-item>
         <el-form-item :label="$t('System.Dict.DictLabel')" prop="dictLabel">
           <el-input v-model="form.dictLabel" :placeholder="$t('System.Dict.Placeholder.DictLabel')">
-            <i18n-editor slot="append" v-if="form.dictCode" :languageKey="'DICT.' + form.dictType + '.' + form.dictValue"></i18n-editor>
+            <i18n-editor
+              slot="append"
+              v-if="form.dictCode"
+              :languageKey="'DICT.' + form.dictType + '.' + form.dictValue"
+            ></i18n-editor>
           </el-input>
         </el-form-item>
         <el-form-item :label="$t('System.Dict.DictValue')" prop="dictValue">
@@ -180,217 +183,219 @@
 </template>
 
 <script>
-import { listData, getData, delData, addData, updateData } from "@/api/system/dict/data";
-import { optionselect as getDictOptionselect, getType } from "@/api/system/dict/type";
-import I18nEditor from '@/views/components/I18nFieldEditor';
+  import { listData, getData, delData, addData, updateData } from '@/api/system/dict/data'
+  import { optionselect as getDictOptionselect, getType } from '@/api/system/dict/type'
+  import I18nEditor from '@/views/components/I18nFieldEditor'
 
-export default {
-  name: "Data",
-  components: {
-    I18nEditor,
-  },
-  dicts: [ 'EnableOrDisable', 'YesOrNo' ],
-  data() {
-    return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 字典表格数据
-      dataList: [],
-      // 默认字典类型
-      defaultDictType: "",
-      // 弹出层标题
-      title: "",
-      // 是否显示弹出层
-      open: false,
-      // 数据标签回显样式
-      listClassOptions: [
-        {
-          value: "default",
-          label: "默认"
-        },
-        {
-          value: "primary",
-          label: "主要"
-        },
-        {
-          value: "success",
-          label: "成功"
-        },
-        {
-          value: "info",
-          label: "信息"
-        },
-        {
-          value: "warning",
-          label: "警告"
-        },
-        {
-          value: "danger",
-          label: "危险"
-        }
-      ],
-      // 类型数据字典
-      typeOptions: [],
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        dictName: undefined,
-        dictType: undefined,
-        status: undefined
-      },
-      // 表单参数
-      form: {},
-      // 表单校验
-      rules: {
-        dictLabel: [
-          { required: true, message: this.$t('System.Dict.RuleTips.DictLabel'), trigger: "blur" }
+  export default {
+    name: 'Data',
+    components: {
+      I18nEditor,
+    },
+    dicts: ['EnableOrDisable', 'YesOrNo'],
+    data() {
+      return {
+        // 遮罩层
+        loading: true,
+        // 选中数组
+        ids: [],
+        // 非单个禁用
+        single: true,
+        // 非多个禁用
+        multiple: true,
+        // 显示搜索条件
+        showSearch: true,
+        // 总条数
+        total: 0,
+        // 字典表格数据
+        dataList: [],
+        // 默认字典类型
+        defaultDictType: '',
+        // 弹出层标题
+        title: '',
+        // 是否显示弹出层
+        open: false,
+        // 数据标签回显样式
+        listClassOptions: [
+          {
+            value: 'default',
+            label: '默认',
+          },
+          {
+            value: 'primary',
+            label: '主要',
+          },
+          {
+            value: 'success',
+            label: '成功',
+          },
+          {
+            value: 'info',
+            label: '信息',
+          },
+          {
+            value: 'warning',
+            label: '警告',
+          },
+          {
+            value: 'danger',
+            label: '危险',
+          },
         ],
-        dictValue: [
-          { required: true, message: this.$t('System.Dict.RuleTips.DictValue'), trigger: "blur" }
-        ],
-        dictSort: [
-          { required: true, message: this.$t('System.Dict.RuleTips.DictSort'), trigger: "blur" }
-        ]
+        // 类型数据字典
+        typeOptions: [],
+        // 查询参数
+        queryParams: {
+          pageNum: 1,
+          pageSize: 10,
+          dictName: undefined,
+          dictType: undefined,
+          status: undefined,
+        },
+        // 表单参数
+        form: {},
+        // 表单校验
+        rules: {
+          dictLabel: [{ required: true, message: this.$t('System.Dict.RuleTips.DictLabel'), trigger: 'blur' }],
+          dictValue: [{ required: true, message: this.$t('System.Dict.RuleTips.DictValue'), trigger: 'blur' }],
+          dictSort: [{ required: true, message: this.$t('System.Dict.RuleTips.DictSort'), trigger: 'blur' }],
+        },
       }
-    };
-  },
-  created() {
-    const dictId = this.$route.params && this.$route.params.dictId;
-    this.getType(dictId);
-    this.getTypeList();
-  },
-  methods: {
-    /** 查询字典类型详细 */
-    getType(dictId) {
-      getType(dictId).then(response => {
-        this.queryParams.dictType = response.data.dictType;
-        this.defaultDictType = response.data.dictType;
-        this.getList();
-      });
     },
-    /** 查询字典类型列表 */
-    getTypeList() {
-      getDictOptionselect().then(response => {
-        this.typeOptions = response.data;
-      });
+    created() {
+      const dictId = this.$route.params && this.$route.params.dictId
+      this.getType(dictId)
+      this.getTypeList()
     },
-    /** 查询字典数据列表 */
-    getList() {
-      this.loading = true;
-      listData(this.queryParams).then(response => {
-        this.dataList = response.data.rows;
-        this.total = parseInt(response.data.total);
-        this.loading = false;
-      });
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false;
-      this.reset();
-    },
-    // 表单重置
-    reset() {
-      this.form = {
-        dictCode: undefined,
-        dictLabel: undefined,
-        dictValue: undefined,
-        cssClass: undefined,
-        listClass: 'default',
-        dictSort: 0,
-        status: "0",
-        remark: undefined
-      };
-      this.resetForm("form");
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
-    },
-    /** 返回按钮操作 */
-    handleClose() {
-      const obj = { path: "/system/dict" };
-      this.$tab.closeOpenPage(obj);
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.queryParams.dictType = this.defaultDictType;
-      this.handleQuery();
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = this.$t('System.Dict.Dialog.AddData');
-      this.form.dictType = this.queryParams.dictType;
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.dictCode)
-      this.single = selection.length!=1
-      this.multiple = !selection.length
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset();
-      const dictCode = row.dictCode || this.ids
-      getData(dictCode).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = this.$t('System.Dict.Dialog.EditData');
-      });
-    },
-    /** 提交按钮 */
-    submitForm: function() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.dictCode != undefined) {
-            updateData(this.form).then(response => {
-              this.$store.dispatch('dict/removeDict', this.queryParams.dictType);
-              this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addData(this.form).then(response => {
-              this.$store.dispatch('dict/removeDict', this.queryParams.dictType);
-              this.$modal.msgSuccess(this.$t('Common.OpSuccess'));
-              this.open = false;
-              this.getList();
-            });
-          }
+    methods: {
+      /** 查询字典类型详细 */
+      getType(dictId) {
+        getType(dictId).then(response => {
+          this.queryParams.dictType = response.data.dictType
+          this.defaultDictType = response.data.dictType
+          this.getList()
+        })
+      },
+      /** 查询字典类型列表 */
+      getTypeList() {
+        getDictOptionselect().then(response => {
+          this.typeOptions = response.data
+        })
+      },
+      /** 查询字典数据列表 */
+      getList() {
+        this.loading = true
+        listData(this.queryParams).then(response => {
+          this.dataList = response.data.rows
+          this.total = parseInt(response.data.total)
+          this.loading = false
+        })
+      },
+      // 取消按钮
+      cancel() {
+        this.open = false
+        this.reset()
+      },
+      // 表单重置
+      reset() {
+        this.form = {
+          dictCode: undefined,
+          dictLabel: undefined,
+          dictValue: undefined,
+          cssClass: undefined,
+          listClass: 'default',
+          dictSort: 0,
+          status: '0',
+          remark: undefined,
         }
-      });
+        this.resetForm('form')
+      },
+      /** 搜索按钮操作 */
+      handleQuery() {
+        this.queryParams.pageNum = 1
+        this.getList()
+      },
+      /** 返回按钮操作 */
+      handleClose() {
+        const obj = { path: '/system/dict' }
+        this.$tab.closeOpenPage(obj)
+      },
+      /** 重置按钮操作 */
+      resetQuery() {
+        this.resetForm('queryForm')
+        this.queryParams.dictType = this.defaultDictType
+        this.handleQuery()
+      },
+      /** 新增按钮操作 */
+      handleAdd() {
+        this.reset()
+        this.open = true
+        this.title = this.$t('System.Dict.Dialog.AddData')
+        this.form.dictType = this.queryParams.dictType
+      },
+      // 多选框选中数据
+      handleSelectionChange(selection) {
+        this.ids = selection.map(item => item.dictCode)
+        this.single = selection.length != 1
+        this.multiple = !selection.length
+      },
+      /** 修改按钮操作 */
+      handleUpdate(row) {
+        this.reset()
+        const dictCode = row.dictCode || this.ids
+        getData(dictCode).then(response => {
+          this.form = response.data
+          this.open = true
+          this.title = this.$t('System.Dict.Dialog.EditData')
+        })
+      },
+      /** 提交按钮 */
+      submitForm: function () {
+        this.$refs['form'].validate(valid => {
+          if (valid) {
+            if (this.form.dictCode != undefined) {
+              updateData(this.form).then(response => {
+                this.$store.dispatch('dict/removeDict', this.queryParams.dictType)
+                this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+                this.open = false
+                this.getList()
+              })
+            } else {
+              addData(this.form).then(response => {
+                this.$store.dispatch('dict/removeDict', this.queryParams.dictType)
+                this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
+                this.open = false
+                this.getList()
+              })
+            }
+          }
+        })
+      },
+      /** 删除按钮操作 */
+      handleDelete(row) {
+        const dictCodes = row.dictCode ? [row.dictCode] : this.ids
+        this.$modal
+          .confirm(this.$t('System.Dict.ConfirmDeleteDatas', [dictCodes]))
+          .then(function () {
+            return delData(dictCodes)
+          })
+          .then(() => {
+            this.getList()
+            this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'))
+            this.$store.dispatch('dict/removeDict', this.queryParams.dictType)
+          })
+          .catch(() => {})
+      },
+      /** 导出按钮操作 */
+      handleExport() {
+        this.download(
+          'system/dict/data/export',
+          {
+            ...this.queryParams,
+          },
+          `data_${new Date().getTime()}.xlsx`,
+        )
+      },
     },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const dictCodes = row.dictCode ? [ row.dictCode ] : this.ids;
-      this.$modal.confirm(this.$t('System.Dict.ConfirmDeleteDatas', [ dictCodes ])).then(function() {
-        return delData(dictCodes);
-      }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'));
-        this.$store.dispatch('dict/removeDict', this.queryParams.dictType);
-      }).catch(() => {});
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download('system/dict/data/export', {
-        ...this.queryParams
-      }, `data_${new Date().getTime()}.xlsx`)
-    }
   }
-};
 </script>

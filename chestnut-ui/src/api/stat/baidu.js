@@ -3,14 +3,14 @@ import request from '@/utils/request'
 export function getSiteList() {
   return request({
     url: '/cms/stat/baidu/sites',
-    method: 'get'
+    method: 'get',
   })
 }
 
 export function refreshBdTongjiToken() {
   return request({
     url: '/cms/stat/baidu/refreshToken',
-    method: 'put'
+    method: 'put',
   })
 }
 
@@ -19,7 +19,7 @@ export function getSiteTrendOverviewDatas(params) {
   return request({
     url: '/cms/stat/baidu/trendOverview',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -28,7 +28,7 @@ export function getSiteDistrictOverviewDatas(params) {
   return request({
     url: '/cms/stat/baidu/districtOverview',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -37,7 +37,7 @@ export function getSiteOtherOverviewDatas(params) {
   return request({
     url: '/cms/stat/baidu/otherOverview',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -46,6 +46,6 @@ export function getSiteTimeTrendDatas(params) {
   return request({
     url: '/cms/stat/baidu/timeTrend',
     method: 'get',
-    params: params
+    params: params,
   })
 }

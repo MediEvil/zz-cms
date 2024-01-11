@@ -1,12 +1,12 @@
 import request from '@/utils/request'
-import { parseStrEmpty } from "@/utils/chestnut";
+import { parseStrEmpty } from '@/utils/chestnut'
 
 // 查询用户列表
 export function listUser(query) {
   return request({
     url: '/system/user/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -14,7 +14,7 @@ export function listUser(query) {
 export function getUser(userId) {
   return request({
     url: '/system/user/' + parseStrEmpty(userId),
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -23,7 +23,7 @@ export function addUser(data) {
   return request({
     url: '/system/user',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -32,7 +32,7 @@ export function updateUser(data) {
   return request({
     url: '/system/user',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -41,7 +41,7 @@ export function delUser(userIds) {
   return request({
     url: '/system/user',
     method: 'delete',
-    data: userIds
+    data: userIds,
   })
 }
 
@@ -49,12 +49,12 @@ export function delUser(userIds) {
 export function resetUserPwd(userId, password) {
   const data = {
     userId,
-    password
+    password,
   }
   return request({
     url: '/system/user/resetPwd',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -62,7 +62,7 @@ export function resetUserPwd(userId, password) {
 export function getUserProfile() {
   return request({
     url: '/system/user/profile',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -71,7 +71,7 @@ export function updateUserProfile(data) {
   return request({
     url: '/system/user/profile',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -79,12 +79,12 @@ export function updateUserProfile(data) {
 export function updateUserPwd(oldPassword, newPassword) {
   const data = {
     oldPassword,
-    newPassword
+    newPassword,
   }
   return request({
     url: '/system/user/profile/updatePwd',
     method: 'put',
-    params: data
+    params: data,
   })
 }
 
@@ -93,7 +93,7 @@ export function uploadAvatar(data) {
   return request({
     url: '/system/user/profile/avatar',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -101,7 +101,7 @@ export function uploadAvatar(data) {
 export function getAuthRole(userId) {
   return request({
     url: '/system/user/authRole/' + userId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -110,7 +110,7 @@ export function updateAuthRole(data) {
   return request({
     url: '/system/user/authRole',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -118,35 +118,35 @@ export function updateAuthRole(data) {
 export function deptTreeSelect() {
   return request({
     url: '/system/user/deptTree',
-    method: 'get'
+    method: 'get',
   })
 }
 
 export function getHomeUserInfo() {
   return request({
     url: '/system/user/profile/homeInfo',
-    method: 'get'
+    method: 'get',
   })
 }
 
 export function getHomeShortcuts() {
   return request({
     url: '/system/user/profile/shortcuts',
-    method: 'get'
+    method: 'get',
   })
 }
 
 export function getUserPreferences() {
   return request({
     url: '/system/user/getPreferences',
-    method: 'get'
+    method: 'get',
   })
 }
 
 export function getUserPreference(preferenceId) {
   return request({
     url: '/system/user/preference?id=' + preferenceId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -154,7 +154,6 @@ export function saveUserPreferences(data) {
   return request({
     url: '/system/user/savePreferences',
     method: 'put',
-    data: data  
+    data: data,
   })
 }
-

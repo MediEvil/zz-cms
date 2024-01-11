@@ -5,6 +5,6 @@ export function videoScreenshot(data) {
   return request({
     url: '/cms/video/screenshot',
     method: 'post',
-    data: data
+    data: data,
   })
 }

@@ -9,7 +9,6 @@ import settings from './modules/settings'
 import getters from './getters'
 import shareData from './modules/shareData'
 
-
 Vue.use(Vuex)
 
 const store = new Vuex.Store({
@@ -20,9 +19,9 @@ const store = new Vuex.Store({
     tagsView,
     permission,
     settings,
-    shareData
+    shareData,
   },
-  getters
+  getters,
 })
 
 export default store

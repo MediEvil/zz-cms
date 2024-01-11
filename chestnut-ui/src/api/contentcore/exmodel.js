@@ -5,14 +5,14 @@ export function listXModel(query) {
   return request({
     url: '/cms/exmodel',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
 export function listXModelOptions() {
   return request({
     url: '/cms/exmodel/options',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -21,7 +21,7 @@ export function listXModelTableFields(params) {
   return request({
     url: '/xmodel/tableFields',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -30,7 +30,7 @@ export function addXModel(data) {
   return request({
     url: '/cms/exmodel',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -39,7 +39,7 @@ export function editXModel(data) {
   return request({
     url: '/cms/exmodel',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -48,7 +48,7 @@ export function deleteXModel(data) {
   return request({
     url: '/cms/exmodel',
     method: 'delete',
-    data: data
+    data: data,
   })
 }
 
@@ -57,7 +57,7 @@ export function listXModelField(query) {
   return request({
     url: '/cms/exmodel/fields',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -66,7 +66,7 @@ export function addXModelField(data) {
   return request({
     url: '/cms/exmodel/field',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -75,7 +75,7 @@ export function editXModelField(data) {
   return request({
     url: '/cms/exmodel/field',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -84,7 +84,7 @@ export function deleteXModelField(data) {
   return request({
     url: '/cms/exmodel/field',
     method: 'delete',
-    data: data
+    data: data,
   })
 }
 
@@ -95,7 +95,7 @@ export function getXModelFieldData(modelId, dataType, dataId) {
     params: {
       modelId: modelId,
       dataType: dataType,
-      dataId: dataId
-    }
+      dataId: dataId,
+    },
   })
 }

@@ -7,9 +7,8 @@
       <div class="el-input">{{ userInfoData.user.userName }}</div>
     </el-form-item>
     <el-form-item label="职务">
-      <el-select v-model="userInfoData.user.postId" placeholder="请选择" style="margin-left: 20px;">
-        <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value">
-        </el-option>
+      <el-select v-model="userInfoData.user.postId" placeholder="请选择" style="margin-left: 20px">
+        <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value"> </el-option>
       </el-select>
     </el-form-item>
     <el-form-item label="电话">
@@ -43,75 +42,73 @@
 </template>
 
 <style scoped>
-.el-input {
-  margin-left: 20px;
-}
+  .el-input {
+    margin-left: 20px;
+  }
 
-.el-button {
-  margin-left: 20px;
-}
+  .el-button {
+    margin-left: 20px;
+  }
 </style>
 
 <script>
-import { updateUserProfile } from "@/api/system/user";
-import { listPost } from "@/api/system/post";
+  import { updateUserProfile } from '@/api/system/user'
+  import { listPost } from '@/api/system/post'
 
-export default {
-  props: {
-    userInfoData: {
-      type: Object
-    }
-  },
-  data() {
-    return {
-      options: [],
-      // 表单校验
-      rules: {
-        nickName: [
-          { required: true, message: this.$t('AccountCenter.AccountEmptyTip'), trigger: "blur" }
-        ],
-        email: [
-          { required: true, message: this.$t('AccountCenter.EmailEmptyTip'), trigger: "blur" },
-          {
-            type: "email",
-            message: this.$t('AccountCenter.EmailRuleTip'),
-            trigger: ["blur", "change"]
-          }
-        ],
-        phoneNumber: [
-          { required: true, message: this.$t('AccountCenter.PhoneNumEmptyTip'), trigger: "blur" },
-          {
-            pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
-            message: this.$t('AccountCenter.PhoneNumRuleTip'),
-            trigger: "blur"
-          }
-        ]
+  export default {
+    props: {
+      userInfoData: {
+        type: Object,
+      },
+    },
+    data() {
+      return {
+        options: [],
+        // 表单校验
+        rules: {
+          nickName: [{ required: true, message: this.$t('AccountCenter.AccountEmptyTip'), trigger: 'blur' }],
+          email: [
+            { required: true, message: this.$t('AccountCenter.EmailEmptyTip'), trigger: 'blur' },
+            {
+              type: 'email',
+              message: this.$t('AccountCenter.EmailRuleTip'),
+              trigger: ['blur', 'change'],
+            },
+          ],
+          phoneNumber: [
+            { required: true, message: this.$t('AccountCenter.PhoneNumEmptyTip'), trigger: 'blur' },
+            {
+              pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+              message: this.$t('AccountCenter.PhoneNumRuleTip'),
+              trigger: 'blur',
+            },
+          ],
+        },
       }
-    };
-  },
-  created() {
-    listPost().then((res) => {
-      res.data.rows.map((item) => {
-        this.options.push({
-          label: item.postName,
-          value: item.postId
+    },
+    created() {
+      listPost().then(res => {
+        res.data.rows.map(item => {
+          this.options.push({
+            label: item.postName,
+            value: item.postId,
+          })
         })
       })
-    })
-  },
-  methods: {
-    submit() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          updateUserProfile(this.userInfoData.user).then(response => {
-            this.$modal.msgSuccess(response.msg);
-          });
-        }
-      });
     },
-    close() {
-      this.$tab.closePage();
-    }
+    methods: {
+      submit() {
+        this.$refs['form'].validate(valid => {
+          if (valid) {
+            updateUserProfile(this.userInfoData.user).then(response => {
+              this.$modal.msgSuccess(response.msg)
+            })
+          }
+        })
+      },
+      close() {
+        this.$tab.closePage()
+      },
+    },
   }
-};
 </script>

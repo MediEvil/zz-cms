@@ -27,165 +27,196 @@
       </el-radio-group>
     </el-form-item>
 
-    <catalog-info-sync-select-dialog v-if="siteList.length > 0" ref="syncSelectDialog" :handle-close="handleClose"
-      :site-list="siteList" />
+    <catalog-info-sync-select-dialog
+      v-if="siteList.length > 0"
+      ref="syncSelectDialog"
+      :handle-close="handleClose"
+      :site-list="siteList"
+    />
 
     <el-row>
       <el-col :span="7">
-        <catalog-info-sync-list-card :sync-catalog-list="syncCatalogList.submitEntityList" label="呈送实体"
-          prop="submitEntity" type="submitEntityList" @add="handleAdd" />
+        <catalog-info-sync-list-card
+          :sync-catalog-list="syncCatalogList.submitEntityList"
+          label="呈送实体"
+          prop="submitEntity"
+          type="submitEntityList"
+          @add="handleAdd"
+        />
       </el-col>
 
       <el-col :span="7">
-        <catalog-info-sync-list-card :sync-catalog-list="syncCatalogList.submitReferencesList" label="呈送引用"
-          prop="submitReferences" type="submitReferencesList" @add="handleAdd" />
+        <catalog-info-sync-list-card
+          :sync-catalog-list="syncCatalogList.submitReferencesList"
+          label="呈送引用"
+          prop="submitReferences"
+          type="submitReferencesList"
+          @add="handleAdd"
+        />
       </el-col>
 
       <el-col :span="8">
-        <catalog-info-sync-list-card :sync-catalog-list="syncCatalogList.submissionLinkList" label="呈送链接"
-          prop="submissionLink" type="submissionLinkList" @add="handleAdd" />
+        <catalog-info-sync-list-card
+          :sync-catalog-list="syncCatalogList.submissionLinkList"
+          label="呈送链接"
+          prop="submissionLink"
+          type="submissionLinkList"
+          @add="handleAdd"
+        />
       </el-col>
     </el-row>
 
     <el-row>
       <el-col :span="7">
-        <catalog-info-sync-list-card :sync-catalog-list="syncCatalogList.getReferencesList" label="获取引用"
-          prop="getReferences" type="getReferencesList" @add="handleAdd" />
+        <catalog-info-sync-list-card
+          :sync-catalog-list="syncCatalogList.getReferencesList"
+          label="获取引用"
+          prop="getReferences"
+          type="getReferencesList"
+          @add="handleAdd"
+        />
       </el-col>
 
       <el-col :span="7">
-        <catalog-info-sync-list-card :sync-catalog-list="syncCatalogList.getLinkList" label="获取链接" prop="getLink"
-          type="getLinkList" @add="handleAdd" />
+        <catalog-info-sync-list-card
+          :sync-catalog-list="syncCatalogList.getLinkList"
+          label="获取链接"
+          prop="getLink"
+          type="getLinkList"
+          @add="handleAdd"
+        />
       </el-col>
-
     </el-row>
   </el-card>
 </template>
 
 <script>
-import catalogInfoSyncSelectDialog
-  from '@/views/cms/contentcore/catalogInfoSyncSelectDialog'
-import catalogInfoSyncListCard
-  from '@/views/cms/contentcore/catalogInfoSyncListCard'
-import { getCatalogData } from '@/api/contentcore/catalog'
-import { listSite } from '@/api/contentcore/site'
-export default {
-  name: 'catalogInfoSync',
-  components: {
-    catalogInfoSyncSelectDialog,
-    catalogInfoSyncListCard,
-  },
-  props: {
-    form_info: {
-      type: Object,
-      required: true,
+  import catalogInfoSyncSelectDialog from '@/views/cms/contentcore/catalogInfoSyncSelectDialog'
+  import catalogInfoSyncListCard from '@/views/cms/contentcore/catalogInfoSyncListCard'
+  import { getCatalogData } from '@/api/contentcore/catalog'
+  import { listSite } from '@/api/contentcore/site'
+  export default {
+    name: 'catalogInfoSync',
+    components: {
+      catalogInfoSyncSelectDialog,
+      catalogInfoSyncListCard,
     },
-    cid: {
-      type: String,
-      default: undefined,
-      required: false,
-    },
-    approveName: {
-      type: String,
-      default: undefined,
-      required: false,
-    }
-  },
-  data() {
-    return {
-      catalogId: this.cid,
-      dialogVisible: false,
-      siteList: [],
-      typeEnum: ['submitEntityList', 'submitReferencesList', 'submissionLinkList', 'getReferencesList', 'getLinkList'],
-      syncCatalogList: {
-        submitEntityList: [],
-        submitReferencesList: [],
-        submissionLinkList: [],
-        getReferencesList: [],
-        getLinkList: [],
+    props: {
+      form_info: {
+        type: Object,
+        required: true,
       },
-    }
-  },
-  created() {
-    this.load()
-  },
-  watch: {
-    cid(newVal) {
-      this.catalogId = newVal;
+      cid: {
+        type: String,
+        default: undefined,
+        required: false,
+      },
+      approveName: {
+        type: String,
+        default: undefined,
+        required: false,
+      },
     },
-    catalogId(newVal) {
-      if (newVal && newVal > 0) {
-        this.load()
+    data() {
+      return {
+        catalogId: this.cid,
+        dialogVisible: false,
+        siteList: [],
+        typeEnum: [
+          'submitEntityList',
+          'submitReferencesList',
+          'submissionLinkList',
+          'getReferencesList',
+          'getLinkList',
+        ],
+        syncCatalogList: {
+          submitEntityList: [],
+          submitReferencesList: [],
+          submissionLinkList: [],
+          getReferencesList: [],
+          getLinkList: [],
+        },
       }
     },
-    'approveName': {
-      handler(newVal) {
-        if (newVal != '' || newVal != undefined) {
-          this.radioShow = true
-          if (!this.form_info.approvedItemAuditType) {
-            this.$set(this.form_info, "approvedItemAuditType", '0')
-            this.$set(this.form_info, "unapprovedItemAuditType", '0')
-            this.$set(this.form_info, "syncType", '0')
-          }
-        } else {
-          this.radioShow = false
-          delete this.form_info.approvedItemAuditType
-          delete this.form_info.unapprovedItemAuditType
-          delete this.form_info.syncType
+    created() {
+      this.load()
+    },
+    watch: {
+      cid(newVal) {
+        this.catalogId = newVal
+      },
+      catalogId(newVal) {
+        if (newVal && newVal > 0) {
+          this.load()
         }
       },
-      immediate: true
-    }
-  },
-  methods: {
-    load() {
-      this.syncCatalogList = {
-        submitEntityList: [],
-        submitReferencesList: [],
-        submissionLinkList: [],
-        getReferencesList: [],
-        getLinkList: [],
-      },
-        listSite().then(res => {
-          this.siteList = res.data.rows
-          for (let i in this.typeEnum) {
-            this.setSyncCatalogList(this.typeEnum[i])
+      approveName: {
+        handler(newVal) {
+          if (newVal != '' || newVal != undefined) {
+            this.radioShow = true
+            if (!this.form_info.approvedItemAuditType) {
+              this.$set(this.form_info, 'approvedItemAuditType', '0')
+              this.$set(this.form_info, 'unapprovedItemAuditType', '0')
+              this.$set(this.form_info, 'syncType', '0')
+            }
+          } else {
+            this.radioShow = false
+            delete this.form_info.approvedItemAuditType
+            delete this.form_info.unapprovedItemAuditType
+            delete this.form_info.syncType
           }
         },
-        )
+        immediate: true,
+      },
     },
-    handleClose() {
-      this.form_info.submitEntity = this.syncCatalogList.submitEntityList.map(catalog => catalog.catalogId)
-      this.form_info.submitReferences = this.syncCatalogList.submitReferencesList.map(catalog => catalog.catalogId)
-      this.form_info.submissionLink = this.syncCatalogList.submissionLinkList.map(catalog => catalog.catalogId)
-      this.form_info.getReferences = this.syncCatalogList.getReferencesList.map(catalog => catalog.catalogId)
-      this.form_info.getLink = this.syncCatalogList.getLinkList.map(catalog => catalog.catalogId)
-    },
-    setSyncCatalogList(type) {
-      for (let i in this.form_info[type.slice(0, type.length - 4)]) {
-        getCatalogData(this.form_info[type.slice(0, type.length - 4)][i]).then(res => {
-          let site = this.siteList.find(site => site.siteId === res.data.siteId)
-          this.syncCatalogList[type].push({
-            ...res.data,
-            nameWithSite: site.name + '/' + res.data.name,
+    methods: {
+      load() {
+        ;(this.syncCatalogList = {
+          submitEntityList: [],
+          submitReferencesList: [],
+          submissionLinkList: [],
+          getReferencesList: [],
+          getLinkList: [],
+        }),
+          listSite().then(res => {
+            this.siteList = res.data.rows
+            for (let i in this.typeEnum) {
+              this.setSyncCatalogList(this.typeEnum[i])
+            }
           })
-        })
-      }
-    },
-    handleAdd(type) {
-      let occupiedCatalogList = []
-      for (let key in this.syncCatalogList) {
-        if (key !== type) {
-          occupiedCatalogList.push(...this.syncCatalogList[key])
+      },
+      handleClose() {
+        this.form_info.submitEntity = this.syncCatalogList.submitEntityList.map(catalog => catalog.catalogId)
+        this.form_info.submitReferences = this.syncCatalogList.submitReferencesList.map(catalog => catalog.catalogId)
+        this.form_info.submissionLink = this.syncCatalogList.submissionLinkList.map(catalog => catalog.catalogId)
+        this.form_info.getReferences = this.syncCatalogList.getReferencesList.map(catalog => catalog.catalogId)
+        this.form_info.getLink = this.syncCatalogList.getLinkList.map(catalog => catalog.catalogId)
+      },
+      setSyncCatalogList(type) {
+        for (let i in this.form_info[type.slice(0, type.length - 4)]) {
+          getCatalogData(this.form_info[type.slice(0, type.length - 4)][i]).then(res => {
+            let site = this.siteList.find(site => site.siteId === res.data.siteId)
+            this.syncCatalogList[type].push({
+              ...res.data,
+              nameWithSite: site.name + '/' + res.data.name,
+            })
+          })
         }
-      }
-      let occupiedCatalogIdList = occupiedCatalogList.map(catalog => catalog.catalogId)
-      this.$refs.syncSelectDialog.openDialog(type, {
-        checkedCatalogList: this.syncCatalogList[type],
-        occupiedCatalogIdList,
-        currentCid: this.catalogId
-      })
+      },
+      handleAdd(type) {
+        let occupiedCatalogList = []
+        for (let key in this.syncCatalogList) {
+          if (key !== type) {
+            occupiedCatalogList.push(...this.syncCatalogList[key])
+          }
+        }
+        let occupiedCatalogIdList = occupiedCatalogList.map(catalog => catalog.catalogId)
+        this.$refs.syncSelectDialog.openDialog(type, {
+          checkedCatalogList: this.syncCatalogList[type],
+          occupiedCatalogIdList,
+          currentCid: this.catalogId,
+        })
+      },
     },
-  },
-}
+  }
 </script>

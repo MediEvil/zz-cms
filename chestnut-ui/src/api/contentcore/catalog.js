@@ -20,7 +20,7 @@ export function getContentTypes() {
 export function getCatalogTreeData() {
   return request({
     url: '/cms/catalog/treeData',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -28,7 +28,7 @@ export function getCatalogTreeData() {
 export function getCatalogData(catalogId) {
   return request({
     url: '/cms/catalog/' + catalogId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -37,7 +37,7 @@ export function addCatalog(data) {
   return request({
     url: '/cms/catalog',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -46,7 +46,7 @@ export function updateCatalog(data) {
   return request({
     url: '/cms/catalog',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -54,15 +54,15 @@ export function updateCatalog(data) {
 export function delCatalog(catalogId) {
   return request({
     url: '/cms/catalog/' + catalogId,
-    method: 'delete'
+    method: 'delete',
   })
 }
 
 // 转移栏目
 export function moveCatalog(fromCatalogId, toCatalogId) {
   return request({
-    url: '/cms/catalog/move/' + fromCatalogId + "/" + toCatalogId,
-    method: 'post'
+    url: '/cms/catalog/move/' + fromCatalogId + '/' + toCatalogId,
+    method: 'post',
   })
 }
 
@@ -71,7 +71,7 @@ export function publishCatalog(data) {
   return request({
     url: '/cms/catalog/publish',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -80,7 +80,7 @@ export function getCatalogExtends(params) {
   return request({
     url: '/cms/catalog/extends',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -89,7 +89,7 @@ export function saveCatalogExtends(catalogId, data) {
   return request({
     url: '/cms/catalog/extends/' + catalogId,
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -98,7 +98,7 @@ export function applyConfigPropsToChildren(data) {
   return request({
     url: '/cms/catalog/apply_children/config_props',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -107,7 +107,7 @@ export function applyPublishPipeToChildren(data) {
   return request({
     url: '/cms/catalog/apply_children/publish_pipe',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -116,22 +116,22 @@ export function changeVisible(catlaogId, visible) {
   return request({
     url: '/cms/catalog/visible',
     method: 'put',
-    data: { catalogId: catlaogId, visible: visible }
+    data: { catalogId: catlaogId, visible: visible },
   })
 }
 export function sortCatalog(data) {
   return request({
     url: '/cms/catalog/sort',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
 // 查询树结构
 export function getTreeData(data) {
   return request({
-      url: '/cms/catalog/getTreeDataBySiteId',
-      method: 'get',
-      params: data
+    url: '/cms/catalog/getTreeDataBySiteId',
+    method: 'get',
+    params: data,
   })
 }

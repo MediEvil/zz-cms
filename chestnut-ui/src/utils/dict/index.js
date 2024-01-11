@@ -1,7 +1,7 @@
 import Dict from './Dict'
 import { mergeOptions } from './DictOptions'
 
-export default function(Vue, options) {
+export default function (Vue, options) {
   mergeOptions(options)
   Vue.mixin({
     data() {
@@ -11,7 +11,7 @@ export default function(Vue, options) {
       const dict = new Dict()
       dict.owner = this
       return {
-        dict
+        dict,
       }
     },
     created() {

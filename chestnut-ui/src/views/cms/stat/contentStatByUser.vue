@@ -2,13 +2,9 @@
   <div class="app-container">
     <el-row :gutter="10" class="mb12">
       <el-col :span="1.5">
-        <el-button
-          type="info"
-          plain
-          icon="el-icon-sort"
-          size="small"
-          @click="getList"
-        >{{ $t('Common.Refresh') }}</el-button>
+        <el-button type="info" plain icon="el-icon-sort" size="small" @click="getList">{{
+          $t('Common.Refresh')
+        }}</el-button>
       </el-col>
     </el-row>
     <el-table v-loading="loading" :data="dataList">
@@ -23,27 +19,27 @@
 </template>
 
 <script>
-import { getContentStatByUser } from "@/api/stat/content";
+  import { getContentStatByUser } from '@/api/stat/content'
 
-export default {
-  name: "ContentStatByUser",
-  data() {
-    return {
-      loading: true,
-      dataList: [],
-    };
-  },
-  created() {
-    this.getList();
-  },
-  methods: {
-    getList() {
-      this.loading = true;
-      getContentStatByUser().then(response => {
-        this.dataList = response.data;
-        this.loading = false;
-      });
-    }
+  export default {
+    name: 'ContentStatByUser',
+    data() {
+      return {
+        loading: true,
+        dataList: [],
+      }
+    },
+    created() {
+      this.getList()
+    },
+    methods: {
+      getList() {
+        this.loading = true
+        getContentStatByUser().then(response => {
+          this.dataList = response.data
+          this.loading = false
+        })
+      },
+    },
   }
-};
 </script>

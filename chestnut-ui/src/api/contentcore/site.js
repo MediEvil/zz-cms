@@ -5,14 +5,14 @@ export function listSite(query) {
   return request({
     url: '/cms/site/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
 export function getSiteOptions() {
   return request({
     url: '/cms/site/options',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -20,7 +20,7 @@ export function getSiteOptions() {
 export function getCurrentSite() {
   return request({
     url: '/cms/site/getCurrentSite',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -28,7 +28,7 @@ export function getCurrentSite() {
 export function setCurrentSite(siteId) {
   return request({
     url: '/cms/site/setCurrentSite/' + siteId,
-    method: 'post'
+    method: 'post',
   })
 }
 
@@ -36,7 +36,7 @@ export function setCurrentSite(siteId) {
 export function getSite(siteId) {
   return request({
     url: '/cms/site/' + siteId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -45,7 +45,7 @@ export function addSite(data) {
   return request({
     url: '/cms/site',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -54,7 +54,7 @@ export function updateSite(data) {
   return request({
     url: '/cms/site',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -62,7 +62,7 @@ export function updateSite(data) {
 export function delSite(siteId) {
   return request({
     url: '/cms/site/' + siteId,
-    method: 'delete'
+    method: 'delete',
   })
 }
 
@@ -71,7 +71,7 @@ export function publishSite(data) {
   return request({
     url: '/cms/site/publish',
     method: 'post',
-    data: data // { siteId:long, publishIndex:boolean, contentStatus:int }
+    data: data, // { siteId:long, publishIndex:boolean, contentStatus:int }
   })
 }
 
@@ -80,7 +80,7 @@ export function exportSiteTheme(data) {
   return request({
     url: '/cms/site/exportTheme',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -88,7 +88,7 @@ export function exportSiteTheme(data) {
 export function rebuildIndex() {
   return request({
     url: '/cms/site/rebuild_indexes',
-    method: 'post'
+    method: 'post',
   })
 }
 
@@ -97,7 +97,7 @@ export function getSiteExtends(params) {
   return request({
     url: '/cms/site/extends',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -106,7 +106,7 @@ export function saveSiteExtends(siteId, data) {
   return request({
     url: '/cms/site/extends/' + siteId,
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -115,7 +115,7 @@ export function getSitePropertyList(params) {
   return request({
     url: '/cms/site/prop/list',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -124,7 +124,7 @@ export function addSiteProperty(data) {
   return request({
     url: '/cms/site/prop',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -133,7 +133,7 @@ export function saveSiteProperty(data) {
   return request({
     url: '/cms/site/prop',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -142,7 +142,7 @@ export function deleteSiteProperty(data) {
   return request({
     url: '/cms/site/prop',
     method: 'delete',
-    data: data
+    data: data,
   })
 }
 
@@ -151,7 +151,7 @@ export function getDefaultTemplates(params) {
   return request({
     url: '/cms/site/default_template',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -160,7 +160,7 @@ export function saveDefaultTemplates(data) {
   return request({
     url: '/cms/site/default_template',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -169,7 +169,7 @@ export function applyDefaultTemplate(data) {
   return request({
     url: '/cms/site/apply_default_template',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -178,7 +178,7 @@ export function uploadWatermarker(siteId, data) {
   return request({
     url: '/cms/site/upload_watermarker/' + siteId,
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -186,6 +186,6 @@ export function uploadWatermarker(siteId, data) {
 export function getDynamicPageTypes() {
   return request({
     url: '/cms/dynamicPageTypes',
-    method: 'get'
+    method: 'get',
   })
 }

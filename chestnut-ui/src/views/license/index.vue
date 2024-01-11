@@ -2,23 +2,14 @@
   <div class="app-container">
     <el-row :gutter="10" class="mb12">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="small"
-          @click="handleAdd"
-        >{{ $t('Common.Add') }}</el-button>
+        <el-button type="primary" plain icon="el-icon-plus" size="small" @click="handleAdd">{{
+          $t('Common.Add')
+        }}</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="small"
-          :disabled="multiple"
-          @click="handleDelete"
-        >{{ $t('Common.Delete') }}</el-button>
+        <el-button type="danger" plain icon="el-icon-delete" size="small" :disabled="multiple" @click="handleDelete">{{
+          $t('Common.Delete')
+        }}</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -57,18 +48,15 @@
       </el-table-column>
       <el-table-column :label="$t('Common.Operation')" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
-          <el-button
-            size="small"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-          >{{ $t('Common.Delete') }}</el-button>
+          <el-button size="small" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)">{{
+            $t('Common.Delete')
+          }}</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <pagination
-      v-show="total>0"
+      v-show="total > 0"
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
@@ -101,7 +89,8 @@
             :active-text="$t('Common.Yes')"
             :inactive-text="$t('Common.No')"
             active-value="Y"
-            inactive-value="N">
+            inactive-value="N"
+          >
           </el-switch>
         </el-form-item>
         <el-form-item label="授权IP" prop="ipAddress">
@@ -113,7 +102,8 @@
             :active-text="$t('Common.Yes')"
             :inactive-text="$t('Common.No')"
             active-value="Y"
-            inactive-value="N">
+            inactive-value="N"
+          >
           </el-switch>
         </el-form-item>
         <el-form-item label="授权MAC" prop="macAddress">
@@ -125,7 +115,8 @@
             :active-text="$t('Common.Yes')"
             :inactive-text="$t('Common.No')"
             active-value="Y"
-            inactive-value="N">
+            inactive-value="N"
+          >
           </el-switch>
         </el-form-item>
         <el-form-item label="授权CPU序列号" prop="cpuSerial">
@@ -137,7 +128,8 @@
             :active-text="$t('Common.Yes')"
             :inactive-text="$t('Common.No')"
             active-value="Y"
-            inactive-value="N">
+            inactive-value="N"
+          >
           </el-switch>
         </el-form-item>
         <el-form-item label="授权主板序列号" prop="mainBoardSerial">
@@ -153,95 +145,101 @@
 </template>
 
 <script>
-import { listLicenses, addLicense, delLicense } from "@/api/license/license";
+  import { listLicenses, addLicense, delLicense } from '@/api/license/license'
 
-export default {
-  name: "License",
-  dicts: [ 'YesOrNo' ],
-  data() {
-    return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      licenseList: [],
-      title: "",
-      open: false,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        description: undefined
-      },
-      form: {},
-      rules: {
+  export default {
+    name: 'License',
+    dicts: ['YesOrNo'],
+    data() {
+      return {
+        loading: true,
+        ids: [],
+        single: true,
+        multiple: true,
+        showSearch: true,
+        total: 0,
+        licenseList: [],
+        title: '',
+        open: false,
+        queryParams: {
+          pageNum: 1,
+          pageSize: 10,
+          description: undefined,
+        },
+        form: {},
+        rules: {},
       }
-    };
-  },
-  created() {
-    this.getList();
-  },
-  methods: {
-    getList() {
-      this.loading = true;
-      listLicenses(this.queryParams).then(response => {
-          this.licenseList = response.data.rows;
-          this.total = parseInt(response.data.total);
-          this.loading = false;
-        }
-      );
     },
-    cancel() {
-      this.open = false;
-      this.reset();
+    created() {
+      this.getList()
     },
-    reset() {
-      this.resetForm("form");
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
-    },
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
-    },
-    handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = "添加License授权";
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.configId)
-      this.single = selection.length!=1
-      this.multiple = !selection.length
-    },
-    submitForm: function() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          addLicense(this.form).then(response => {
-            this.$modal.msgSuccess(this.$t("Common.AddSuccess"));
-            this.open = false;
-            this.getList();
-          });
-        }
-      });
-    },
-    handleDelete(row) {
-      const licenseIds = row.licenseId ? [ row.licenseId ] : this.ids;
-      this.$modal.confirm(this.$t('Common.ConfirmDelete')).then(function() {
-          return delLicense(licenseIds);
-        }).then(() => {
-          this.getList();
-          this.$modal.msgSuccess(this.$t("Common.DeleteSuccess"));
-        }).catch(() => {});
-    },
-    handleDownloadLicense() {
-      this.download('license/export', {
-        ...this.queryParams
-      }, `license.lic`)
+    methods: {
+      getList() {
+        this.loading = true
+        listLicenses(this.queryParams).then(response => {
+          this.licenseList = response.data.rows
+          this.total = parseInt(response.data.total)
+          this.loading = false
+        })
+      },
+      cancel() {
+        this.open = false
+        this.reset()
+      },
+      reset() {
+        this.resetForm('form')
+      },
+      handleQuery() {
+        this.queryParams.pageNum = 1
+        this.getList()
+      },
+      resetQuery() {
+        this.resetForm('queryForm')
+        this.handleQuery()
+      },
+      handleAdd() {
+        this.reset()
+        this.open = true
+        this.title = '添加License授权'
+      },
+      handleSelectionChange(selection) {
+        this.ids = selection.map(item => item.configId)
+        this.single = selection.length != 1
+        this.multiple = !selection.length
+      },
+      submitForm: function () {
+        this.$refs['form'].validate(valid => {
+          if (valid) {
+            addLicense(this.form).then(response => {
+              this.$modal.msgSuccess(this.$t('Common.AddSuccess'))
+              this.open = false
+              this.getList()
+            })
+          }
+        })
+      },
+      handleDelete(row) {
+        const licenseIds = row.licenseId ? [row.licenseId] : this.ids
+        this.$modal
+          .confirm(this.$t('Common.ConfirmDelete'))
+          .then(function () {
+            return delLicense(licenseIds)
+          })
+          .then(() => {
+            this.getList()
+            this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'))
+          })
+          .catch(() => {})
+      },
+      handleDownloadLicense() {
+        this.download(
+          'license/export',
+          {
+            ...this.queryParams,
+          },
+          `license.lic`,
+        )
+      },
     },
   }
-};
 </script>

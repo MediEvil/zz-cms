@@ -1,6 +1,6 @@
 {
   "name": "ZZCMS",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "ZZCMS[中昭内容管理系统]",
   "author": "",
   "license": "Apache-2.0",
@@ -80,6 +80,7 @@
     "eslint": "7.15.0",
     "eslint-plugin-vue": "7.2.0",
     "lint-staged": "10.5.3",
+    "prettier": "^2.8.8",
     "runjs": "4.4.2",
     "sass": "1.32.13",
     "sass-loader": "10.1.1",

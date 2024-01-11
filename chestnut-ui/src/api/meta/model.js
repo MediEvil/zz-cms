@@ -4,7 +4,7 @@ import request from '@/utils/request'
 export function getControlOptions() {
   return request({
     url: '/xmodel/controls',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -14,8 +14,8 @@ export function listModelDataTables(type) {
     url: '/xmodel/tables',
     method: 'get',
     params: {
-      type: type
-    }
+      type: type,
+    },
   })
 }
 
@@ -24,7 +24,7 @@ export function listModelTableFields(params) {
   return request({
     url: '/xmodel/tableFields',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -33,14 +33,14 @@ export function listModel(query) {
   return request({
     url: '/xmodel',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
 export function getModel(modelId) {
   return request({
     url: '/xmodel/' + modelId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -49,7 +49,7 @@ export function listTableFields(params) {
   return request({
     url: '/xmodel/tableFields',
     method: 'get',
-    params: params
+    params: params,
   })
 }
 
@@ -58,7 +58,7 @@ export function addModel(data) {
   return request({
     url: '/xmodel',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -67,7 +67,7 @@ export function editModel(data) {
   return request({
     url: '/xmodel',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -76,7 +76,7 @@ export function deleteModel(data) {
   return request({
     url: '/xmodel',
     method: 'delete',
-    data: data
+    data: data,
   })
 }
 
@@ -85,7 +85,7 @@ export function listModelField(query) {
   return request({
     url: '/xmodel/field/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -95,8 +95,8 @@ export function listModelAllField(modelId, ignoreFixedField = false) {
     method: 'get',
     params: {
       modelId: modelId,
-      ignoreFixedField: ignoreFixedField
-    }
+      ignoreFixedField: ignoreFixedField,
+    },
   })
 }
 
@@ -105,7 +105,7 @@ export function addModelField(data) {
   return request({
     url: '/xmodel/field',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -114,7 +114,7 @@ export function editModelField(data) {
   return request({
     url: '/xmodel/field',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -123,6 +123,6 @@ export function deleteModelField(data) {
   return request({
     url: '/xmodel/field',
     method: 'delete',
-    data: data
+    data: data,
   })
 }

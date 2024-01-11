@@ -2,23 +2,24 @@
   <div class="quill-editor">
     <slot name="toolbar"></slot>
     <div ref="editor"></div>
-    
+
     <!-- 素材选择组件 -->
-    <cms-resource-dialog 
+    <cms-resource-dialog
       :open.sync="openResourceDialog"
       rtype="image"
       :upload-limit="uploadLimit"
-      @ok="handleResourceDialogOk">
+      @ok="handleResourceDialogOk"
+    >
     </cms-resource-dialog>
   </div>
 </template>
 
 <script>
-  import CMSResourceDialog from "@/views/cms/contentcore/resourceDialog";
+  import CMSResourceDialog from '@/views/cms/contentcore/resourceDialog'
   import _Quill from 'quill'
-  import "quill/dist/quill.core.css";
-  import "quill/dist/quill.snow.css";
-  import "quill/dist/quill.bubble.css";
+  import 'quill/dist/quill.core.css'
+  import 'quill/dist/quill.snow.css'
+  import 'quill/dist/quill.bubble.css'
   import defaultOptions from './options'
   const Quill = window.Quill || _Quill
 
@@ -43,45 +44,45 @@
         return to
       },
       writable: true,
-      configurable: true
+      configurable: true,
     })
   }
 
-  let BlockEmbed = _Quill.imports['blots/embed'];
+  let BlockEmbed = _Quill.imports['blots/embed']
   class ImageBlot extends BlockEmbed {
-      static create(value) {
-          let node = super.create();
-          node.setAttribute('src', value.src);
-          if (value.iurl) {
-            node.setAttribute('iurl', value.iurl);
-          }
-          if (value.alt) {
-            node.setAttribute('alt', value.alt);
-          }
-          if (value.width) {
-            node.setAttribute('width', value.width);
-          }
-          return node;
+    static create(value) {
+      let node = super.create()
+      node.setAttribute('src', value.src)
+      if (value.iurl) {
+        node.setAttribute('iurl', value.iurl)
       }
+      if (value.alt) {
+        node.setAttribute('alt', value.alt)
+      }
+      if (value.width) {
+        node.setAttribute('width', value.width)
+      }
+      return node
+    }
 
-      static value(node) {
-          return {
-              src: node.getAttribute('src'),
-              iurl: node.getAttribute('iurl'),
-              alt: node.getAttribute('alt'),
-              width: node.getAttribute('width'),
-          }
+    static value(node) {
+      return {
+        src: node.getAttribute('src'),
+        iurl: node.getAttribute('iurl'),
+        alt: node.getAttribute('alt'),
+        width: node.getAttribute('width'),
       }
+    }
   }
-  ImageBlot.blotName = 'image';
-  ImageBlot.tagName = 'img';
-  _Quill.register(ImageBlot);
+  ImageBlot.blotName = 'image'
+  ImageBlot.tagName = 'img'
+  _Quill.register(ImageBlot)
 
   // export
   export default {
     name: 'cms-quill-editor',
     components: {
-      'cms-resource-dialog': CMSResourceDialog
+      'cms-resource-dialog': CMSResourceDialog,
     },
     data() {
       return {
@@ -89,7 +90,7 @@
         _content: '',
         defaultOptions,
         openResourceDialog: false,
-        uploadLimit: 10
+        uploadLimit: 10,
       }
     },
     props: {
@@ -97,18 +98,18 @@
       value: String,
       disabled: {
         type: Boolean,
-        default: false
+        default: false,
       },
       options: {
         type: Object,
         required: false,
-        default: () => ({})
+        default: () => ({}),
       },
       globalOptions: {
         type: Object,
         required: false,
-        default: () => ({})
-      }
+        default: () => ({}),
+      },
     },
     mounted() {
       this.initialize()
@@ -121,13 +122,12 @@
       // Init Quill instance
       initialize() {
         if (this.$el) {
-
           // Options
           this._options = Object.assign({}, this.defaultOptions, this.globalOptions, this.options)
 
           // Instance
           this.quill = new Quill(this.$refs.editor, this._options)
-          
+
           this.quill.enable(false)
 
           // Set editor content
@@ -139,16 +139,16 @@
           if (!this.disabled) {
             this.quill.enable(true)
           }
-          
-          this.quill.getModule("toolbar").addHandler("image", (value) => {
-            this.uploadType = "image";
+
+          this.quill.getModule('toolbar').addHandler('image', value => {
+            this.uploadType = 'image'
             if (value) {
-              this.openResourceDialog = true;
-              this.currentSelection = this.quill.getSelection();
+              this.openResourceDialog = true
+              this.currentSelection = this.quill.getSelection()
             } else {
-              this.quill.format("image", false);
+              this.quill.format('image', false)
             }
-          });
+          })
 
           // Mark model as touched if editor lost focus
           this.quill.on('selection-change', range => {
@@ -177,27 +177,27 @@
       handleResourceDialogOk(results) {
         if (results && results.length > 0) {
           for (let i = 0; i < results.length; i++) {
-            let r = results[i];
+            let r = results[i]
             // 获取光标所在位置
-            let length = this.currentSelection.index;
+            let length = this.currentSelection.index
             // 插入图片  res.url为服务器返回的图片地址
             if (r.net) {
-              this.quill.insertEmbed(length, "image", { 
+              this.quill.insertEmbed(length, 'image', {
                 src: r.src,
-                width: 600
-              });
+                width: 600,
+              })
             } else {
-              this.quill.insertEmbed(length, "image", { 
+              this.quill.insertEmbed(length, 'image', {
                 src: r.src,
                 iurl: r.path,
                 alt: r.name,
-                width: 600
-              });
+                width: 600,
+              })
             }
-            this.quill.setSelection(length + 1);
+            this.quill.setSelection(length + 1)
           }
         }
-      }
+      },
     },
     watch: {
       // Watch content change
@@ -206,7 +206,7 @@
           if (newVal && newVal !== this._content) {
             this._content = newVal
             this.quill.pasteHTML(newVal)
-          } else if(!newVal) {
+          } else if (!newVal) {
             this.quill.setText('')
           }
         }
@@ -217,7 +217,7 @@
           if (newVal && newVal !== this._content) {
             this._content = newVal
             this.quill.pasteHTML(newVal)
-          } else if(!newVal) {
+          } else if (!newVal) {
             this.quill.setText('')
           }
         }
@@ -227,13 +227,14 @@
         if (this.quill) {
           this.quill.enable(!newVal)
         }
-      }
-    }
+      },
+    },
   }
 </script>
 <style>
-.quill-editor, .ql-toolbar {
-  white-space: pre-wrap !important;
-  line-height: normal !important;
-}
+  .quill-editor,
+  .ql-toolbar {
+    white-space: pre-wrap !important;
+    line-height: normal !important;
+  }
 </style>

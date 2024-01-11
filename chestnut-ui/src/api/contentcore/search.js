@@ -5,7 +5,7 @@ export function getContentIndexList(query) {
   return request({
     url: '/cms/search/contents',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -14,7 +14,7 @@ export function deleteContentIndex(contentIds) {
   return request({
     url: '/cms/search/contents',
     method: 'delete',
-    data: contentIds
+    data: contentIds,
   })
 }
 
@@ -22,13 +22,13 @@ export function deleteContentIndex(contentIds) {
 export function getContentIndexDetail() {
   return request({
     url: '/cms/search/content/' + contentId,
-    method: 'get'
+    method: 'get',
   })
 }
 
 export function rebuildIndex() {
   return request({
     url: '/cms/search/rebuild',
-    method: 'post'
+    method: 'post',
   })
 }

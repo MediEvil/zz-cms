@@ -9,7 +9,7 @@ export default {
       if (this.device === 'mobile' && this.sidebar.opened) {
         store.dispatch('app/closeSideBar', { withoutAnimation: false })
       }
-    }
+    },
   },
   beforeMount() {
     window.addEventListener('resize', this.$_resizeHandler)
@@ -35,11 +35,10 @@ export default {
       // if (!document.hidden) {
       //   const isMobile = this.$_isMobile()
       //   store.dispatch('app/toggleDevice', isMobile ? 'mobile' : 'desktop')
-
       //   if (isMobile) {
       //     store.dispatch('app/closeSideBar', { withoutAnimation: true })
       //   }
       // }
-    }
-  }
+    },
+  },
 }

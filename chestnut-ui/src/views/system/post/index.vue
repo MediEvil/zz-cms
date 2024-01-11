@@ -9,7 +9,8 @@
           size="small"
           @click="handleAdd"
           v-hasPermi="['system:post:add']"
-        >{{ $t('Common.Add') }}</el-button>
+          >{{ $t('Common.Add') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -20,7 +21,8 @@
           :disabled="single"
           @click="handleUpdate"
           v-hasPermi="['system:post:edit']"
-        >{{ $t('Common.Edit') }}</el-button>
+          >{{ $t('Common.Edit') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -31,7 +33,8 @@
           :disabled="multiple"
           @click="handleDelete"
           v-hasPermi="['system:post:remove']"
-        >{{ $t('Common.Delete') }}</el-button>
+          >{{ $t('Common.Delete') }}</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -41,7 +44,8 @@
           size="small"
           @click="handleExport"
           v-hasPermi="['system:post:export']"
-        >{{ $t('Common.Export') }}</el-button>
+          >{{ $t('Common.Export') }}</el-button
+        >
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -90,7 +94,7 @@
       <el-table-column :label="$t('System.Post.PostSort')" align="center" prop="postSort" />
       <el-table-column :label="$t('System.Post.Status')" align="center" prop="status">
         <template slot-scope="scope">
-          <dict-tag :options="dict.type.EnableOrDisable" :value="scope.row.status"/>
+          <dict-tag :options="dict.type.EnableOrDisable" :value="scope.row.status" />
         </template>
       </el-table-column>
       <el-table-column :label="$t('Common.CreateTime')" align="center" prop="createTime" width="180">
@@ -106,20 +110,22 @@
             icon="el-icon-edit"
             @click="handleUpdate(scope.row)"
             v-hasPermi="['system:post:edit']"
-          >{{ $t('Common.Edit') }}</el-button>
+            >{{ $t('Common.Edit') }}</el-button
+          >
           <el-button
             size="small"
             type="text"
             icon="el-icon-delete"
             @click="handleDelete(scope.row)"
             v-hasPermi="['system:post:remove']"
-          >{{ $t('Common.Delete') }}</el-button>
+            >{{ $t('Common.Delete') }}</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
 
     <pagination
-      v-show="total>0"
+      v-show="total > 0"
       :total="total"
       :page.sync="queryParams.pageNum"
       :limit.sync="queryParams.pageSize"
@@ -140,11 +146,9 @@
         </el-form-item>
         <el-form-item :label="$t('System.Post.Status')" prop="status">
           <el-radio-group v-model="form.status">
-            <el-radio
-              v-for="dict in dict.type.EnableOrDisable"
-              :key="dict.value"
-              :label="dict.value"
-            >{{dict.label}}</el-radio>
+            <el-radio v-for="dict in dict.type.EnableOrDisable" :key="dict.value" :label="dict.value">{{
+              dict.label
+            }}</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item :label="$t('Common.Remark')" prop="remark">
@@ -160,153 +164,155 @@
 </template>
 
 <script>
-import { listPost, getPost, delPost, addPost, updatePost } from "@/api/system/post";
+  import { listPost, getPost, delPost, addPost, updatePost } from '@/api/system/post'
 
-export default {
-  name: "Post",
-  dicts: ['EnableOrDisable'],
-  data() {
-    return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 岗位表格数据
-      postList: [],
-      // 弹出层标题
-      title: "",
-      // 是否显示弹出层
-      open: false,
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        postCode: undefined,
-        postName: undefined,
-        status: undefined
-      },
-      // 表单参数
-      form: {},
-      // 表单校验
-      rules: {
-        postName: [
-          { required: true, message: this.$t('System.Post.RuleTips.PostName'), trigger: "blur" }
-        ],
-        postCode: [
-          { required: true, message: this.$t('System.Post.RuleTips.PostCode'), trigger: "blur" }
-        ],
-        postSort: [
-          { required: true, message: this.$t('System.Post.RuleTips.PostSort'), trigger: "blur" }
-        ]
+  export default {
+    name: 'Post',
+    dicts: ['EnableOrDisable'],
+    data() {
+      return {
+        // 遮罩层
+        loading: true,
+        // 选中数组
+        ids: [],
+        // 非单个禁用
+        single: true,
+        // 非多个禁用
+        multiple: true,
+        // 显示搜索条件
+        showSearch: true,
+        // 总条数
+        total: 0,
+        // 岗位表格数据
+        postList: [],
+        // 弹出层标题
+        title: '',
+        // 是否显示弹出层
+        open: false,
+        // 查询参数
+        queryParams: {
+          pageNum: 1,
+          pageSize: 10,
+          postCode: undefined,
+          postName: undefined,
+          status: undefined,
+        },
+        // 表单参数
+        form: {},
+        // 表单校验
+        rules: {
+          postName: [{ required: true, message: this.$t('System.Post.RuleTips.PostName'), trigger: 'blur' }],
+          postCode: [{ required: true, message: this.$t('System.Post.RuleTips.PostCode'), trigger: 'blur' }],
+          postSort: [{ required: true, message: this.$t('System.Post.RuleTips.PostSort'), trigger: 'blur' }],
+        },
       }
-    };
-  },
-  created() {
-    this.getList();
-  },
-  methods: {
-    /** 查询岗位列表 */
-    getList() {
-      this.loading = true;
-      listPost(this.queryParams).then(response => {
-        this.postList = response.data.rows;
-        this.total = parseInt(response.data.total);
-        this.loading = false;
-      });
     },
-    // 取消按钮
-    cancel() {
-      this.open = false;
-      this.reset();
+    created() {
+      this.getList()
     },
-    // 表单重置
-    reset() {
-      this.form = {
-        postId: undefined,
-        postCode: undefined,
-        postName: undefined,
-        postSort: 0,
-        status: "0",
-        remark: undefined
-      };
-      this.resetForm("form");
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.postId)
-      this.single = selection.length!=1
-      this.multiple = !selection.length
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset();
-      this.open = true;
-      this.title = this.$t('System.Post.Dialog.Add');
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset();
-      const postId = row.postId || this.ids
-      getPost(postId).then(response => {
-        this.form = response.data;
-        this.open = true;
-        this.title = this.$t('System.Post.Dialog.Edit');
-      });
-    },
-    /** 提交按钮 */
-    submitForm: function() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.postId != undefined) {
-            updatePost(this.form).then(response => {
-              this.$modal.msgSuccess(this.$t('Common.Success'));
-              this.open = false;
-              this.getList();
-            });
-          } else {
-            addPost(this.form).then(response => {
-              this.$modal.msgSuccess(this.$t('Common.Success'));
-              this.open = false;
-              this.getList();
-            });
-          }
+    methods: {
+      /** 查询岗位列表 */
+      getList() {
+        this.loading = true
+        listPost(this.queryParams).then(response => {
+          this.postList = response.data.rows
+          this.total = parseInt(response.data.total)
+          this.loading = false
+        })
+      },
+      // 取消按钮
+      cancel() {
+        this.open = false
+        this.reset()
+      },
+      // 表单重置
+      reset() {
+        this.form = {
+          postId: undefined,
+          postCode: undefined,
+          postName: undefined,
+          postSort: 0,
+          status: '0',
+          remark: undefined,
         }
-      });
+        this.resetForm('form')
+      },
+      /** 搜索按钮操作 */
+      handleQuery() {
+        this.queryParams.pageNum = 1
+        this.getList()
+      },
+      /** 重置按钮操作 */
+      resetQuery() {
+        this.resetForm('queryForm')
+        this.handleQuery()
+      },
+      // 多选框选中数据
+      handleSelectionChange(selection) {
+        this.ids = selection.map(item => item.postId)
+        this.single = selection.length != 1
+        this.multiple = !selection.length
+      },
+      /** 新增按钮操作 */
+      handleAdd() {
+        this.reset()
+        this.open = true
+        this.title = this.$t('System.Post.Dialog.Add')
+      },
+      /** 修改按钮操作 */
+      handleUpdate(row) {
+        this.reset()
+        const postId = row.postId || this.ids
+        getPost(postId).then(response => {
+          this.form = response.data
+          this.open = true
+          this.title = this.$t('System.Post.Dialog.Edit')
+        })
+      },
+      /** 提交按钮 */
+      submitForm: function () {
+        this.$refs['form'].validate(valid => {
+          if (valid) {
+            if (this.form.postId != undefined) {
+              updatePost(this.form).then(response => {
+                this.$modal.msgSuccess(this.$t('Common.Success'))
+                this.open = false
+                this.getList()
+              })
+            } else {
+              addPost(this.form).then(response => {
+                this.$modal.msgSuccess(this.$t('Common.Success'))
+                this.open = false
+                this.getList()
+              })
+            }
+          }
+        })
+      },
+      /** 删除按钮操作 */
+      handleDelete(row) {
+        const postIds = row.postId ? [row.postId] : this.ids
+        this.$modal
+          .confirm(this.$t('System.Post.ConfirmDelete', [postIds]))
+          .then(function () {
+            return delPost(postIds)
+          })
+          .then(() => {
+            this.getList()
+            this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'))
+          })
+          .catch(() => {})
+      },
+      /** 导出按钮操作 */
+      handleExport() {
+        this.download(
+          'system/post/export',
+          {
+            ...this.queryParams,
+          },
+          `post_${new Date().getTime()}.xlsx`,
+        )
+      },
     },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const postIds = row.postId ? [ row.postId ] : this.ids;
-      this.$modal.confirm(this.$t('System.Post.ConfirmDelete', [ postIds ])).then(function() {
-        return delPost(postIds);
-      }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'));
-      }).catch(() => {});
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download('system/post/export', {
-        ...this.queryParams
-      }, `post_${new Date().getTime()}.xlsx`)
-    }
   }
-};
 </script>

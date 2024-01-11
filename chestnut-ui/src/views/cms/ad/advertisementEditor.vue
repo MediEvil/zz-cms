@@ -2,27 +2,22 @@
   <div class="app-container adv-editor-container" v-loading="loading">
     <el-container>
       <el-header height="40px">
-        <el-button 
-          plain
-          type="info"
-          icon="el-icon-back"
-          size="mini"
-          @click="handleGoBack">{{ $t('CMS.Adv.GoBack') }}</el-button>
-        <el-button 
+        <el-button plain type="info" icon="el-icon-back" size="mini" @click="handleGoBack">{{
+          $t('CMS.Adv.GoBack')
+        }}</el-button>
+        <el-button
           plain
           type="success"
           icon="el-icon-edit"
           size="mini"
-          v-hasPermi="[ $p('PageWidget:Edit:{0}', [ adSpaceId ]) ]"
-          @click="handleSave">{{ $t("Common.Save") }}</el-button>
+          v-hasPermi="[$p('PageWidget:Edit:{0}', [adSpaceId])]"
+          @click="handleSave"
+          >{{ $t('Common.Save') }}</el-button
+        >
       </el-header>
-      <el-form 
-        ref="form"
-        :model="form"
-        :rules="rules"
-        label-width="110px">
+      <el-form ref="form" :model="form" :rules="rules" label-width="110px">
         <el-container>
-          <el-aside style="width:500px;">
+          <el-aside style="width: 500px">
             <el-card shadow="never">
               <div slot="header" class="clearfix">
                 <span>{{ $t('CMS.Adv.Basic') }}</span>
@@ -32,12 +27,7 @@
               </el-form-item>
               <el-form-item :label="$t('CMS.Adv.Type')" prop="type">
                 <el-select v-model="form.type">
-                  <el-option
-                    v-for="t in adTypes"
-                    :key="t.id"
-                    :label="t.name"
-                    :value="t.id"
-                  />
+                  <el-option v-for="t in adTypes" :key="t.id" :label="t.name" :value="t.id" />
                 </el-select>
               </el-form-item>
               <el-form-item :label="$t('CMS.Adv.Weight')" prop="weight">
@@ -59,14 +49,15 @@
               <div slot="header" class="clearfix; line-height: 32px; font-size: 16px;">
                 <span>{{ $t('CMS.Adv.AdMaterials') }}</span>
               </div>
-              <el-form-item label=""
-                v-if="form.type==='image'"
-                prop="resourcePath">
-                <cms-logo-view v-model="form.resourcePath" :src="form.resourceSrc" :width="218" :height="150"></cms-logo-view>
+              <el-form-item label="" v-if="form.type === 'image'" prop="resourcePath">
+                <cms-logo-view
+                  v-model="form.resourcePath"
+                  :src="form.resourceSrc"
+                  :width="218"
+                  :height="150"
+                ></cms-logo-view>
               </el-form-item>
-              <el-form-item
-                :label="$t('CMS.Adv.RedirectUrl')"
-                prop="redirectUrl">
+              <el-form-item :label="$t('CMS.Adv.RedirectUrl')" prop="redirectUrl">
                 <el-input v-model="form.redirectUrl" placeholder="http(s)://" />
               </el-form-item>
             </el-card>
@@ -77,107 +68,107 @@
   </div>
 </template>
 <script>
-import { listAdvertisementTypes, getAdvertisement, addAdvertisement, editAdvertisement } from "@/api/advertisement/advertisement";
-import CMSLogoView from '@/views/cms/components/LogoView';
+  import {
+    listAdvertisementTypes,
+    getAdvertisement,
+    addAdvertisement,
+    editAdvertisement,
+  } from '@/api/advertisement/advertisement'
+  import CMSLogoView from '@/views/cms/components/LogoView'
 
-export default {
-  name: "CMSAdvertisement",
-  components: {
-    'cms-logo-view': CMSLogoView
-  },
-  data () {
-    return {
-      loading: false,
-      advertisementId: this.$route.query.id,
-      adSpaceId: this.$route.query.adSpaceId,
-      adTypes: [],
-      form: {
-        weight: 100
-      },
-      rules: {
-        type: [
-          { required: true, message: this.$t('CMS.Adv.RuleTips.Type'), trigger: "blur" }
-        ],
-        name: [
-          { required: true, message: this.$t('CMS.Adv.RuleTips.Name'), trigger: "blur" }
-        ],
-        weight: [
-          { required: true, message: this.$t('CMS.Adv.RuleTips.Weight'), trigger: "blur" },
-        ],
-        onlineDate: [
-          { required: true, message: this.$t('CMS.Adv.RuleTips.OnlineDate'), trigger: "blur" }
-        ],
-        offlineDate: [
-          { required: true, message: this.$t('CMS.Adv.RuleTips.OfflineDate'), trigger: "blur" }
-        ]
+  export default {
+    name: 'CMSAdvertisement',
+    components: {
+      'cms-logo-view': CMSLogoView,
+    },
+    data() {
+      return {
+        loading: false,
+        advertisementId: this.$route.query.id,
+        adSpaceId: this.$route.query.adSpaceId,
+        adTypes: [],
+        form: {
+          weight: 100,
+        },
+        rules: {
+          type: [{ required: true, message: this.$t('CMS.Adv.RuleTips.Type'), trigger: 'blur' }],
+          name: [{ required: true, message: this.$t('CMS.Adv.RuleTips.Name'), trigger: 'blur' }],
+          weight: [{ required: true, message: this.$t('CMS.Adv.RuleTips.Weight'), trigger: 'blur' }],
+          onlineDate: [{ required: true, message: this.$t('CMS.Adv.RuleTips.OnlineDate'), trigger: 'blur' }],
+          offlineDate: [{ required: true, message: this.$t('CMS.Adv.RuleTips.OfflineDate'), trigger: 'blur' }],
+        },
       }
-    };
-  },
-  created () {
-    this.loadAdvertisementTypes();
-    if (this.advertisementId) {
-      this.loading = true;
-      getAdvertisement(this.advertisementId).then(response => {
-        this.form = response.data;
-        this.loading = false;
-      });
-    }
-  },
-  methods: {
-    loadAdvertisementTypes () {
-      listAdvertisementTypes(this.queryParams).then(response => {
-        this.adTypes = response.data.rows;
-        if (!this.advertisementId && this.adTypes.length > 0) {
-          this.form.type = this.adTypes[0].id;
-        }
-      });
     },
-    handleGoBack() {
-      const obj = { path: "/cms/adspace/editor", query: { id: this.adSpaceId } };
-      this.$tab.closeOpenPage(obj);
+    created() {
+      this.loadAdvertisementTypes()
+      if (this.advertisementId) {
+        this.loading = true
+        getAdvertisement(this.advertisementId).then(response => {
+          this.form = response.data
+          this.loading = false
+        })
+      }
     },
-    handleSave() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          this.loading = true;
-          if (this.form.advertisementId) {
-            editAdvertisement(this.form).then(response => {
-              this.$modal.msgSuccess(response.msg);
-              this.loading = false;
-            });
-          } else {
-            this.form.adSpaceId = this.adSpaceId;
-            addAdvertisement(this.form).then(response => {
-              this.$modal.msgSuccess(response.msg);
-              this.$router.push({ path: "/cms/ad/editor", query: { adSpaceId: this.adSpaceId, id: response.data } });
-              this.loading = false;
-            });
+    methods: {
+      loadAdvertisementTypes() {
+        listAdvertisementTypes(this.queryParams).then(response => {
+          this.adTypes = response.data.rows
+          if (!this.advertisementId && this.adTypes.length > 0) {
+            this.form.type = this.adTypes[0].id
           }
-        }
-      });
-    }
+        })
+      },
+      handleGoBack() {
+        const obj = { path: '/cms/adspace/editor', query: { id: this.adSpaceId } }
+        this.$tab.closeOpenPage(obj)
+      },
+      handleSave() {
+        this.$refs['form'].validate(valid => {
+          if (valid) {
+            this.loading = true
+            if (this.form.advertisementId) {
+              editAdvertisement(this.form).then(response => {
+                this.$modal.msgSuccess(response.msg)
+                this.loading = false
+              })
+            } else {
+              this.form.adSpaceId = this.adSpaceId
+              addAdvertisement(this.form).then(response => {
+                this.$modal.msgSuccess(response.msg)
+                this.$router.push({ path: '/cms/ad/editor', query: { adSpaceId: this.adSpaceId, id: response.data } })
+                this.loading = false
+              })
+            }
+          }
+        })
+      },
+    },
   }
-};
 </script>
 <style scoped>
-.adv-editor-container .el-input, .el-textarea, .el-select, .el-input-number {
-  width: 300px;
-}
-.adv-editor-container .el-header {
-  padding-left: 0;
-}
-.adv-editor-container .el-aside, .el-main {
-  padding: 0;
-}
-.adv-editor-container .el-aside {
-  padding-right: 10px;
-  background-color: #fff;
-}
-.adv-editor-container .el-aside, .el-container {
-  line-height: 24px;
-  font-size: 16px;
-}
-.adv-editor-container .el-card {
-  height: 460px;
-}
+  .adv-editor-container .el-input,
+  .el-textarea,
+  .el-select,
+  .el-input-number {
+    width: 300px;
+  }
+  .adv-editor-container .el-header {
+    padding-left: 0;
+  }
+  .adv-editor-container .el-aside,
+  .el-main {
+    padding: 0;
+  }
+  .adv-editor-container .el-aside {
+    padding-right: 10px;
+    background-color: #fff;
+  }
+  .adv-editor-container .el-aside,
+  .el-container {
+    line-height: 24px;
+    font-size: 16px;
+  }
+  .adv-editor-container .el-card {
+    height: 460px;
+  }
 </style>

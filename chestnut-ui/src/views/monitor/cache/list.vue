@@ -20,11 +20,7 @@
             @row-click="getCacheKeys"
             style="width: 100%"
           >
-            <el-table-column
-              :label="$t('Common.RowNo')"
-              width="60"
-              type="index"
-            ></el-table-column>
+            <el-table-column :label="$t('Common.RowNo')" width="60" type="index"></el-table-column>
 
             <el-table-column
               :label="$t('Monitor.Cache.CacheName')"
@@ -34,12 +30,7 @@
               :formatter="nameFormatter"
             ></el-table-column>
 
-            <el-table-column
-              :label="$t('Common.Remark')"
-              align="center"
-              prop="remark"
-              :show-overflow-tooltip="true"
-            />
+            <el-table-column :label="$t('Common.Remark')" align="center" prop="remark" :show-overflow-tooltip="true" />
             <el-table-column
               :label="$t('Common.Operation')"
               width="90"
@@ -78,11 +69,7 @@
             @row-click="handleCacheValue"
             style="width: 100%"
           >
-            <el-table-column
-              :label="$t('Common.RowNo')"
-              width="60"
-              type="index"
-            ></el-table-column>
+            <el-table-column :label="$t('Common.RowNo')" width="60" type="index"></el-table-column>
             <el-table-column
               :label="$t('Monitor.Cache.CacheKey')"
               align="center"
@@ -135,12 +122,7 @@
               </el-col>
               <el-col :offset="1" :span="22">
                 <el-form-item :label="$t('Monitor.Cache.CacheValue')" prop="cacheValue">
-                  <el-input
-                    v-model="cacheForm.cacheValue"
-                    type="textarea"
-                    :rows="8"
-                    :readOnly="true"
-                  />
+                  <el-input v-model="cacheForm.cacheValue" type="textarea" :rows="8" :readOnly="true" />
                 </el-form-item>
               </el-col>
               <el-col :offset="1" :span="22">
@@ -157,90 +139,97 @@
 </template>
 
 <script>
-import { listCacheName, listCacheKey, getCacheValue, clearCacheName, clearCacheKey, clearCacheAll } from "@/api/monitor/cache";
+  import {
+    listCacheName,
+    listCacheKey,
+    getCacheValue,
+    clearCacheName,
+    clearCacheKey,
+    clearCacheAll,
+  } from '@/api/monitor/cache'
 
-export default {
-  name: "CacheList",
-  data() {
-    return {
-      cacheNames: [],
-      cacheKeys: [],
-      cacheForm: {},
-      loading: true,
-      subLoading: false,
-      nowCacheName: "",
-      tableHeight: window.innerHeight - 200
-    };
-  },
-  created() {
-    this.getCacheNames();
-  },
-  methods: {
-    /** 查询缓存名称列表 */
-    getCacheNames() {
-      this.loading = true;
-      listCacheName().then(response => {
-        this.cacheNames = response.data;
-        this.loading = false;
-      });
-    },
-    /** 刷新缓存名称列表 */
-    refreshCacheNames() {
-      this.getCacheNames();
-      this.$modal.msgSuccess(this.$t('Common.Success'));
-    },
-    /** 清理指定名称缓存 */
-    handleClearCacheName(row) {
-      clearCacheName(row.cacheName).then(response => {
-        this.$modal.msgSuccess(this.$t('Monitor.Cache.ClearSuccess', [ this.nowCacheName ]));
-        this.getCacheKeys();
-      });
-    },
-    /** 查询缓存键名列表 */
-    getCacheKeys(row) {
-      const cacheName = row !== undefined ? row.cacheName : this.nowCacheName;
-      if (cacheName === "") {
-        return;
+  export default {
+    name: 'CacheList',
+    data() {
+      return {
+        cacheNames: [],
+        cacheKeys: [],
+        cacheForm: {},
+        loading: true,
+        subLoading: false,
+        nowCacheName: '',
+        tableHeight: window.innerHeight - 200,
       }
-      this.subLoading = true;
-      listCacheKey(cacheName).then(response => {
-        this.cacheKeys = response.data;
-        this.subLoading = false;
-        this.nowCacheName = cacheName;
-      });
     },
-    /** 刷新缓存键名列表 */
-    refreshCacheKeys() {
-      this.getCacheKeys();
-      this.$modal.msgSuccess(this.$t('Common.Success'));
+    created() {
+      this.getCacheNames()
     },
-    /** 清理指定键名缓存 */
-    handleClearCacheKey(cacheKey) {
-      clearCacheKey(cacheKey).then(response => {
-        this.$modal.msgSuccess(this.$t('Common.Success'));
-        this.getCacheKeys();
-      });
+    methods: {
+      /** 查询缓存名称列表 */
+      getCacheNames() {
+        this.loading = true
+        listCacheName().then(response => {
+          this.cacheNames = response.data
+          this.loading = false
+        })
+      },
+      /** 刷新缓存名称列表 */
+      refreshCacheNames() {
+        this.getCacheNames()
+        this.$modal.msgSuccess(this.$t('Common.Success'))
+      },
+      /** 清理指定名称缓存 */
+      handleClearCacheName(row) {
+        clearCacheName(row.cacheName).then(response => {
+          this.$modal.msgSuccess(this.$t('Monitor.Cache.ClearSuccess', [this.nowCacheName]))
+          this.getCacheKeys()
+        })
+      },
+      /** 查询缓存键名列表 */
+      getCacheKeys(row) {
+        const cacheName = row !== undefined ? row.cacheName : this.nowCacheName
+        if (cacheName === '') {
+          return
+        }
+        this.subLoading = true
+        listCacheKey(cacheName).then(response => {
+          this.cacheKeys = response.data
+          this.subLoading = false
+          this.nowCacheName = cacheName
+        })
+      },
+      /** 刷新缓存键名列表 */
+      refreshCacheKeys() {
+        this.getCacheKeys()
+        this.$modal.msgSuccess(this.$t('Common.Success'))
+      },
+      /** 清理指定键名缓存 */
+      handleClearCacheKey(cacheKey) {
+        clearCacheKey(cacheKey).then(response => {
+          this.$modal.msgSuccess(this.$t('Common.Success'))
+          this.getCacheKeys()
+        })
+      },
+      /** 列表前缀去除 */
+      nameFormatter(row) {
+        return row.cacheName.replace(':', '')
+      },
+      /** 键名前缀去除 */
+      keyFormatter(cacheKey) {
+        return cacheKey.replace(this.nowCacheName, '')
+      },
+      /** 查询缓存内容详细 */
+      handleCacheValue(cacheKey) {
+        getCacheValue(this.nowCacheName, cacheKey).then(response => {
+          this.cacheForm = response.data
+        })
+      },
+      /** 清理全部缓存 */
+      handleClearCacheAll() {
+        clearCacheAll().then(response => {
+          this.$modal.msgSuccess(this.$t('Common.Success'))
+        })
+      },
     },
-    /** 列表前缀去除 */
-    nameFormatter(row) {
-      return row.cacheName.replace(":", "");
-    },
-    /** 键名前缀去除 */
-    keyFormatter(cacheKey) {
-      return cacheKey.replace(this.nowCacheName, "");
-    },
-    /** 查询缓存内容详细 */
-    handleCacheValue(cacheKey) {
-      getCacheValue(this.nowCacheName, cacheKey).then(response => {
-        this.cacheForm = response.data;
-      });
-    },
-    /** 清理全部缓存 */
-    handleClearCacheAll() {
-      clearCacheAll().then(response => {
-        this.$modal.msgSuccess(this.$t('Common.Success'));
-      });
-    }
-  },
-};
+  }
 </script>

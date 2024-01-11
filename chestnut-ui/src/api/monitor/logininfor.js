@@ -5,7 +5,7 @@ export function list(query) {
   return request({
     url: '/monitor/logininfor/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -14,7 +14,7 @@ export function delLogininfor(infoIds) {
   return request({
     url: '/monitor/logininfor',
     method: 'delete',
-    data:infoIds
+    data: infoIds,
   })
 }
 
@@ -22,6 +22,6 @@ export function delLogininfor(infoIds) {
 export function cleanLogininfor() {
   return request({
     url: '/monitor/logininfor/clean',
-    method: 'delete'
+    method: 'delete',
   })
 }

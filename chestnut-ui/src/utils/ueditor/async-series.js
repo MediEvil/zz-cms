@@ -3,6 +3,6 @@
  * @param funs
  * @returns
  */
- export default function asyncSeries (funs) {
-  return funs.reduce((promise, fun) => promise.then(fun), Promise.resolve());
+export default function asyncSeries(funs) {
+  return funs.reduce((promise, fun) => promise.then(fun), Promise.resolve())
 }

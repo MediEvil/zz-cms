@@ -4,7 +4,7 @@ import request from '@/utils/request'
 export function getPublishTaskCount() {
   return request({
     url: '/cms/publish/taskCount',
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -12,6 +12,6 @@ export function getPublishTaskCount() {
 export function clearPublishTask() {
   return request({
     url: '/cms/publish/clear',
-    method: 'delete'
+    method: 'delete',
   })
 }

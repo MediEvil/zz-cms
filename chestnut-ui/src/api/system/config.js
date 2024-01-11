@@ -5,7 +5,7 @@ export function listConfig(query) {
   return request({
     url: '/system/config/list',
     method: 'get',
-    params: query
+    params: query,
   })
 }
 
@@ -13,7 +13,7 @@ export function listConfig(query) {
 export function getConfig(configId) {
   return request({
     url: '/system/config/' + configId,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -21,7 +21,7 @@ export function getConfig(configId) {
 export function getConfigKey(configKey) {
   return request({
     url: '/system/config/configKey/' + configKey,
-    method: 'get'
+    method: 'get',
   })
 }
 
@@ -30,7 +30,7 @@ export function addConfig(data) {
   return request({
     url: '/system/config',
     method: 'post',
-    data: data
+    data: data,
   })
 }
 
@@ -39,7 +39,7 @@ export function updateConfig(data) {
   return request({
     url: '/system/config',
     method: 'put',
-    data: data
+    data: data,
   })
 }
 
@@ -48,7 +48,7 @@ export function delConfig(configIds) {
   return request({
     url: '/system/config',
     method: 'delete',
-    data: configIds
+    data: configIds,
   })
 }
 
@@ -56,6 +56,6 @@ export function delConfig(configIds) {
 export function refreshCache() {
   return request({
     url: '/system/config/refreshCache',
-    method: 'delete'
+    method: 'delete',
   })
 }
