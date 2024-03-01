@@ -1,6 +1,6 @@
 {
   "name": "ZZCMS",
-  "version": "2.4.2",
+  "version": "2.5.0",
   "description": "ZZCMS[中昭内容管理系统]",
   "author": "",
   "license": "Apache-2.0",
@@ -59,7 +59,7 @@
     "vue-baidu-map": "^0.21.22",
     "vue-codemirror": "^4.0.6",
     "vue-count-to": "1.0.13",
-    "vue-cropper": "0.5.5",
+    "vue-cropper": "^0.5.5",
     "vue-i18n": "^8.28.2",
     "vue-meta": "2.4.0",
     "vue-router": "3.4.9",

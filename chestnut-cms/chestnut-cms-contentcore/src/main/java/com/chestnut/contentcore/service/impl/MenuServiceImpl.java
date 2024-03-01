@@ -22,7 +22,13 @@ import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -59,14 +65,23 @@ public class MenuServiceImpl implements IMenuService {
                         .orderByAsc(CmsCatalog::getSortFlag).list().stream().filter(c -> user
                                 .hasPermission(CatalogPermissionType.CatalogPrivItem.View.getPermissionKey(c.getCatalogId())))
                         .toList();
-                List<TreeNode<String>> treeData = catalogService.buildCatalogTreeData(catalogs);
-                others.put("siteName",site.getName());
-                others.put("children",treeData);
+                List<TreeNode<String>> catalogTree = catalogService.buildCatalogTreeData(catalogs);
+                TreeNode<String> siteTreeNode = new TreeNode<>("0", "0", site.getName(), true);
+                siteTreeNode.setChildren(catalogTree);
+                others.put("siteN ame", site.getName());
+                others.put("children", Collections.singleton(siteTreeNode));
             } else if (menu.getChildType().equals(MenuChildType.RESOURCE.getValue())) {
                 List<CmsResourceClassification> resourceClassifications = this.resourceClassificationService.lambdaQuery()
                         .eq(CmsResourceClassification::getSiteId, site.getSiteId())
-                        .orderByDesc(CmsResourceClassification::getCreateTime)
+                        .orderByAsc(CmsResourceClassification::getSort)
                         .list();
+                if (resourceClassifications.isEmpty()) {
+                    resourceClassificationService.addSiteResourceClass(site.getSiteId(), user.getUsername());
+                    resourceClassifications = this.resourceClassificationService.lambdaQuery()
+                            .eq(CmsResourceClassification::getSiteId, site.getSiteId())
+                            .orderByAsc(CmsResourceClassification::getSort)
+                            .list();
+                }
                 List<TreeNode<String>> treeData = resourceClassificationService.buildResourceClassTreeData(resourceClassifications);
                 others.put("siteName",site.getName());
                 others.put("children",treeData);

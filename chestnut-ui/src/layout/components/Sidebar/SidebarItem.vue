@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!item.hidden">
+  <div v-show="!item.hidden">
     <template
       v-if="
         hasOneShowingChild(item.children, item) &&
@@ -8,29 +8,27 @@
       "
     >
       <el-menu-item
-        v-if="item.others.childType == 'M' || item.others == undefined"
-        :index="resolvePath(onlyOneChild.path)"
+        v-if="item.others.childType === 'M'"
         :class="{ 'submenu-title-noDropdown': !isNest }"
+        :index="resolvePath(onlyOneChild.path)"
       >
         <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path, onlyOneChild.query)">
           {{ onlyOneChild.meta.title }}
         </app-link>
       </el-menu-item>
 
-      <el-submenu
-        v-if="item.others.childType == 'C' || item.others.childType == 'R'"
-        :index="resolvePath(item.path)"
-        popper-append-to-body
-      >
+      <el-submenu v-else :index="resolvePath(item.path, undefined)">
         <template slot="title">
-          <app-link v-if="onlyOneChild.meta" :to="resolvePath(onlyOneChild.path, onlyOneChild.query)">
+          <app-link :to="resolvePath(onlyOneChild.path, onlyOneChild.query)">
             {{ onlyOneChild.meta.title }}
           </app-link>
         </template>
+
         <sub-menu-tree-item
-          :childType="item.others.childType"
-          :basePath="basePath"
-          :resolved-path="resolvePath(item.path)"
+          :base-path="basePath"
+          :child-type="item.others.childType"
+          :tree-data="item.others.children"
+          :index="resolvePath(item.path, undefined)"
         />
       </el-submenu>
     </template>
@@ -42,9 +40,9 @@
       <sidebar-item
         v-for="child in item.children"
         :key="child.path"
+        :base-path="resolvePath(child.path)"
         :is-nest="true"
         :item="child"
-        :base-path="resolvePath(child.path)"
         class="nest-menu"
       />
     </el-submenu>

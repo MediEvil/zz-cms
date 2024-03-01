@@ -1,25 +1,28 @@
 package com.chestnut.contentcore.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.chestnut.contentcore.domain.CmsResource;
+import com.chestnut.contentcore.domain.CmsSite;
+import com.chestnut.contentcore.domain.dto.ResourceClassHandleDTO;
+import com.chestnut.contentcore.domain.dto.ResourceUploadDTO;
+import jakarta.servlet.http.HttpServletResponse;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
-import com.baomidou.mybatisplus.extension.service.IService;
-import com.chestnut.contentcore.domain.CmsResource;
-import com.chestnut.contentcore.domain.CmsSite;
-import com.chestnut.contentcore.domain.dto.ResourceUploadDTO;
-
-import jakarta.servlet.http.HttpServletResponse;
-
 public interface IResourceService extends IService<CmsResource> {
-
 	/**
 	 * 上传资源
-	 * 
-	 * @param resourceFile
-	 * @param site
-	 * @param name
-	 * @param remark
+     *
+     * @return
+     * @throws IOException
+     */
+    Boolean editResource(ResourceClassHandleDTO dto) throws IOException;
+
+    /**
+     * 上传资源
+     *
 	 * @return 
 	 * @throws IOException
 	 */
@@ -45,21 +48,19 @@ public interface IResourceService extends IService<CmsResource> {
 	 * @throws IOException
 	 */
 	CmsResource addImageFromFile(CmsSite site, String operator, File imageFile) throws IOException;
-
 	/**
 	 * 删除资源
-	 * 
+     *
 	 * @param resourceIds
 	 * @return
 	 */
 	void deleteResource(List<Long> resourceIds);
 
-	/**
+
+    /**
 	 * 获取资源访问路径
 	 * 
 	 * @param resource
-	 * @param pageIndex
-	 * @param publishPipeCode
 	 * @param preview
 	 * @return
 	 */

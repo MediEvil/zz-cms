@@ -410,7 +410,6 @@
         }
       },
       handleOk() {
-        console.log('????')
         if (this.activeName === 'local') {
           if (this.form_upload.source === 'local') {
             Object.keys(this.form_upload).forEach(key => (this.upload.data[key] = this.form_upload[key]))

@@ -1,5 +1,33 @@
 package com.chestnut.contentcore.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.chestnut.common.exception.CommonErrorCode;
+import com.chestnut.common.utils.Assert;
+import com.chestnut.common.utils.IdUtils;
+import com.chestnut.common.utils.StringUtils;
+import com.chestnut.common.utils.file.FileExUtils;
+import com.chestnut.contentcore.ContentCoreConsts;
+import com.chestnut.contentcore.config.CMSConfig;
+import com.chestnut.contentcore.core.IPublishPipeProp;
+import com.chestnut.contentcore.core.IPublishPipeProp.PublishPipePropUseType;
+import com.chestnut.contentcore.core.impl.PublishPipeProp_IndexTemplate;
+import com.chestnut.contentcore.domain.CmsPublishPipe;
+import com.chestnut.contentcore.domain.CmsSite;
+import com.chestnut.contentcore.domain.dto.PublishPipeProp;
+import com.chestnut.contentcore.fixed.config.TemplateSuffix;
+import com.chestnut.contentcore.mapper.CmsPublishPipeMapper;
+import com.chestnut.contentcore.service.IPublishPipeService;
+import com.chestnut.contentcore.service.ISiteService;
+import com.chestnut.contentcore.util.SiteUtils;
+import com.chestnut.system.fixed.dict.EnableOrDisable;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.io.FileUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
@@ -9,47 +37,15 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
-
-import com.chestnut.common.utils.StringUtils;
-import com.chestnut.contentcore.ContentCoreConsts;
-import com.chestnut.contentcore.core.impl.PublishPipeProp_IndexTemplate;
-import com.chestnut.contentcore.fixed.config.TemplateSuffix;
-import com.chestnut.contentcore.fixed.dict.StaticSuffix;
-import com.chestnut.contentcore.service.ITemplateService;
-import com.chestnut.contentcore.util.TemplateUtils;
-import org.apache.commons.collections4.MapUtils;
-import org.apache.commons.io.FileUtils;
-import org.springframework.beans.BeanUtils;
-import org.springframework.stereotype.Service;
-
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.chestnut.common.exception.CommonErrorCode;
-import com.chestnut.common.utils.Assert;
-import com.chestnut.common.utils.IdUtils;
-import com.chestnut.common.utils.file.FileExUtils;
-import com.chestnut.contentcore.config.CMSConfig;
-import com.chestnut.contentcore.core.IPublishPipeProp;
-import com.chestnut.contentcore.core.IPublishPipeProp.PublishPipePropUseType;
-import com.chestnut.contentcore.domain.CmsPublishPipe;
-import com.chestnut.contentcore.domain.CmsSite;
-import com.chestnut.contentcore.domain.dto.PublishPipeProp;
-import com.chestnut.contentcore.mapper.CmsPublishPipeMapper;
-import com.chestnut.contentcore.service.IPublishPipeService;
-import com.chestnut.contentcore.service.ISiteService;
-import com.chestnut.contentcore.util.SiteUtils;
-import com.chestnut.system.fixed.dict.EnableOrDisable;
-
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class PublishPipeServiceImpl extends ServiceImpl<CmsPublishPipeMapper, CmsPublishPipe>
 		implements IPublishPipeService {
-
 	private final ISiteService siteService;
 
 	private final List<IPublishPipeProp> publishPipeProps;
@@ -139,10 +135,13 @@ public class PublishPipeServiceImpl extends ServiceImpl<CmsPublishPipeMapper, Cm
 		publishPipe.setCreateTime(LocalDateTime.now());
 		//生成源文件路径
 		CmsSite site = this.siteService.getSite(publishPipe.getSiteId());
+		String siteRootSource = CMSConfig.getResourceRoot() + site.getPath() + "/";
 		String siteRoot = SiteUtils.getSiteRoot(site, publishPipe.getCode());
+		String destPathSource = CMSConfig.getDestPath() + site.getPath() + "/";
 		String destPath = SiteUtils.getDestPath(site, publishPipe.getCode());
-
+		publishPipe.setSiteRootSource(siteRootSource);
 		publishPipe.setSourceDir(siteRoot);
+		publishPipe.setDestPathSource(destPathSource);
 		publishPipe.setDestDir(destPath);
 
 		this.save(publishPipe);
@@ -248,7 +247,7 @@ public class PublishPipeServiceImpl extends ServiceImpl<CmsPublishPipeMapper, Cm
 		String sourceDir = cmsPublishPipe.getSourceDir();
 		String destDir = cmsPublishPipe.getDestDir();
 		// 生成脚本内容
-		String scriptContent = generateLinuxScript(sourceDir, siteIP, destDir);
+		String scriptContent = generateLinuxScript(cmsPublishPipe.getSiteRootSource(), sourceDir, siteIP, cmsPublishPipe.getDestPathSource(), destDir);
 		// 目录路径
 //		String directoryPath = "D:\\111\\";
 		String directoryPath = "/usr/local/rsync/";
@@ -259,7 +258,7 @@ public class PublishPipeServiceImpl extends ServiceImpl<CmsPublishPipeMapper, Cm
 				Files.createDirectories(directory);
 			}
 			// 保存 Linux 脚本的文件路径
-			String scriptFilePath = directoryPath + "rsync_" + site.getName() + cmsPublishPipe.getCode() + ".sh";
+			String scriptFilePath = directoryPath + "rsync_" + site.getPath() + cmsPublishPipe.getCode() + ".sh";
 
 			// 赋予脚本文件可执行权限
 			setExecutePermission(scriptFilePath);
@@ -275,27 +274,26 @@ public class PublishPipeServiceImpl extends ServiceImpl<CmsPublishPipeMapper, Cm
 		}
 	}
 
-	private String generateLinuxScript(String sourceDir, String siteIP, String destDir) {
+	private String generateLinuxScript(String siteRootSource, String sourceDir, String siteIP, String destPathSource, String destDir) {
 		StringBuilder script = new StringBuilder();
 		script.append("#!/bin/bash\n");
-
 		script.append("# 设置 PATH 环境变量，包含 rsync 的路径\n");
 		script.append("RSYNC_PATH=$(which rsync)\n");
-
 		script.append("# 源文件夹路径\n");
-		script.append("SOURCE_DIR=").append(sourceDir).append("\n");
-
+//		script.append("SOURCE_DIR=").append(sourceDir).append("\n");
+		script.append("SOURCE_DIR=").append(siteRootSource).append("\n");
+		script.append("SOURCE_DIR_PC=").append(sourceDir).append("\n");
 		script.append("# 目标服务器列表\n");
 		script.append("SITE_IP=").append(siteIP).append("\n");
-
 		// 使用站点IP（SITE_IP）作为目标服务器
 		script.append("DEST_SERVER=").append("$SITE_IP").append("\n");
-
 		script.append("# 目标文件夹路径\n");
-		script.append("DEST_DIR=").append(destDir).append("\n");
-
+//		script.append("DEST_DIR=").append(destDir).append("\n");
+		script.append("DEST_DIR=").append(destPathSource).append("\n");
+		script.append("DEST_DIR_PC=").append(destDir).append("\n");
 		script.append("#使用 rsync 将源文件夹复制到目标服务器上\n");
-		script.append("rsync -av --delete $SOURCE_DIR/ root@$DEST_SERVER:$DEST_DIR\n");
+		script.append("$RSYNC_PATH -av --delete $SOURCE_DIR/ root@$DEST_SERVER:$DEST_DIR\n");
+		script.append("$RSYNC_PATH -av --delete $SOURCE_DIR_PC/ root@$DEST_SERVER:$DEST_DIR_PC\n");
 
 		return script.toString();
 	}

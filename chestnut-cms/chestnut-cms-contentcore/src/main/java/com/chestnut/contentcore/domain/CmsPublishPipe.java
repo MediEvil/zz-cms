@@ -1,11 +1,11 @@
 package com.chestnut.contentcore.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.chestnut.common.db.domain.BaseEntity;
 import com.chestnut.system.fixed.dict.EnableOrDisable;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
@@ -65,8 +65,13 @@ public class CmsPublishPipe extends BaseEntity {
 
     private String sourceDir;
 
+    @TableField(exist = false)
+    private String siteRootSource;
+
     private String destDir;
-    
+    @TableField(exist = false)
+    private String destPathSource;
+
     public boolean isEnable() {
     	return EnableOrDisable.isEnable(this.state);
     }

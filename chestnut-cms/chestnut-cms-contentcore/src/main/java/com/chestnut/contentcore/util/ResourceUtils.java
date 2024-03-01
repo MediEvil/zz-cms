@@ -6,6 +6,7 @@ import com.chestnut.contentcore.core.IResourceType;
 import com.chestnut.contentcore.core.impl.ResourceType_File;
 import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.properties.FileStorageArgsProperty;
+import org.springframework.util.unit.DataSize;
 
 import java.util.List;
 
@@ -25,6 +26,59 @@ public class ResourceUtils {
         return list.get(0);
     }
 
+    /**
+     * 获取文件后缀名
+     *
+     * @param fileName
+     * @return
+     */
+    public static String getFileExtension(String fileName) {
+        if (fileName.contains(".")) {
+            return fileName.substring(fileName.lastIndexOf('.') + 1);
+        }
+        else {
+            return "无后缀名";
+        }
+    }
+
+    /**
+     * 获取文件上传最大限制
+     *
+     * @param fileExtension
+     * @return
+     */
+    public static Long getMaxSize(String fileExtension) {
+        long maxSize = 0L;
+        switch (fileExtension) {
+            case "flv":
+            case "mp4":
+            case "mp3":
+                maxSize = DataSize.ofMegabytes(200).toBytes();
+                break;
+            case "gif":
+            case "jpg":
+            case "png":
+            case "jpeg":
+                maxSize = DataSize.ofMegabytes(10).toBytes();
+                break;
+            case "docx":
+            case "doc":
+            case "xlsx":
+            case "xls":
+            case "pptx":
+            case "ppt":
+            case "pdf":
+            case "txt":
+            case "zip":
+            case "rar":
+            case "apk":
+            case "htm":
+            case "html":
+            case "xml":
+                maxSize = DataSize.ofMegabytes(100).toBytes();
+        }
+        return maxSize;
+    }
     public static String getResourcePrefix(String storageType, CmsSite site, boolean isPreview) {
         if (LocalFileStorageType.TYPE.equals(storageType)) {
             return SiteUtils.getResourcePrefix(site, isPreview);

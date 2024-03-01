@@ -9,16 +9,16 @@
     <el-scrollbar :class="settings.sideTheme" wrap-class="scrollbar-wrapper">
       <el-menu
         :default-active="activeMenu"
-        :collapse="isCollapse"
         :default-openeds="activeSubMenu"
         :background-color="
           settings.sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground
         "
         :text-color="settings.sideTheme === 'theme-dark' ? variables.menuColor : variables.menuLightColor"
-        :unique-opened="true"
+        unique-opened
         :active-text-color="settings.theme"
-        :collapse-transition="false"
         mode="vertical"
+        ref="menu"
+        @select="handleSelect"
       >
         <sidebar-item
           v-for="(route, index) in sidebarRouters"
@@ -39,39 +39,57 @@
 
   export default {
     components: { SidebarItem, Logo },
+    mounted() {
+      const route = this.$route
+      let { path } = route
+
+      // this.$refs.menu.openMenu('/information/information/management')
+    },
+    data() {
+      return {
+        activeMenu: '',
+      }
+    },
+    watch: {
+      $route: function (newVal, oldVal) {
+        const { meta, path } = newVal
+
+        //  如果第一个/到第二个/里的值mei变
+        let newPath = newVal.path.split('/')[1]
+        let oldPath = oldVal.path.split('/')[1]
+        if (newPath == oldPath) {
+          return
+        }
+        if (meta.activeMenu) {
+          this.activeMenu = meta.activeMenu
+        }
+        this.activeMenu = path
+      },
+    },
     computed: {
       ...mapState(['settings']),
       ...mapGetters(['sidebarRouters', 'sidebar']),
-      activeMenu() {
-        const route = this.$route
-        const { meta, path } = route
-        // if set path, the sidebar will highlight the path you set
-        if (meta.activeMenu) {
-          return meta.activeMenu
-        }
-        return path
-      },
+
       showLogo() {
         return this.$store.state.settings.sidebarLogo
       },
       variables() {
         return variables
       },
-      isCollapse() {
-        return !this.sidebar.opened
-      },
       activeSubMenu() {
-        const route = this.$route
-        let { path } = route
-        if (path == '/index') {
-          path = '/information/information/management'
-        }
-        // if set path, the sidebar will highlight the path you set
-        return [
-          {
-            index: path,
-          },
-        ]
+        // const route = this.$route
+        // let { path } = route
+        // // console.log(typeof route.path)
+        // // console.log(route.path.slice(0))
+        // // console.log([route.path].slice(0))
+        // // console gone wrong, but views is right
+        // // if use [path], then console goes right, views gone wrong
+        // return [path]
+      },
+    },
+    methods: {
+      handleSelect() {
+        // console.log(this.$refs.menu.openedMenus)
       },
     },
   }

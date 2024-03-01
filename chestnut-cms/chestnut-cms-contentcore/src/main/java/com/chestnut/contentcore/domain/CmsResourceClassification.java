@@ -48,8 +48,18 @@ public class CmsResourceClassification extends BaseEntity {
     /**
      * 分类排序
      */
-    private Integer sort;
+    private Long sort;
 
+    /**
+     * 固定分类 1=个人类别  2=其他类别
+     */
+    private String resourceRegularType;
+    /**
+     * 分类说明
+     */
+    private String illustrate;
+
+    private String resourceType;
     @TableField(exist = false)
     private String remark;
 

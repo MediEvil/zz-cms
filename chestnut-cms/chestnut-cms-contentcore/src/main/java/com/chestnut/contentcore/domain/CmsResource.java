@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.chestnut.common.db.domain.BaseEntity;
 import com.chestnut.system.fixed.dict.EnableOrDisable;
-
 import lombok.Getter;
 import lombok.Setter;
 
@@ -30,11 +29,19 @@ public class CmsResource extends BaseEntity {
      */
     @TableId(value = "resource_id", type = IdType.INPUT)
     private Long resourceId;
+    /**
+     * 资源类型ID
+     */
+    private Long resourceClassificationId;
 
     /**
      * 站点id
      */
     private Long siteId;
+    /**
+     * 逻辑删除
+     */
+    private Integer deleted;
 
     /**
      * 资源类型
@@ -109,9 +116,17 @@ public class CmsResource extends BaseEntity {
      * 分类路径
      */
     private String classPath;
+
+    /**
+     * 下载量
+     */
+    private Long download;
     
     @TableField(exist = false)
     private String src;
+
+    @TableField(exist = false)
+    private String downloadSrc;
     
     @TableField(exist = false)
     private String internalUrl;

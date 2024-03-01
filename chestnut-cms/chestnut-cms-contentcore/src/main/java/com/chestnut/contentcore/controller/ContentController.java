@@ -20,17 +20,44 @@ import com.chestnut.common.utils.StringUtils;
 import com.chestnut.contentcore.core.IContent;
 import com.chestnut.contentcore.core.IContentType;
 import com.chestnut.contentcore.core.impl.InternalDataType_Content;
-import com.chestnut.contentcore.domain.*;
-import com.chestnut.contentcore.domain.dto.*;
+import com.chestnut.contentcore.domain.CmsApprove;
+import com.chestnut.contentcore.domain.CmsCatalog;
+import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.domain.CmsContentApprove;
+import com.chestnut.contentcore.domain.CmsCopyAuth;
+import com.chestnut.contentcore.domain.CmsSite;
+import com.chestnut.contentcore.domain.dto.ChangeContentAttrDTO;
+import com.chestnut.contentcore.domain.dto.ComtentImportData;
+import com.chestnut.contentcore.domain.dto.ContentDTO;
+import com.chestnut.contentcore.domain.dto.ContentDeleteDTO;
+import com.chestnut.contentcore.domain.dto.ContentDownloadDTO;
+import com.chestnut.contentcore.domain.dto.CopyContentCatalogDTO;
+import com.chestnut.contentcore.domain.dto.CopyContentDTO;
+import com.chestnut.contentcore.domain.dto.MoveContentDTO;
+import com.chestnut.contentcore.domain.dto.PublishContentDTO;
+import com.chestnut.contentcore.domain.dto.SetTopContentDTO;
+import com.chestnut.contentcore.domain.dto.SortContentDTO;
 import com.chestnut.contentcore.domain.vo.ContentVO;
 import com.chestnut.contentcore.domain.vo.ListContentVO;
-import com.chestnut.contentcore.enums.*;
+import com.chestnut.contentcore.enums.ApproveStatus;
+import com.chestnut.contentcore.enums.CmsContentFieldOfSearch;
+import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.enums.ContentCopyType;
+import com.chestnut.contentcore.enums.ShareAndAcceptType;
+import com.chestnut.contentcore.enums.Status;
+import com.chestnut.contentcore.enums.SubmissionTraceType;
 import com.chestnut.contentcore.fixed.dict.ContentAttribute;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.listener.event.AfterContentEditorInitEvent;
 import com.chestnut.contentcore.perms.CatalogPermissionType.CatalogPrivItem;
 import com.chestnut.contentcore.perms.ContentCorePriv;
-import com.chestnut.contentcore.service.*;
+import com.chestnut.contentcore.service.IApproveService;
+import com.chestnut.contentcore.service.ICatalogService;
+import com.chestnut.contentcore.service.ICmsCopyAuthService;
+import com.chestnut.contentcore.service.IContentApproveService;
+import com.chestnut.contentcore.service.IContentService;
+import com.chestnut.contentcore.service.IPublishService;
+import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.service.impl.ContentServiceImpl;
 import com.chestnut.contentcore.user.preference.IncludeChildContentPreference;
 import com.chestnut.contentcore.user.preference.ShowContentSubTitlePreference;
@@ -57,13 +84,31 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort.Direction;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.StringWriter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -162,7 +207,8 @@ public class ContentController extends BaseRestController {
                         magsBuilder.toString()); // 构建消息字符串
                 messageBuilder.append(str); // 将消息字符串添加到最终的消息中
             }
-        } else {
+        }
+        else {
             CmsContent contentSon = this.contentService.getById(contentId);
             CmsContent contentHost = this.contentService.getById(contentSon.getCopyId());
             Set<Long> catalogLongs = Arrays.stream(contentHost.getCatalogAncestors().split(":"))
@@ -174,21 +220,21 @@ public class ContentController extends BaseRestController {
                     .stream()
                     .collect(Collectors.toMap(CmsCatalog::getCatalogId, CmsCatalog::getName)); // 获取全部的栏目名字，并将其转换为Map
 
-                String catalogAncestors = contentHost.getCatalogAncestors();
-                String[] split = catalogAncestors.split(":");
-                StringBuilder magsBuilder = new StringBuilder(); // 用于拼接栏目路径
-                int lastIndex = split.length - 1; // 最后一个元素的索引位置
-                for (int i = 0; i < split.length; i++) {
-                    String catalogId = split[i];
-                    Long id = Long.parseLong(catalogId);
-                    String catalogName = catalogListHashMap.get(id);
-                    if (catalogName != null) {
-                        magsBuilder.append(catalogName);
-                        if (i != lastIndex) { // 如果不是最后一个元素，则添加斜杠
-                            magsBuilder.append("/");
-                        }
+            String catalogAncestors = contentHost.getCatalogAncestors();
+            String[] split = catalogAncestors.split(":");
+            StringBuilder magsBuilder = new StringBuilder(); // 用于拼接栏目路径
+            int lastIndex = split.length - 1; // 最后一个元素的索引位置
+            for (int i = 0; i < split.length; i++) {
+                String catalogId = split[i];
+                Long id = Long.parseLong(catalogId);
+                String catalogName = catalogListHashMap.get(id);
+                if (catalogName != null) {
+                    magsBuilder.append(catalogName);
+                    if (i != lastIndex) { // 如果不是最后一个元素，则添加斜杠
+                        magsBuilder.append("/");
                     }
                 }
+            }
 
             String str = String.format("来源于栏目：%s/%s</br>", this.siteService.getSite(contentHost.getSiteId()).getName(), magsBuilder); // 构建消息字符串
             messageBuilder.append(str); // 将消息字符串添加到最终的消息中
@@ -271,16 +317,57 @@ public class ContentController extends BaseRestController {
         //查询条件导出
         CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
         Integer pageSizeBegin = dto.getPageSizeBegin() - 1;
-        Integer pageSizeEnd = dto.getPageSizeEnd() - pageSizeBegin;
-        List<CmsContent> list = this.contentService.lambdaQuery()
+        int pageSizeEnd = dto.getPageSizeEnd() - pageSizeBegin;
+        LambdaQueryChainWrapper<CmsContent> last = this.contentService.lambdaQuery()
                 .eq(CmsContent::getSiteId, site.getSiteId())
-                .like(StringUtils.isNotEmpty(dto.getTitle()), CmsContent::getTitle, dto.getTitle())
+                .eq(dto.getApproveStatus() != null, CmsContent::getApproveStatus, dto.getApproveStatus())
                 .eq(dto.getCatalogId() != null, CmsContent::getCatalogId, dto.getCatalogId())
                 .eq(StringUtils.isNotEmpty(dto.getStatus()), CmsContent::getStatus, dto.getStatus())
                 .orderByDesc(CmsContent::getTopFlag).orderByDesc(CmsContent::getSortFlag)
-                .last("LIMIT " + pageSizeBegin + ", " + pageSizeEnd)
-                .list();
-        List<CmsContent> records = list.stream().map(content -> ct.articleDetails(content)).toList();
+                .ge(dto.getBeginTime() != null, CmsContent::getCreateTime, dto.getBeginTime())
+                .le(dto.getEndTime() != null, CmsContent::getCreateTime, dto.getEndTime())
+                .last("LIMIT " + pageSizeBegin + ", " + pageSizeEnd);
+        String title = dto.getTitle();
+
+        if (StringUtils.isNotEmpty(title)) {
+            if (StringUtils.isEmpty(dto.getFieldOfSearch())) {
+                dto.setFieldOfSearch(CmsContentFieldOfSearch.DEFAULT);
+            }
+            //如果检索关键字不为空就进行检索
+            switch (dto.getFieldOfSearch()) {
+                case CmsContentFieldOfSearch.DEFAULT:
+                    last.and(qw -> qw
+                            .like(CmsContent::getTitle, title)
+                            .or()
+                            .like(CmsContent::getAuthor, title)
+                            .or()
+                            .like(CmsContent::getSource, title)
+                            .or()
+                            .like(CmsContent::getCreateBy, title)
+                            .or()
+                            .like(CmsContent::getApproveBy, title)
+                    );
+                    break;
+                case CmsContentFieldOfSearch.TITLE:
+                    last.like(CmsContent::getTitle, title);
+                    break;
+                case CmsContentFieldOfSearch.AUTHOR:
+                    last.like(CmsContent::getAuthor, title);
+                    break;
+                case CmsContentFieldOfSearch.SOURCE:
+                    last.like(CmsContent::getSource, title);
+                    break;
+                case CmsContentFieldOfSearch.ENTERED_BY:
+                    last.like(CmsContent::getCreateBy, title);
+                    break;
+                case CmsContentFieldOfSearch.REVIEWED_BY:
+                    last.like(CmsContent::getApproveBy, title);
+                    break;
+            }
+
+        }
+        List<CmsContent> list = last.list();
+        List<CmsContent> records = list.stream().map(ct::articleDetails).toList();
         this.exportExcel(records, CmsContent.class, response);
 
     }
@@ -291,27 +378,77 @@ public class ContentController extends BaseRestController {
     @GetMapping("/list")
     public R<?> listData(@RequestParam(name = "catalogId", required = false) Long catalogId,
                          @RequestParam(name = "title", required = false, defaultValue = "") String title,
+                         @RequestParam(name = "approveStatus", required = false) Integer approveStatus,
+                         @RequestParam(name = "fieldOfSearch", required = false, defaultValue = "0") String fieldOfSearch,
                          @RequestParam(name = "contentType", required = false, defaultValue = "") String contentType,
-                         @RequestParam(name = "status", required = false) String status) {
+                         @RequestParam(name = "status", required = false) String status,
+                         @RequestParam(value = "beginTime", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date beginTime,
+                         @RequestParam(value = "endTime", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date endTime) {
         LoginUser loginUser = StpAdminUtil.getLoginUser();
-        if (!IdUtils.validate(catalogId)
-                || !loginUser.hasPermission(CatalogPrivItem.View.getPermissionKey(catalogId))) {
-            return this.bindDataTable(List.of());
+        if (IdUtils.validate(catalogId)) {
+            if (!loginUser.hasPermission(CatalogPrivItem.View.getPermissionKey(catalogId))) {
+                return this.bindDataTable(List.of());
+            }
+
         }
+
         PageRequest pr = getPageRequest();
         CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
         boolean includeChild = IncludeChildContentPreference.getValue(StpAdminUtil.getLoginUser());
         LambdaQueryChainWrapper<CmsContent> q = this.contentService.lambdaQuery()
                 .eq(CmsContent::getSiteId, site.getSiteId())
                 .eq(StringUtils.isNotEmpty(contentType), CmsContent::getContentType, contentType)
-                .like(StringUtils.isNotEmpty(title), CmsContent::getTitle, title)
-                .eq(StringUtils.isNotEmpty(status), CmsContent::getStatus, status);
-        if (includeChild) {
-            CmsCatalog catalog = this.catalogService.getCatalog(catalogId);
-            q.like(CmsContent::getCatalogAncestors, catalog.getAncestors());
-        } else {
-            q.eq(CmsContent::getCatalogId, catalogId);
+                .eq(approveStatus != null, CmsContent::getApproveStatus, approveStatus)
+                .eq(StringUtils.isNotEmpty(status), CmsContent::getStatus, status)
+                .ge(beginTime != null, CmsContent::getCreateTime, beginTime)
+                .le(endTime != null, CmsContent::getCreateTime, endTime);
+
+        if (StringUtils.isNotEmpty(title)) {
+            //如果检索关键字不为空就进行检索
+            switch (fieldOfSearch) {
+                case CmsContentFieldOfSearch.DEFAULT:
+                    q.and(qw -> qw
+                            .like(CmsContent::getTitle, title)
+                            .or()
+                            .like(CmsContent::getAuthor, title)
+                            .or()
+                            .like(CmsContent::getSource, title)
+                            .or()
+                            .like(CmsContent::getCreateBy, title)
+                            .or()
+                            .like(CmsContent::getApproveBy, title)
+                    );
+                    break;
+                case CmsContentFieldOfSearch.TITLE:
+                    q.like(CmsContent::getTitle, title);
+                    break;
+                case CmsContentFieldOfSearch.AUTHOR:
+                    q.like(CmsContent::getAuthor, title);
+                    break;
+                case CmsContentFieldOfSearch.SOURCE:
+                    q.like(CmsContent::getSource, title);
+                    break;
+                case CmsContentFieldOfSearch.ENTERED_BY:
+                    q.like(CmsContent::getCreateBy, title);
+                    break;
+                case CmsContentFieldOfSearch.REVIEWED_BY:
+                    q.like(CmsContent::getApproveBy, title);
+                    break;
+            }
+
         }
+
+
+        if (IdUtils.validate(catalogId)) {
+            if (includeChild) {
+                CmsCatalog catalog = this.catalogService.getCatalog(catalogId);
+                q.like(CmsContent::getCatalogAncestors, catalog.getAncestors());
+            }
+            else {
+                q.eq(CmsContent::getCatalogId, catalogId);
+            }
+        }
+
         if (pr.getSort().isSorted()) {
             pr.getSort().forEach(order -> {
                 SFunction<CmsContent, ?> sfunc = CmsContent.getSFunction(order.getProperty());
@@ -319,11 +456,13 @@ public class ContentController extends BaseRestController {
                     q.orderBy(true, order.getDirection() == Direction.ASC, sfunc);
                 }
             });
-        } else {
+        }
+        else {
             q.orderByDesc(CmsContent::getTopFlag).orderByDesc(CmsContent::getSortFlag);
         }
         Page<CmsContent> page = q.page(new Page<>(pr.getPageNumber(), pr.getPageSize(), true));
         List<ListContentVO> list = new ArrayList<>();
+        Map<Long, String> collect = this.catalogService.lambdaQuery().eq(CmsCatalog::getSiteId, site.getSiteId()).list().stream().collect(Collectors.toMap(CmsCatalog::getCatalogId, CmsCatalog::getName));
 
         page.getRecords().forEach(content -> {
             ListContentVO vo = new ListContentVO();
@@ -332,13 +471,17 @@ public class ContentController extends BaseRestController {
             if (content.getCopyId() > 0l) {
                 //不是本体
                 vo.setSubmissionTrace(true);
-            } else {
+            }
+            else {
                 //是本体查询有没有呈送痕迹
                 boolean hasSubmissionTrace = this.contentService.lambdaQuery()
                         .eq(CmsContent::getCopyId, content.getContentId())
                         .exists();
                 vo.setSubmissionTrace(hasSubmissionTrace);
 
+            }
+            if (!IdUtils.validate(catalogId)) {
+                vo.setCatalogName(collect.get(content.getCatalogId()));
             }
             //处理是否显示呈送=======================end===================
             vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(content.getLogo()));
@@ -375,7 +518,8 @@ public class ContentController extends BaseRestController {
         if (includeChild) {
             CmsCatalog catalog = this.catalogService.getCatalog(catalogId);
             q.like(CmsContent::getCatalogAncestors, catalog.getAncestors());
-        } else {
+        }
+        else {
             q.eq(CmsContent::getCatalogId, catalogId);
         }
         if (pr.getSort().isSorted()) {
@@ -385,7 +529,8 @@ public class ContentController extends BaseRestController {
                     q.orderBy(true, order.getDirection() == Direction.ASC, sfunc);
                 }
             });
-        } else {
+        }
+        else {
             q.orderByDesc(CmsContent::getTopFlag).orderByDesc(CmsContent::getSortFlag);
         }
         Page<CmsContent> page = q.page(new Page<>(pr.getPageNumber(), pr.getPageSize(), true));
@@ -792,17 +937,19 @@ public class ContentController extends BaseRestController {
 
     @Priv(type = AdminUserType.TYPE)
     @GetMapping("/getUserList")
-    public R<?> getUserList(String keyWord,String type,Long deptId) {
+    public R<?> getUserList(String keyWord, String type, Long deptId) {
         PageRequest pr = this.getPageRequest();
         LambdaQueryChainWrapper<SysUser> sysUserLambdaQueryChainWrapper = userService.lambdaQuery();
-        if (type.equals("userName")){
-            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord),SysUser::getUserName, keyWord);
-        } else if (type.equals("nickName")) {
-            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord),SysUser::getNickName, keyWord);
-        } else {
-            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord),SysUser::getUserName, keyWord);
+        if (type.equals("userName")) {
+            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord), SysUser::getUserName, keyWord);
+        }
+        else if (type.equals("nickName")) {
+            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord), SysUser::getNickName, keyWord);
+        }
+        else {
+            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord), SysUser::getUserName, keyWord);
             sysUserLambdaQueryChainWrapper.or();
-            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord),SysUser::getNickName, keyWord);
+            sysUserLambdaQueryChainWrapper.like(Objects.nonNull(keyWord), SysUser::getNickName, keyWord);
         }
         sysUserLambdaQueryChainWrapper.eq(IdUtils.validate(deptId), SysUser::getDeptId, deptId);
         sysUserLambdaQueryChainWrapper.orderByDesc(SysUser::getUserId);

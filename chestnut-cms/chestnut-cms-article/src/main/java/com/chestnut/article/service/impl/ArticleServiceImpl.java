@@ -1,13 +1,5 @@
 package com.chestnut.article.service.impl;
 
-import java.util.Objects;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import com.chestnut.contentcore.domain.*;
-import com.chestnut.contentcore.service.*;
-import org.springframework.stereotype.Service;
-
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.chestnut.article.domain.CmsArticleDetail;
 import com.chestnut.article.mapper.CmsArticleDetailMapper;
@@ -15,10 +7,21 @@ import com.chestnut.article.service.IArticleService;
 import com.chestnut.common.async.AsyncTaskManager;
 import com.chestnut.common.utils.ServletUtils;
 import com.chestnut.common.utils.StringUtils;
+import com.chestnut.contentcore.domain.CmsResource;
+import com.chestnut.contentcore.domain.CmsSite;
+import com.chestnut.contentcore.service.ICatalogService;
+import com.chestnut.contentcore.service.IContentService;
+import com.chestnut.contentcore.service.IPageWidgetService;
+import com.chestnut.contentcore.service.IResourceService;
+import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.InternalUrlUtils;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Service
@@ -84,8 +87,11 @@ public class ArticleServiceImpl extends ServiceImpl<CmsArticleDetailMapper, CmsA
 					// 无src属性则继续查找href属性
 					Matcher matcherHref = TagAttrHrefPattern.matcher(tagStr);
 					if (matcherHref.find()) {
-						tagStr = tagStr.substring(0, matcherHref.start()) + "href=\"" + iurl + "\""
-								+ tagStr.substring(matcherHref.end());
+						if (!StringUtils.isEmpty(iurl)) {
+							tagStr = tagStr.substring(0, matcherHref.start()) + "href=\"" + iurl + "\""
+									+ tagStr.substring(matcherHref.end());
+						}
+
 					}
 				}
 			} catch (Exception e) {

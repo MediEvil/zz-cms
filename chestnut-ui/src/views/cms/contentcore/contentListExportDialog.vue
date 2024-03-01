@@ -1,23 +1,23 @@
 <template>
-  <div class="exportDialog">
-    <!-- 用户导出对话框 -->
+  <!-- 导出对话框 -->
+  <el-dialog :visible.sync="exportDialogVisible" append-to-body title="信息导出" width="700px">
     <el-form :model="exportForm" label-width="80px">
       <el-form-item label="文件格式">
         <el-radio-group v-model="exportForm.fileType">
-          <el-radio :label="1" :disabled="true">xml (支持xxgk) </el-radio>
-          <el-radio :label="2" :disabled="true">txt</el-radio>
+          <el-radio :label="1" disabled>xml (支持xxgk)</el-radio>
+          <el-radio :label="2" disabled>txt</el-radio>
           <el-radio :label="3">excel (支持xxgk)</el-radio>
-          <el-radio :label="4" :disabled="true">word (支持xxgk)</el-radio>
+          <el-radio :label="4" disabled>word (支持xxgk)</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="信息范围" v-if="exportNumbers">
+      <el-form-item label="信息范围" v-if="showInformationRange">
         <el-input-number
           v-model="exportForm.pageSizeBegin"
           controls-position="right"
           :min="1"
           :max="9999"
           style="width: 110px"
-        ></el-input-number>
+        />
         至
         <el-input-number
           v-model="exportForm.pageSizeEnd"
@@ -25,7 +25,7 @@
           :min="2"
           :max="10000"
           style="width: 110px"
-        ></el-input-number>
+        />
         条
       </el-form-item>
     </el-form>
@@ -36,7 +36,7 @@
       <el-button type="primary" @click="submitExport">导出</el-button>
       <el-button @click="close">关闭</el-button>
     </div>
-  </div>
+  </el-dialog>
 </template>
 
 <script>
@@ -45,9 +45,9 @@
   import { blobValidate } from '@/utils/chestnut'
 
   export default {
-    name: 'exportDialog',
+    name: 'contentListExportDialog',
     props: {
-      contentIds: {
+      selectedContents: {
         type: Array,
         default: [],
         required: false,
@@ -57,10 +57,21 @@
         default: '',
         required: false,
       },
+      catalogId: {
+        type: [String, Number],
+        required: true,
+      },
+      queryParams: {
+        type: Object,
+        require: true,
+      },
+      showSearch: {
+        type: Boolean,
+      },
     },
     data() {
       return {
-        catalogId: this.$store.getters.catalogId,
+        exportDialogVisible: false,
         exportShow: false,
         exportForm: {
           fileType: 3,
@@ -70,20 +81,35 @@
         exportNumbers: true,
       }
     },
-    watch: {
-      contentIds: {
-        handler(newVal) {
-          console.log(newVal)
-          if (newVal.length) {
-            this.exportNumbers = false
-          } else {
-            this.exportNumbers = true
-          }
-        },
-        immediate: true,
+    computed: {
+      showInformationRange() {
+        // 如果打开了高级搜索，并且有搜索条件，就不显示
+        if (this.showSearch && this.checkedSearch()) {
+          return true
+        }
+        // 如果没打开高级搜索，但是选择了具体内容，也不显示
+        if (!this.showSearch && this.selectedContents.length == 0) {
+          return true
+        }
+        return false
       },
     },
     methods: {
+      //校验是否打开了高级搜索
+      checkedSearch() {
+        if (this.queryParams.beginTime == undefined) return false
+        if (this.queryParams.endTime == undefined) return false
+        if (this.queryParams.title == undefined) return false
+        if (this.queryParams.approveStatus == undefined) return false
+        if (this.queryParams.fieldOfSearch == undefined) return false
+        return true
+      },
+      open() {
+        this.exportDialogVisible = true
+      },
+      close() {
+        this.exportDialogVisible = false
+      },
       //提交导出
       submitExport() {
         let params = {
@@ -93,11 +119,17 @@
           title: this.title,
           catalogId: this.catalogId,
         }
-        if (this.contentIds.length == 0) {
+        if (this.selectedContents.length === 0) {
           params.contentIds = []
+          // 带上高级搜索的参数
+          params.searchRange = this.queryParams.searchRange
+          params.status = this.queryParams.status
+          params.approveStatus = this.queryParams.approveStatus
+          params.beginTime = this.queryParams.beginTime
+          params.endTime = this.queryParams.endTime
           this.downloadExport(params)
         } else {
-          params.contentIds = this.contentIds.map(row => row.contentId)
+          params.contentIds = this.selectedContents.map(row => row.contentId)
           params.pageSizeBegin = 0
           params.pageSizeEnd = 0
           params.title = ''
@@ -110,17 +142,14 @@
           const isLogin = await blobValidate(data)
           if (isLogin) {
             saveAs(new Blob([data]), `信息导出_${new Date().getTime()}.xlsx`)
-            this.$emit('close')
           } else {
             const resText = await data.text()
             const rspObj = JSON.parse(resText)
             const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
             Message.error(errMsg)
           }
+          this.exportDialogVisible = false
         })
-      },
-      close() {
-        this.$emit('close')
       },
     },
   }

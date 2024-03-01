@@ -11,7 +11,8 @@ CREATE TABLE cms_copy_auth (
     create_by VARCHAR(255) COMMENT '创建人',
     create_time TIMESTAMP COMMENT '创建时间',
     update_by VARCHAR(255) COMMENT '修改人',
-    update_time TIMESTAMP COMMENT '修改时间'
+    update_time TIMESTAMP COMMENT '修改时间',
+    remark      varchar(255) COMMENT '备注'
 ) COMMENT '记录共享和接受站点';
 
 
@@ -31,6 +32,7 @@ CREATE TABLE cms_synchronous (
     create_by VARCHAR(255) COMMENT '创建人',
     create_time TIMESTAMP COMMENT '创建时间',
     update_by VARCHAR(255) COMMENT '修改人',
-    update_time TIMESTAMP COMMENT '修改时间'
+    update_time TIMESTAMP COMMENT '修改时间',
+    remark      varchar(255) COMMENT '备注'
 ) COMMENT '用栏目同步关系表';
 

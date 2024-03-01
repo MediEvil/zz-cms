@@ -2,10 +2,11 @@
   <div id="share-selector">
     <el-dialog
       :title="title"
-      :visible.sync="visible"
+      :visible.sync="open"
       width="1000px"
       :close-on-click-modal="false"
       append-to-body
+      @close="handleCancel"
       class="share-selector"
       style="padding: 10px 20px"
     >
@@ -140,7 +141,6 @@
         title: undefined,
         tipShow: false,
         loading: false,
-        visible: this.open,
         // 栏目树数据
         catalogOptions: undefined,
         // 站点名称
@@ -167,13 +167,7 @@
       },
       open() {
         this.visible = this.open
-      },
-      visible(newVal) {
-        if (newVal) {
-          this.getSiteList()
-        } else {
-          this.handleCancel()
-        }
+        this.getSiteList()
       },
       type: {
         handler(newValue, oldVal) {

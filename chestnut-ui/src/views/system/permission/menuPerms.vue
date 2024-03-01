@@ -146,7 +146,6 @@
       handleSave() {
         let permissions = []
         this.getMenuAllCheckedKeys().forEach(node => {
-          console.log(node)
           if (node.perms && node.perms != '' && !node.disabled) {
             permissions.push(node.perms)
           }

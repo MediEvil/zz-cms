@@ -15,6 +15,7 @@ const getters = {
   topbarRouters: state => state.permission.topbarRouters,
   defaultRoutes: state => state.permission.defaultRoutes,
   sidebarRouters: state => state.permission.sidebarRouters,
-  catalogId: state => state.shareData.catalogId,
+  catalog: state => state.dynamicMenu.catalog,
+  resourceData: state => state.dynamicMenu.resource,
 }
 export default getters

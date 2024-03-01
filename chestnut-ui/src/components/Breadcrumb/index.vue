@@ -32,7 +32,6 @@
     },
     methods: {
       getBreadcrumb() {
-        console.log('面包屑')
         // only show routes with meta.title
         let matched = this.$route.matched.filter(item => item.meta && item.meta.title)
 

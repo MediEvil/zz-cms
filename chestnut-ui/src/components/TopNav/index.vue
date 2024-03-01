@@ -126,12 +126,12 @@
           this.$store.dispatch('app/toggleSideBarHide', true)
         } else {
           // 显示左侧联动菜单
-          this.activeRoutes(key)
+          this.activeRoutes(key, true)
           this.$store.dispatch('app/toggleSideBarHide', false)
         }
       },
       // 当前激活的路由
-      activeRoutes(key) {
+      activeRoutes(key, topClick) {
         var routes = []
         if (this.childrenMenus && this.childrenMenus.length > 0) {
           this.childrenMenus.map(item => {
@@ -141,6 +141,9 @@
           })
         } else {
           routes = []
+        }
+        if (topClick) {
+          this.$router.push({ path: routes[0].path })
         }
         this.$store.commit('SET_SIDEBAR_ROUTERS', routes)
 

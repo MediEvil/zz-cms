@@ -206,7 +206,6 @@
         this.handleQuery()
       },
       statusFormat(row, column) {
-        console.log(111111111111111111, row, colum)
         return this.selectDictLabel(this.dict.type.CMSContentStatus, row[column])
       },
       statusTagType(status) {

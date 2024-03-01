@@ -74,7 +74,6 @@
       :data="contentList"
       :height="tableHeight"
       :max-height="tableMaxHeight"
-      @row-click="handleRowClick"
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" width="50" align="center" />
@@ -95,10 +94,11 @@
 
       <el-table-column label="发布" width="80" align="center" prop="status">
         <template slot-scope="scope">
-          <el-tag v-if="scope.row.status == 0" type="info">未发布</el-tag>
-          <el-tag v-if="scope.row.status == 30" type="success">已发布</el-tag>
-          <el-tag v-if="scope.row.status == 40" type="danger">已撤稿</el-tag>
-          <el-tag v-if="scope.row.status == 60" type="warning">已修改</el-tag>
+          <div v-for="item in dict.type.CMSContentPublishStatus" :key="item.label">
+            <el-tag v-if="scope.row.status == item.value" :type="item.type">
+              {{ item.label }}
+            </el-tag>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -116,7 +116,7 @@
 
   export default {
     name: 'shareConetentList',
-    dicts: ['CMSContentStatus', 'CMSContentAttribute'],
+    dicts: ['CMSContentPublishStatus'],
     props: {
       contentListId: {
         type: String,
@@ -186,12 +186,6 @@
         this.selectedRows = selection
         this.single = selection.length != 1
         this.multiple = !selection.length
-      },
-      handleRowClick(currentRow) {
-        // this.toggleAllCheckedRows();
-        // this.$refs.shareContentList.toggleRowSelection(currentRow);
-        // this.selectedRows = []
-        // this.selectedRows.push(currentRow);
       },
       toggleAllCheckedRows() {
         this.selectedRows.forEach(row => {

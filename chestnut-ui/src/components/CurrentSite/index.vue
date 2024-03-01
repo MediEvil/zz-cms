@@ -116,6 +116,7 @@
             this.$ELEMENT.currentSite = this.currentSite
             this.$cache.local.set('CurrentSite', this.currentSite)
             this.showCurrentSite = true
+            location.reload()
             if (changed) {
               this.$emit('update:closeDialog', false)
               this.refreshView()

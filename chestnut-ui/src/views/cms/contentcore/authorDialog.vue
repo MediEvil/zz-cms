@@ -91,7 +91,9 @@
         this.loadauthorList()
       },
       handleSubmit() {
-        this.$emit('ok', this.selectList)
+        if (this.selectList.length > 0) {
+          this.$emit('ok', this.selectList)
+        }
       },
       handleClose(done) {
         this.visible = false

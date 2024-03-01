@@ -1,21 +1,22 @@
 <template>
   <div>
-    <el-menu-item :style="menuSideStyle">
-      <div class="menuBackColor center">
+    <el-menu-item :style="menuSideStyle" :index="index">
+      <div class="center" v-if="childType == 'C'" :style="backgroundColor">
         <el-input
-          class="input"
+          :style="backgroundColor"
           placeholder="搜索"
           v-model="filterCatalogName"
           clearable
           size="mini"
+          class="input"
           suffix-icon="el-icon-search"
         >
         </el-input>
       </div>
 
-      <el-scrollbar :style="treeSideStyle" class="menuBackColor">
+      <el-scrollbar :style="(menuSideStyle, treeSideStyle)">
         <el-tree
-          class="menu_tree"
+          :style="backgroundColor"
           :data="treeData"
           :props="defaultProps"
           :expand-on-click-node="false"
@@ -23,14 +24,23 @@
           ref="tree"
           :filter-node-method="filterNode"
           highlight-current
-          :default-expanded-keys="treeExpandedKeys"
-          @node-click="clickDirectoryTree"
+          :default-expand-all="true"
+          :current-node-key="$store.getters.catalog.id"
+          @node-click="handleNodeClick"
         >
         </el-tree>
       </el-scrollbar>
 
-      <div class="menuBackColor center" v-if="childType == 'R'">
-        <el-input style="margin-top: -10px" class="input" v-model="recent_views" clearable size="mini"> </el-input>
+      <div class="center" v-if="childType == 'C'" :style="backgroundColor">
+        <el-input
+          style="margin-top: -10px"
+          :style="backgroundColor"
+          v-model="recent_views"
+          clearable
+          size="mini"
+          class="input"
+        >
+        </el-input>
       </div>
     </el-menu-item>
   </div>
@@ -39,9 +49,10 @@
 <script>
   import path from 'path'
   import { isExternal } from '@/utils/validate'
-  import { getDirectoryTreeData } from '@/api/contentcore/resourceClass'
-  import { getCatalogTreeData } from '@/api/contentcore/catalog'
   import AppLink from './Link'
+  import variables from '@/assets/styles/variables.scss'
+  import { mapState } from 'vuex'
+
   export default {
     name: 'SubMenuTreeItem',
     components: { AppLink },
@@ -54,19 +65,23 @@
         type: String,
         default: '',
       },
+      treeData: {
+        type: Array,
+        required: true,
+      },
+      index: String,
     },
     data() {
       return {
-        treeData: [],
         defaultProps: {
           children: 'children',
           label: 'label',
         },
-        menuSideHeight: 800,
-        treeSideHeight: 600,
+        menuSideHeight: 0,
+        treeSideHeight: 0,
         filterCatalogName: undefined,
         recent_views: '无',
-        treeExpandedKeys: [],
+        expandAll: false,
       }
     },
     watch: {
@@ -78,35 +93,11 @@
       let ClientHegiht = document.documentElement.clientHeight
       let attrHeight = 56 * 3
       this.menuSideHeight = ClientHegiht - attrHeight - 100
-      if (this.childType == 'R') {
-        getDirectoryTreeData().then(response => {
-          this.treeData = response.data.rows
-          this.treeSideHeight = this.menuSideHeight - 100
-          //默认选中
-          // this.$nextTick(() => {
-          //     this.selectedCatalogId = this.$cache.local.get("LastSelectedCatalogId");
-          //     if (this.selectedCatalogId && this.$refs.tree) {
-          //         this.$refs.tree.setCurrentKey(this.selectedCatalogId);
-          //         this.treeExpandedKeys = [this.selectedCatalogId];
-          //         this.$emit("node-click", this.$refs.tree.getCurrentNode());
-          //     } else {
-          //         let defaultCatalogId = this.catalogOptions[0].id
-          //         this.$refs.tree.setCurrentKey(defaultCatalogId);
-          //         this.treeExpandedKeys = [defaultCatalogId];
-          //         this.$emit("node-click", this.$refs.tree.getCurrentNode());
-          //     }
-          // })
-        })
-      }
-
-      if (this.childType == 'C') {
-        getCatalogTreeData().then(response => {
-          this.treeData = response.data.rows
-          this.treeSideHeight = this.menuSideHeight
-        })
-      }
+      this.treeSideHeight = this.menuSideHeight - 100
     },
     computed: {
+      ...mapState(['settings']),
+
       treeSideStyle() {
         return {
           height: this.treeSideHeight + 'px',
@@ -119,6 +110,17 @@
           padding: 0,
         }
       },
+      variables() {
+        return variables
+      },
+      defaultExpandedKeys() {
+        let arr = []
+        arr[0] = this.$store.getters.catalog.parentId
+        return arr
+      },
+      backgroundColor() {
+        return this.settings.sideTheme === 'theme-dark' ? variables.menuBackground : variables.menuLightBackground
+      },
     },
     methods: {
       // 筛选节点
@@ -126,16 +128,16 @@
         if (!value) return true
         return data.label.indexOf(value) > -1
       },
-      // 兄弟传参
-      clickDirectoryTree(data) {
+      // 节点点击事件
+      handleNodeClick(data) {
         // 需要通过this.childType 区分传递的ID
-        if (this.childType == 'C') {
-          this.$router.push({ path: '/information/information/management' })
-          this.$store.commit('SET_DATA', data.id)
+        if (this.childType === 'C') {
+          console.log(data)
+          this.$store.dispatch('dynamicMenu/setCatalog', data)
         }
-        if (this.childType == 'R') {
-          // this.$router.push({ path: "/cms/ad/editor", query: { adSpaceId: this.adSpaceId, id: response.data } });
-          // this.$store.commit("SET_DATA", data.id);
+        if (this.childType === 'R') {
+          this.expandAll = true
+          this.$store.dispatch('dynamicMenu/setResource', data)
         }
       },
       resolvePath(routePath, routeQuery) {
@@ -149,6 +151,7 @@
           let query = JSON.parse(routeQuery)
           return { path: path.resolve(this.basePath, routePath), query: query }
         }
+
         return path.resolve(this.basePath, routePath)
       },
     },
@@ -156,31 +159,12 @@
 </script>
 
 <style lang="scss">
-  .menuBackColor {
-    background-color: #304156 !important;
-  }
-
   .center {
     text-align: center;
   }
 
   .input {
     width: 80% !important;
-
-    input {
-      background: #304156;
-      color: #fff;
-    }
-  }
-
-  .menu_tree {
-    background-color: #304156 !important;
-
-    .el-tree-node {
-      color: rgb(191, 203, 217) !important;
-      // padding-left: 20px !important;
-      // line-height: 40px;
-    }
   }
 
   .el-scrollbar__wrap {

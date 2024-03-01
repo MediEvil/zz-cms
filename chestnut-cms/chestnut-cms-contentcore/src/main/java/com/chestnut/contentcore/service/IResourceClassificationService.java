@@ -10,11 +10,8 @@ import com.chestnut.contentcore.domain.dto.ResourceClassHandleDTO;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 public interface IResourceClassificationService extends IService<CmsResourceClassification> {
-
-
     /**
      * 构建资源分类树数据
      *
@@ -22,6 +19,14 @@ public interface IResourceClassificationService extends IService<CmsResourceClas
      * @return
      */
     List<TreeNode<String>> buildResourceClassTreeData(List<CmsResourceClassification> classifications);
+
+    /**
+     * 新增站点时构建基础资源
+     *
+     * @param
+     * @return
+     */
+    void addSiteResourceClass(Long siteId, String username);
 
     /**
      * 获取子级分类和文件数据列表

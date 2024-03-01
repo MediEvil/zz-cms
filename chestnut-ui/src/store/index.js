@@ -8,6 +8,7 @@ import permission from './modules/permission'
 import settings from './modules/settings'
 import getters from './getters'
 import shareData from './modules/shareData'
+import dynamicMenu from './modules/dynamicMenu'
 
 Vue.use(Vuex)
 
@@ -20,6 +21,7 @@ const store = new Vuex.Store({
     permission,
     settings,
     shareData,
+    dynamicMenu,
   },
   getters,
 })

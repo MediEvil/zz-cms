@@ -1,23 +1,23 @@
 package com.chestnut.contentcore.service.impl;
 
-import com.alibaba.excel.context.AnalysisContext;
-import com.alibaba.excel.read.listener.ReadListener;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.chestnut.common.validation.BeanValidators;
-import com.chestnut.contentcore.domain.CmsContent;
-import com.chestnut.contentcore.domain.CmsSiteApprove;
-import com.chestnut.contentcore.service.ISiteApproveService;
 import com.chestnut.common.async.AsyncTaskManager;
 import com.chestnut.common.exception.CommonErrorCode;
 import com.chestnut.common.redis.RedisCache;
 import com.chestnut.common.security.domain.LoginUser;
-import com.chestnut.common.utils.*;
+import com.chestnut.common.utils.Assert;
+import com.chestnut.common.utils.IdUtils;
+import com.chestnut.common.utils.NumberUtils;
+import com.chestnut.common.utils.ServletUtils;
+import com.chestnut.common.utils.SortUtils;
+import com.chestnut.common.utils.StringUtils;
 import com.chestnut.common.utils.file.FileExUtils;
 import com.chestnut.contentcore.ContentCoreConsts;
 import com.chestnut.contentcore.config.CMSConfig;
 import com.chestnut.contentcore.core.IProperty;
 import com.chestnut.contentcore.domain.CmsSite;
+import com.chestnut.contentcore.domain.CmsSiteApprove;
 import com.chestnut.contentcore.domain.dto.PublishPipeProp;
 import com.chestnut.contentcore.domain.dto.SiteDTO;
 import com.chestnut.contentcore.domain.dto.SiteDefaultTemplateDTO;
@@ -28,32 +28,41 @@ import com.chestnut.contentcore.listener.event.BeforeSiteDeleteEvent;
 import com.chestnut.contentcore.mapper.CmsSiteMapper;
 import com.chestnut.contentcore.perms.SitePermissionType;
 import com.chestnut.contentcore.perms.SitePermissionType.SitePrivItem;
+import com.chestnut.contentcore.service.ISiteApproveService;
 import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.CmsPrivUtils;
 import com.chestnut.contentcore.util.ConfigPropertyUtils;
 import com.chestnut.contentcore.util.SiteUtils;
-import com.chestnut.system.domain.*;
-import com.chestnut.system.domain.dto.UserImportData;
+import com.chestnut.system.domain.SysDictType;
+import com.chestnut.system.domain.SysMenu;
+import com.chestnut.system.domain.SysRole;
 import com.chestnut.system.enums.PermissionOwnerType;
 import com.chestnut.system.permission.MenuPermissionType;
 import com.chestnut.system.security.StpAdminUtil;
-import com.chestnut.system.service.*;
+import com.chestnut.system.service.ISysDictTypeService;
+import com.chestnut.system.service.ISysMenuService;
+import com.chestnut.system.service.ISysPermissionService;
+import com.chestnut.system.service.ISysRoleService;
 import com.google.common.collect.Lists;
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
-import org.codehaus.jettison.json.JSONException;
-import org.codehaus.jettison.json.JSONObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.StringWriter;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -66,6 +75,9 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 	private static final String CACHE_PREFIX = CMSConfig.CachePrefix + "site:";
 
 	private final ApplicationContext applicationContext;
+    @Lazy
+    @Resource
+    private ResourceClassificationServiceImpl resourceClassificationService;
 
 	private final ISysPermissionService permissionService;
 
@@ -131,8 +143,11 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 			site.setResourceUrl(site.getResourceUrl() + "/");
 		}
 		site.setSortFlag(SortUtils.getDefaultSortValue());
+        LoginUser operator = dto.getOperator();
 		site.createBy(dto.getOperator().getUsername());
 		this.save(site);
+        //新增基础文件夹
+        resourceClassificationService.addSiteResourceClass(site.getSiteId(), operator.getUsername());
 		this.clearCache(site.getSiteId());
 		// 授权给添加人
 		this.permissionService.grantPermission(PermissionOwnerType.User.name(),

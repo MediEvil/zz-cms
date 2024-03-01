@@ -1,14 +1,18 @@
 package com.chestnut.contentcore.domain.vo;
 
-import java.time.LocalDateTime;
-import java.util.Date;
-
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.Date;
 
 @Getter
 @Setter
 public class ListContentVO {
+    /*
+     * 栏目名称
+     */
+    private String catalogName;
 	/**
 	 * 呈送痕迹
 	 */
