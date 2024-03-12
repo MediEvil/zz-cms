@@ -46,10 +46,12 @@
       :limit="false"
       ref="uploadVideo"
     ></resource-upload-video>
+    <!-- 资源库dialog -->
     <resources-dialog
       @ok="uploadOk"
       :open.sync="openResourceDialog"
       :uploadType="uploadType"
+      :sizeType="sizeType"
       ref="uploadImages"
     ></resources-dialog>
   </div>
@@ -420,6 +422,7 @@
         openVideoDialog: false,
         openResourceDialog: false,
         uploadType: '',
+        sizeType: 0,
       }
     },
     methods: {
@@ -1065,20 +1068,24 @@
         if (cmd == 'xy-video') {
           this.openResourceDialog = true
           this.uploadType = 'video'
+          this.sizeType = 3
         }
 
         if (cmd == 'xy-audio') {
           this.openResourceDialog = true
           this.uploadType = 'audio'
+          this.sizeType = 0
         }
 
         if (cmd == 'xy-resource-images') {
           this.openResourceDialog = true
           this.uploadType = 'image'
+          this.sizeType = 1
         }
         if (cmd == 'xy-resource-files') {
           this.openResourceDialog = true
           this.uploadType = 'file'
+          this.sizeType = 0
         }
       },
       //上传成功
@@ -1135,7 +1142,7 @@
         if (results[0].resourceType == 'video') {
           let video = ''
           results.forEach(r => {
-            video += `<p><video src="${r.src}"  width='400' height='300' controls ></video></p><p></p>`
+            video += `<p><video src="${r.src}"  width='${r.width}' height='${r.height}' controls ></video></p><p></p>`
           })
           editor.execCommand('insertHTML', video)
         }

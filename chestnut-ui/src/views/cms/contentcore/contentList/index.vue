@@ -144,13 +144,14 @@
       <div style="margin-top: -20px">
         <b style="color: #000; font-size: 15px">请设置可以在列表中展示的栏:</b>
         <el-checkbox-group v-model="checkedColumns" size="mini" style="width: 100%; margin-top: 18px" text-color="#000">
-          <el-checkbox
-            v-for="item in checkBoxGroup"
-            :key="item"
-            :label="item"
-            :value="item"
-            style="width: 80px; margin-bottom: 12px"
-          ></el-checkbox>
+          <template v-for="item in checkBoxGroup">
+            <el-checkbox
+              :label="item"
+              :value="item"
+              :disabled="item == '信息标题'"
+              style="width: 80px; margin-bottom: 12px"
+            ></el-checkbox>
+          </template>
         </el-checkbox-group>
       </div>
       <div slot="footer" class="dialog-footer">
@@ -327,7 +328,6 @@
         this.loading = true
         this.queryParams.catalogId = this.catalogId
         getContentList(this.queryParams).then(response => {
-          console.log(1)
           this.contentList = response.data.rows
           this.total = parseInt(response.data.total)
           this.loading = false

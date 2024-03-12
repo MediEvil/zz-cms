@@ -86,26 +86,71 @@
           <audio controls style="width: 220px" :src="audioPath" v-if="uploadType == 'audio' && audioPath"></audio>
         </div>
 
-        <!-- <el-select v-model="imageSetting" placeholder="请选择" style="width: 65%" class="mb12" v-if="uploadType == 'image'">
-          <el-option v-for="item in imagesSettingOptions" :key="item.value" :label="item.label" :value="item.value"
-            :disabled="item.disabled">
-          </el-option>
-        </el-select>
+        <!-- 富文本打开图片上传 -->
+        <div v-if="sizeType == 1">
+          <el-select v-model="imageSetting" placeholder="请选择" style="width: 65%" class="mb12">
+            <el-option
+              v-for="item in imagesSettingOptions1"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+              :disabled="item.disabled"
+            >
+            </el-option>
+          </el-select>
+          <div class="mb12" v-if="imageSetting == 1">
+            <div class="mb12">
+              宽度：<el-input v-model="imagesWidth" type="number" :min="1" style="width: 70px"> </el-input> px
+            </div>
+          </div>
+        </div>
+        <!-- rightTab打开图片上传 -->
+        <div v-if="sizeType == 2">
+          <el-select v-model="imageSetting" placeholder="请选择" style="width: 65%" class="mb12">
+            <el-option
+              v-for="item in imagesSettingOptions2"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+              :disabled="item.disabled"
+            >
+            </el-option>
+          </el-select>
 
-        <div class="mb12" v-if="uploadType == 'image' && setImageSize">
+          <div class="mb12" v-if="imageSetting == 1 || imageSetting == 3">
+            <div class="mb12">
+              宽度：<el-input
+                v-model="imagesWidth"
+                style="width: 70px"
+                type="number"
+                :min="1"
+                @change="imagesWidthChange"
+              >
+              </el-input>
+              px
+            </div>
+            <div class="mb12" v-if="imageSetting == 3">
+              高度：<el-input
+                v-model="imagesHeight"
+                style="width: 70px"
+                type="number"
+                :min="1"
+                @change="imagesHeightChange"
+              >
+              </el-input>
+              px
+            </div>
+          </div>
+        </div>
+        <!-- 富文本打开视频上传 -->
+        <div class="mb12" v-if="sizeType == 3">
           <div class="mb12">
-            宽度：<el-input v-model="imagesWidth" style="width: 60px"> </el-input> px
+            宽度：<el-input v-model="videoWidth" type="number" style="width: 70px" :min="1"> </el-input>px
           </div>
-          <div>
-            高度：<el-input v-model="imagesHeight" style="width: 60px"> </el-input> px
-          </div>
-        </div> -->
-
-        <!-- <div class="mb12" v-if="uploadType == 'video'">
           <div class="mb12">
-            宽度：<el-input v-model="videoWidth" style="width: 60px"> </el-input>px
+            高度：<el-input v-model="videoHeight" type="number" style="width: 70px" :min="1"> </el-input>px
           </div>
-        </div> -->
+        </div>
       </div>
     </div>
 
@@ -207,6 +252,10 @@
         type: Boolean,
         default: false,
       },
+      sizeType: {
+        type: Number,
+        default: 0,
+      },
     },
     data() {
       return {
@@ -216,7 +265,7 @@
         // 选中数组
         selectedRows: [],
         classOptions: [],
-        imagesSettingOptions: [
+        imagesSettingOptions1: [
           {
             value: 1,
             label: '按固定宽度插图',
@@ -226,11 +275,25 @@
             label: '按原图尺寸插图',
           },
         ],
+        imagesSettingOptions2: [
+          {
+            value: 1,
+            label: '按固定宽度插图',
+          },
+          {
+            value: 2,
+            label: '按原图尺寸插图',
+          },
+          {
+            value: 3,
+            label: '按约束比例插图',
+          },
+        ],
         imageSetting: 1,
-        setImageSize: true,
         imagesWidth: 200,
         imagesHeight: 200,
-        videoWidth: 200,
+        videoWidth: undefined,
+        videoHeight: undefined,
         queryParams: {
           pageNum: 1,
           pageSize: 10,
@@ -254,6 +317,7 @@
         currentIndex: 0,
         previewGroup: [],
         filePreviewButton: false,
+        scale: 1, // 图片的比例
       }
     },
     watch: {
@@ -279,7 +343,9 @@
         this.getOptions()
       },
       imageSetting(val) {
-        this.setImageSize = val == 2 ? false : true
+        if (val == 1) {
+          this.imagesWidth = 200
+        }
       },
     },
     methods: {
@@ -341,7 +407,6 @@
           this.selectedRows = selection
         }
       },
-
       handleClickUpload() {
         if (this.uploadType == 'image') {
           this.openFileDialog = true
@@ -408,6 +473,18 @@
       handleSinglePreview(row) {
         if (this.uploadType == 'image') {
           this.imagePath = row.src
+          if (this.sizeType == 2 && this.imageSetting == 3) {
+            this.scale = row.width / row.height
+            this.imagesWidth = row.width
+            this.imagesHeight = row.height
+            // console.log('imagesWidth', this.imagesWidth);
+            // console.log('imagesHeight', this.imagesHeight);
+            // console.log('scale', this.scale);
+          } else {
+            this.scale = 1
+            this.imagesWidth = 200
+            this.imagesHeight = 200
+          }
         }
         if (this.uploadType == 'video') {
           this.videoPath = row.src
@@ -415,6 +492,12 @@
         if (this.uploadType == 'audio') {
           this.audioPath = row.src
         }
+      },
+      imagesWidthChange(val) {
+        this.imagesHeight = Math.round(val / this.scale)
+      },
+      imagesHeightChange(val) {
+        this.imagesWidth = Math.round(val * this.scale)
       },
       // 点击预览
       handlePreview(row, currentIndex) {
@@ -491,22 +574,42 @@
       },
       // 提交选中的资源
       handleSubmit() {
+        if (this.selectedRows.length == 0) {
+          this.$message.error({
+            message: '请添加需要上传的文件',
+          })
+          return
+        }
         let results = []
         this.selectedRows.forEach(item => {
-          results.push({
+          console.log(item)
+          let obj = {
             path: item.internalUrl,
             name: item.name,
             src: item.src, //文件预览地址
             downloadSrc: item.downloadSrc, //文件下载地址
-            width: this.setImageSize ? this.imagesWidth : item.width,
-            height: this.setImageSize ? this.imagesHeight : item.height,
             fileSize: item.fileSize,
             fileSizeName: item.fileSizeName,
             resourceType: item.resourceType,
             resourceId: item.resourceId,
             suffix: item.suffix, // 文件后缀
             filePreviewButton: this.filePreviewButton, // 判断是否打开附件预览
-          })
+          }
+          // 选择了按宽度插图
+          if (this.imageSetting == 1) {
+            obj.width = this.imagesWidth
+          }
+          // 选择了按约束比例插图
+          if (this.sizeType == 2 && this.imageSetting == 3) {
+            obj.width = this.imagesWidth
+            obj.height = this.imagesHeight
+          }
+          // 视频的宽高
+          if (this.sizeType == 3) {
+            obj.width = this.videoWidth > 0 ? this.videoWidth : item.width
+            obj.height = this.videoHeight > 0 ? this.videoHeight : item.height
+          }
+          results.push(obj)
         })
         this.reset()
         this.$emit('ok', results)
@@ -522,9 +625,12 @@
         this.audioPath = undefined
         this.filePreviewButton = false
         this.visible = false
-        this.setImageSize = 1
+        this.imageSetting = 1
         this.imagesWidth = 200
         this.imagesHeight = 200
+        this.videoWidth = undefined
+        this.videoHeight = undefined
+        this.scale = 1
       },
       // 说明dialog关闭
       closeRemarkDialog() {
@@ -559,6 +665,15 @@
         display: flex;
         justify-content: center;
         align-items: center;
+      }
+
+      input::-webkit-outer-spin-button,
+      input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+      }
+
+      input[type='number'] {
+        -moz-appearance: textfield;
       }
     }
   }

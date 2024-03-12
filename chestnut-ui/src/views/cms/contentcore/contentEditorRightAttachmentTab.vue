@@ -71,6 +71,7 @@
       @ok="handleResourceOk"
       :uploadType="uploadType"
       :singleChoose="singleChoose"
+      :sizeType="sizeType"
       ref="uploadImages"
     ></resources-dialog>
     <!-- 新增图片和文件类型 dialog  -->
@@ -123,6 +124,7 @@
         singleChoose: false, // 只有选择附件 可以多选择
         downloadFileGroup: [],
         openDownlaodDialog: false,
+        sizeType: 0,
       }
     },
     watch: {
@@ -139,13 +141,10 @@
         this.form.firstImage = val
       },
       handleEdit(type) {
+        this.singleChoose = type == 'file' ? false : true
+        this.sizeType = type == 'image' ? 2 : 0
         this.uploadType = type
         this.openResourceDialog = true
-        if (type == 'file') {
-          this.singleChoose = false
-        } else {
-          this.singleChoose = true
-        }
       },
       // 点击新增
       handleAdd(type) {
