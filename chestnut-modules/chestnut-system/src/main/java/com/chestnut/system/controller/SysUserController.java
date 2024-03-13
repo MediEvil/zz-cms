@@ -39,11 +39,23 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.StringWriter;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -67,6 +79,27 @@ public class SysUserController extends BaseRestController {
 
 	protected final Validator validator;
 
+    /**
+     * 根据用户ID获取详细信息
+     */
+    @GetMapping(value = {"/getInfoByName"})
+    public R<?> getInfoByName(@RequestParam("userName") String userName) {
+        List<SysUser> list = userService.lambdaQuery().eq(SysUser::getNickName, userName).list();
+        Long userId = 0L;
+        if (!list.isEmpty()) {
+            userId = list.get(0).getUserId();
+        }
+        SysUser user = null;
+        if (IdUtils.validate(userId)) {
+            user = userService.getById(userId);
+            user.setAvatarSrc(SystemConfig.getResourcePrefix() + user.getAvatar());
+
+        }
+        SysDept deptById = deptService.getById(user.getDeptId());
+        user.setDeptName(deptById.getDeptName());
+        List<SysPost> sysPosts = postService.selectPostListByUserId(userId);
+        return R.ok(UserInfoVO.builder().posts(sysPosts).user(user).build());
+    }
 	/**
 	 * 获取用户列表
 	 */

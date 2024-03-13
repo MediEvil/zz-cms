@@ -1,26 +1,5 @@
 package com.chestnut.common.log.restful;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.reflect.MethodSignature;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Component;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.multipart.MultipartFile;
-
 import com.chestnut.common.domain.R;
 import com.chestnut.common.log.ILogHandler;
 import com.chestnut.common.log.ILogType;
@@ -33,8 +12,27 @@ import com.chestnut.common.security.anno.Priv;
 import com.chestnut.common.security.domain.LoginUser;
 import com.chestnut.common.utils.JacksonUtils;
 import com.chestnut.common.utils.ServletUtils;
-
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Restful Controller 访问日志
@@ -113,6 +111,18 @@ public class RestfulLogType implements ILogType {
 			if (Objects.nonNull(result)) {
 				if (result instanceof R<?> r) {
 					logData.setResponseCode(r.getCode());
+					Object data = r.getData();
+                    if (data instanceof Map) {
+                        // 执行类型转换
+                        logDetail.setResponseResult((Map<String, Object>) data);
+                    }
+                    if (data != null) {
+                        LogDetail logDetail1 = new LogDetail();
+                        BeanUtils.copyProperties(data, logDetail1);
+                        if (logDetail1.getContentId() != null) {
+                            logDetail.setContentId(logDetail1.getContentId());
+                        }
+                    }
 				} else {
 					logData.setResponseCode(HttpStatus.OK.value());
 				}
@@ -127,6 +137,7 @@ public class RestfulLogType implements ILogType {
 				logData.setResponseCode(ServletUtils.getResponse().getStatus());
 			}
 			logDetail.setDetails(logData);
+
 			// 处理日志
 			this.logHandlers.forEach(h -> {
 				if (h.test(RestfulLogType.TYPE)) {

@@ -1,9 +1,5 @@
 package com.chestnut.contentcore.service;
 
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.domain.TreeNode;
@@ -15,6 +11,10 @@ import com.chestnut.contentcore.domain.dto.CatalogApplyConfigPropsDTO;
 import com.chestnut.contentcore.domain.dto.CatalogApplyPublishPipeDTO;
 import com.chestnut.contentcore.domain.dto.CatalogUpdateDTO;
 import com.chestnut.contentcore.domain.dto.SiteDefaultTemplateDTO;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 
 public interface ICatalogService extends IService<CmsCatalog> {
 	
@@ -43,6 +43,13 @@ public interface ICatalogService extends IService<CmsCatalog> {
 	 */
 	List<TreeNode<String>> SynPermissionsCatalogTreeData(List<CmsCatalog> catalogs,Long sourceSiteId,String shareAndAcceptType,Long catalogId);
 
+    /**
+     * 移动构建栏目树数据
+     *
+     * @param catalogs
+     * @return
+     */
+    List<TreeNode<String>> transferTreeData(List<CmsCatalog> catalogs, Long catalogId);
 	/**
 	 * 构建栏目树数据
 	 * 

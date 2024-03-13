@@ -11,7 +11,11 @@ import com.chestnut.common.log.enums.BusinessType;
 import com.chestnut.common.security.anno.Priv;
 import com.chestnut.common.security.web.BaseRestController;
 import com.chestnut.common.staticize.StaticizeService;
-import com.chestnut.common.utils.*;
+import com.chestnut.common.utils.Assert;
+import com.chestnut.common.utils.DateUtils;
+import com.chestnut.common.utils.IdUtils;
+import com.chestnut.common.utils.ServletUtils;
+import com.chestnut.common.utils.StringUtils;
 import com.chestnut.common.utils.file.FileExUtils;
 import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.domain.CmsTemplate;
@@ -34,7 +38,15 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.util.List;
@@ -71,7 +83,7 @@ public class TemplateController extends BaseRestController {
 								@RequestParam(value = "filename", required = false) String filename) {
 		PageRequest pr = this.getPageRequest();
 		CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
-		this.templateService.scanTemplates(site);
+//		this.templateService.scanTemplates(site);
 		Page<CmsTemplate> page = this.templateService.lambdaQuery().eq(CmsTemplate::getSiteId, site.getSiteId())
 				.eq(StringUtils.isNotEmpty(publishPipeCode), CmsTemplate::getPublishPipeCode, publishPipeCode)
 				.like(StringUtils.isNotEmpty(filename), CmsTemplate::getPath, filename)
@@ -101,7 +113,7 @@ public class TemplateController extends BaseRestController {
 	@GetMapping("/{templateId}")
 	public R<?> getTemplateDetail(@PathVariable("templateId") String templateId) {
 		CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
-		this.templateService.scanTemplates(site);
+//		this.templateService.scanTemplates(site);
 
 		CmsTemplate template = this.templateService.getById(templateId);
 		Assert.notNull(template, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("templateId", templateId));

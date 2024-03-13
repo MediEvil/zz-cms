@@ -1,7 +1,7 @@
 <template>
   <el-table :data="data" :height="height" :max-height="maxHeight" size="small" @selection-change="selectionChange">
     <el-table-column align="center" type="selection" width="50" />
-    <el-table-column align="center" width="30">
+    <el-table-column align="center" width="32">
       <template slot-scope="scope">
         <show-icon-by-copy-type :copyType="scope.row.copyType" />
       </template>
@@ -9,12 +9,18 @@
     <el-table-column align="center" label="序号" prop="contentId" width="130" v-if="colData[11].istrue" />
     <el-table-column align="center" label="预览" prop="contentType" width="50" v-if="colData[5].istrue">
       <template slot-scope="scope">
-        <el-button icon="el-icon-view" size="small" type="text" @click="preview(scope.row)" />
+        <i class="el-icon-view" style="font-size: 14px; color: #409eff" @click="preview(scope.row)"></i>
       </template>
     </el-table-column>
-    <el-table-column align="center" label="置顶" prop="topFlag" width="50" v-if="colData[9].istrue">
+    <el-table-column align="center" label="置顶" prop="topFlag" width="80" v-if="colData[9].istrue">
       <template slot-scope="scope">
-        <el-button icon="el-icon-upload2" size="small" type="text" @click="setTop(scope.row)" />
+        <i
+          v-if="scope.row.topFlag == '0'"
+          class="el-icon-upload2"
+          style="font-size: 14px; color: #409eff"
+          @click="setTop(scope.row)"
+        ></i>
+        <span v-else style="color: red" @click="setTop(scope.row)"> [置顶]</span>
       </template>
     </el-table-column>
     <el-table-column :label="$t('CMS.Content.Title')" :show-overflow-tooltip="true" v-if="colData[0].istrue">
@@ -27,11 +33,16 @@
 
     <el-table-column align="center" label="显示时间" prop="displayTime" width="160" v-if="colData[1].istrue">
       <template slot-scope="scope">
-        <!--        todo: time wrong-->
-        <span>{{ parseTime(scope.row.createTime) }}</span>
+        <span>{{ parseTime(scope.row.publishDate) }}</span>
       </template>
     </el-table-column>
-    <el-table-column align="center" label="录入人" prop="contentType" width="90" v-if="colData[3].istrue" />
+    <el-table-column align="center" label="录入人" prop="editor" width="90" v-if="colData[3].istrue">
+      <template slot-scope="scope">
+        <span @click="lookEditor(scope.row)">
+          {{ scope.row.editor }}
+        </span>
+      </template>
+    </el-table-column>
     <el-table-column align="center" label="来源" prop="source" width="110" v-if="colData[2].istrue" />
     <el-table-column align="center" label="审核" prop="approveStatus" width="80">
       <template slot-scope="scope">
@@ -45,10 +56,26 @@
         <dict-tag :options="dict.type.CMSContentStatus" :value="scope.row.status" />
       </template>
     </el-table-column>
-    <el-table-column align="center" label="图示" prop="contentType" width="50" v-if="colData[10].istrue" />
-    <!-- prop="file" -->
-    <el-table-column align="center" label="附件" width="50" />
-    <el-table-column align="center" label="痕迹" prop="contentType" width="50" v-if="colData[6].istrue" />
+    <el-table-column align="center" label="图示" prop="contentType" width="50" v-if="colData[10].istrue">
+      <template slot-scope="scope">
+        <i class="el-icon-picture" v-if="scope.row.logoSrc" style="font-size: 20px" @click="rowShow(scope.row)"> </i>
+      </template>
+    </el-table-column>
+    <el-table-column align="center" label="附件" width="50">
+      <template slot-scope="scope">
+        <i
+          class="el-icon-paperclip"
+          v-if="scope.row.fileSrc"
+          style="font-size: 20px"
+          @click="rowDownload(scope.row)"
+        ></i>
+      </template>
+    </el-table-column>
+    <el-table-column align="center" label="痕迹" prop="contentType" width="50" v-if="colData[6].istrue">
+      <template slot-scope="scope">
+        <i class="el-icon-printer" style="font-size: 20px" @click="rowTrace(scope.row)"></i>
+      </template>
+    </el-table-column>
     <el-table-column align="center" label="呈送" prop="contentType" width="50">
       <template slot-scope="scope">
         <div v-if="scope.row.submissionTrace" class="svg-style" @click="rowShare(scope.row)">
@@ -122,11 +149,52 @@
         type: Array,
         required: true,
       },
+      lookEditor: {
+        type: Function,
+        required: false,
+      },
+      rowShow: {
+        type: Function,
+        required: false,
+      },
+      rowDownload: {
+        type: Function,
+        required: false,
+      },
+      rowTrace: {
+        type: Function,
+        required: false,
+      },
     },
   }
 </script>
 
 <style lang="scss" scoped>
+  .cite {
+    color: #fff;
+    background: red;
+    border-radius: 2px;
+    width: 18px;
+    height: 18px;
+    line-height: 20px;
+  }
+  .link {
+    color: #fff;
+    background: #1890ff;
+    border-radius: 2px;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+  }
+  .article {
+    color: #000;
+    background: #fff;
+    border-radius: 2px;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    font-size: 20px;
+  }
   .svg-style {
     width: 100%;
     height: 100%;

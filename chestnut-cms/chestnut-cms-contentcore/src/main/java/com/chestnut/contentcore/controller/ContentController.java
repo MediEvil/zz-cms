@@ -16,6 +16,7 @@ import com.chestnut.common.security.domain.LoginUser;
 import com.chestnut.common.security.web.BaseRestController;
 import com.chestnut.common.utils.IdUtils;
 import com.chestnut.common.utils.ServletUtils;
+import com.chestnut.common.utils.SortUtils;
 import com.chestnut.common.utils.StringUtils;
 import com.chestnut.contentcore.core.IContent;
 import com.chestnut.contentcore.core.IContentType;
@@ -33,12 +34,14 @@ import com.chestnut.contentcore.domain.dto.ContentApproveDTO;
 import com.chestnut.contentcore.domain.dto.ContentDTO;
 import com.chestnut.contentcore.domain.dto.ContentDeleteDTO;
 import com.chestnut.contentcore.domain.dto.ContentDownloadDTO;
+import com.chestnut.contentcore.domain.dto.ContentMergeDTO;
 import com.chestnut.contentcore.domain.dto.CopyContentCatalogDTO;
 import com.chestnut.contentcore.domain.dto.CopyContentDTO;
 import com.chestnut.contentcore.domain.dto.MoveContentDTO;
 import com.chestnut.contentcore.domain.dto.PublishContentDTO;
 import com.chestnut.contentcore.domain.dto.SetTopContentDTO;
 import com.chestnut.contentcore.domain.dto.SortContentDTO;
+import com.chestnut.contentcore.domain.dto.SortDTO;
 import com.chestnut.contentcore.domain.vo.ContentVO;
 import com.chestnut.contentcore.domain.vo.ListContentVO;
 import com.chestnut.contentcore.enums.ApproveProcessStatus;
@@ -46,7 +49,9 @@ import com.chestnut.contentcore.enums.CmsContentFieldOfSearch;
 import com.chestnut.contentcore.enums.ContentApproveStatus;
 import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.enums.ContentDeleteApproveFlag;
+import com.chestnut.contentcore.enums.IsAsc;
 import com.chestnut.contentcore.enums.ShareAndAcceptType;
+import com.chestnut.contentcore.enums.SortType;
 import com.chestnut.contentcore.enums.Status;
 import com.chestnut.contentcore.enums.SubmissionTraceType;
 import com.chestnut.contentcore.fixed.dict.ContentAttribute;
@@ -115,6 +120,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 /**
@@ -158,6 +164,73 @@ public class ContentController extends BaseRestController {
 
     private final IContentApproveHistoryService contentApproveHistoryService;
 
+    /**
+     * 合并内容
+     *
+     * @param dto
+     * @return
+     */
+    @PostMapping("/mergeContentEditor")
+    public R<?> mergeContentEditor(@RequestBody @Validated ContentMergeDTO dto) {
+        // 获取文章内容类型
+        IContentType ct = ContentCoreUtils.getContentType("article");
+        Long catalogId = dto.getCatalogId();
+        List<Long> contentIds = dto.getContentIds();
+
+        // 排序内容
+        List<CmsContent> list = this.contentService.lambdaQuery()
+                .in(CmsContent::getContentId, contentIds)
+                .last(dto.getSort() == 0 ? "ORDER BY create_time ASC" : "ORDER BY create_time DESC")
+                .list();
+        List<Long> sortedContentIds = list.stream()
+                .map(CmsContent::getContentId)
+                .collect(Collectors.toList());
+
+        int informationInterval = dto.getInterval();
+        StringJoiner magsJoiner = new StringJoiner("<br/>");
+
+        for (int index = 0; index < sortedContentIds.size(); index++) {
+            Long contentId = sortedContentIds.get(index);
+            // 初始化编辑器内容
+            ContentVO vo = ct.initEditor(catalogId, contentId);
+            String contentHtml = vo.getContentHtml();
+
+            // 添加标题和内容到StringJoiner中
+            magsJoiner.add("<p style=\"text-align: center;\">" + vo.getTitle() + "</p>");
+            magsJoiner.add(contentHtml);
+
+            // 添加信息间隔行
+            if (index < sortedContentIds.size() - 1) {
+                for (int i = 0; i < informationInterval; i++) {
+                    magsJoiner.add(""); // 添加空行
+                }
+            }
+        }
+
+        if (dto.getDelete() == 1) {
+            // 删除原内容
+            ContentDeleteDTO contentDeleteDTO = new ContentDeleteDTO();
+            contentDeleteDTO.setContentIds(dto.getContentIds());
+
+            // 下线被引用和链接的内容
+            List<CmsContent> referencedContents = this.contentService.lambdaQuery()
+                    .in(CmsContent::getCopyId, contentDeleteDTO.getContentIds())
+                    .in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
+                    .list();
+            List<Long> offlineContentIds = referencedContents.stream()
+                    .map(CmsContent::getContentId)
+                    .collect(Collectors.toList());
+            this.contentService.offline(offlineContentIds, StpAdminUtil.getLoginUser());
+
+            // 删除内容
+            contentDeleteDTO.setOperator(StpAdminUtil.getLoginUser());
+            this.contentService.deleteContents(contentDeleteDTO);
+        }
+
+        // 将拼接好的字符串返回
+        String result = magsJoiner.toString();
+        return R.ok(result);
+    }
     /**
      * 返回呈送来源
      *
@@ -509,6 +582,7 @@ public class ContentController extends BaseRestController {
             vo.setFileSrc(InternalUrlUtils.getActualPreviewUrl(content.getFile()));
             vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
             vo.setInternalUrl(InternalUrlUtils.getInternalUrl(InternalDataType_Content.ID, content.getContentId()));
+
             list.add(vo);
         });
         return this.bindDataTable(list, (int) page.getTotal());
@@ -571,9 +645,11 @@ public class ContentController extends BaseRestController {
     /**
      * 内容编辑数据初始化
      */
+    @Log(title = "查看", businessType = BusinessType.OTHER)
     @GetMapping("/init/{catalogId}/{contentType}/{contentId}")
     public R<ContentVO> initContentEditor(@PathVariable("catalogId") @LongId Long catalogId,
-                                          @PathVariable("contentType") String contentType, @PathVariable("contentId") Long contentId) {
+                                          @PathVariable("contentType") String contentType,
+                                          @PathVariable("contentId") Long contentId) {
         IContentType ct = ContentCoreUtils.getContentType(contentType);
         // 获取初始化数据
         ContentVO vo = ct.initEditor(catalogId, contentId);
@@ -581,6 +657,7 @@ public class ContentController extends BaseRestController {
 
         // 事件扩展
         this.applicationContext.publishEvent(new AfterContentEditorInitEvent(this, vo));
+
         return R.ok(vo);
     }
 
@@ -592,13 +669,16 @@ public class ContentController extends BaseRestController {
             throws IOException {
         IContentType ct = ContentCoreUtils.getContentType(contentType);
         IContent<?> content = ct.readRequest(request);
+        CmsContent contentEntity = content.getContentEntity();
         content.setOperator(StpAdminUtil.getLoginUser());
         PermissionUtils.checkPermission(CatalogPrivItem.AddContent.getPermissionKey(content.getCatalogId()),
                 content.getOperator());
 
         AsyncTask task = this.contentService.addContent(content);
-
-        return R.ok(Map.of("taskId", task.getTaskId()));
+        HashMap<String, Object> data = new HashMap<>();
+        data.put("taskId", task.getTaskId());
+        data.put("content", contentEntity);
+        return R.ok(data);
     }
 
 
@@ -609,6 +689,7 @@ public class ContentController extends BaseRestController {
             throws IOException {
         IContentType ct = ContentCoreUtils.getContentType(contentType);
         IContent<?> content = ct.readRequest(request);
+        CmsContent contentEntity = content.getContentEntity();
         content.setOperator(StpAdminUtil.getLoginUser());
         //当前信息为链接内容时不可编辑
         if (content.getContentEntity().getCopyType() != null && ContentCopyType.IsLinkd(content.getContentEntity().getCopyType())) {
@@ -618,8 +699,10 @@ public class ContentController extends BaseRestController {
         PermissionUtils.checkPermission(CatalogPrivItem.EditContent.getPermissionKey(content.getCatalogId()),
                 content.getOperator());
         AsyncTask task = this.contentService.saveContent(content);
-
-        return R.ok(Map.of("taskId", task.getTaskId()));
+        HashMap<String, Object> data = new HashMap<>();
+        data.put("taskId", task.getTaskId());
+        data.put("content", contentEntity);
+        return R.ok(data);
     }
 
     @Log(title = "删除内容", businessType = BusinessType.DELETE)
@@ -800,6 +883,14 @@ public class ContentController extends BaseRestController {
     @Log(title = "转移内容", businessType = BusinessType.UPDATE)
     @PostMapping("/move")
     public R<?> move(@RequestBody @Validated MoveContentDTO dto) {
+        List<Long> contentIds = dto.getContentIds();
+        List<CmsContent> list = contentService.lambdaQuery().in(CmsContent::getContentId, contentIds).list();
+        for (CmsContent content : list) {
+            if (content.getApproveStatus() == ContentApproveStatus.WAITAPPROVED.getValue()) {
+                return R.ok("审核中信息无法转移");
+            }
+        }
+
         dto.setOperator(StpAdminUtil.getLoginUser());
         this.contentService.move(dto);
         return R.ok();
@@ -830,7 +921,7 @@ public class ContentController extends BaseRestController {
     /**
      * 排序
      */
-    @Log(title = "内容排序", businessType = BusinessType.UPDATE)
+    @Log(title = "排序", businessType = BusinessType.UPDATE)
     @PostMapping("/sort")
     public R<?> sort(@RequestBody @Validated SortContentDTO dto) {
         dto.setOperator(StpAdminUtil.getLoginUser());
@@ -838,6 +929,84 @@ public class ContentController extends BaseRestController {
         return R.ok();
     }
 
+    /**
+     * 获取排序内容
+     */
+    @GetMapping("/listSort")
+    public R<?> listSort(@RequestParam(name = "catalogId", required = false) Long catalogId,
+                         @RequestParam(name = "beginNumber", required = false, defaultValue = "0") Integer beginNumber,
+                         @RequestParam(name = "endNumbers", required = false, defaultValue = "10") Integer endNumbers) {
+        CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
+        // 查询符合条件的内容列表
+        List<CmsContent> list = contentService.lambdaQuery()
+                .eq(CmsContent::getSiteId, site.getSiteId())
+                .eq(CmsContent::getCatalogId, catalogId)
+                .orderByDesc(CmsContent::getTopFlag)
+                .orderByDesc(CmsContent::getSortFlag)
+                .last("LIMIT " + beginNumber + ", " + endNumbers).list();
+        return R.ok(list);
+    }
+
+    /**
+     * 排序内容
+     */
+    @Log(title = "内容排序", businessType = BusinessType.UPDATE)
+    @PostMapping("/sortByContents")
+    public R<?> contentSort(@RequestBody @Validated SortDTO dto) {
+        List<CmsContent> contents = dto.getContents();
+        contentService.updateBatchById(contents);
+        return R.ok();
+    }
+
+    /**
+     * 重新排序内容
+     */
+    @Log(title = "排序", businessType = BusinessType.UPDATE)
+    @PostMapping("/Reorder")
+    public R<?> Reorder(@RequestBody @Validated SortDTO dto) {
+        // 获取目录ID和当前站点信息
+        Long catalogId = dto.getCatalogId();
+        CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
+
+        // 查询符合条件的内容列表
+        LambdaQueryChainWrapper<CmsContent> q = contentService.lambdaQuery()
+                .eq(CmsContent::getSiteId, site.getSiteId())
+                .eq(CmsContent::getCatalogId, catalogId);
+
+        // 根据排序类型进行排序
+        if (SortType.TIME_SORTING.getValue().equals(dto.getSortType())) {
+            // 按创建时间排序
+            if (IsAsc.ASC.getValue().equals(dto.getIsAsc())) {
+                // 升序
+                q.orderByAsc(CmsContent::getCreateTime);
+            }
+            else {
+                // 降序
+                q.orderByDesc(CmsContent::getCreateTime);
+            }
+        }
+        else {
+            // 按标题排序
+            if (IsAsc.ASC.getValue().equals(dto.getIsAsc())) {
+                // 升序
+                q.orderByAsc(CmsContent::getTitle);
+            }
+            else {
+                // 降序
+                q.orderByDesc(CmsContent::getTitle);
+            }
+        }
+        // 获取排序后的内容列表
+        List<CmsContent> list = q.list();
+        // 更新排序标识并批量更新内容
+        for (CmsContent content : list) {
+            content.setSortFlag(SortUtils.getDefaultSortValue());
+        }
+        contentService.updateBatchById(list);
+
+        // 返回操作成功信息
+        return R.ok();
+    }
     /**
      * 下线
      */

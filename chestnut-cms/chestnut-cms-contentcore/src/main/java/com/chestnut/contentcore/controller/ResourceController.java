@@ -84,6 +84,30 @@ public class ResourceController extends BaseRestController {
     /**
      * 文件下载
      */
+    @GetMapping("/downloadFile")
+    public void downloadFile(@RequestParam("path") String path, HttpServletResponse response) throws IOException {
+        File file = new File(path);
+        if (file.exists()) {
+            response.setContentType("application/octet-stream");
+            response.setHeader("Content-Disposition", "attachment; filename=" + file.getName());
+            try (FileInputStream fileInputStream = new FileInputStream(file); OutputStream out = response.getOutputStream()) {
+                byte[] buffer = new byte[4096];
+                int length;
+                while ((length = fileInputStream.read(buffer)) > 0) {
+                    out.write(buffer, 0, length);
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        else {
+            response.getWriter().println("File not found");
+        }
+
+    }
+    /**
+     * 文件下载
+     */
     @GetMapping("/downloadResource")
     public void downloadResource(@RequestParam("resourceId") Long resourceId, HttpServletResponse response) throws IOException {
         CmsResource resourceById = this.resourceService.getById(resourceId);
@@ -264,6 +288,7 @@ public class ResourceController extends BaseRestController {
                 if (StringUtils.isNotEmpty(name)) {
                     dto.setName(name);
                 }
+                //TODO 避免多文件过大记得多线程处理或者异步进行
                 CmsResource r = this.resourceService.addResource(dto);
                 r.setDownloadSrc(CMSBackendContext + r.getResourceId());
                 if (r.getPath().startsWith("http://") || r.getPath().startsWith("https://")) {

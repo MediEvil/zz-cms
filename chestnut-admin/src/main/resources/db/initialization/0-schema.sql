@@ -29,6 +29,7 @@ CREATE TABLE `cc_comment`(
     `client_type`  varchar(20)   NULL DEFAULT NULL COMMENT '客户端类型',
     `user_agent`   varchar(255)  NULL DEFAULT NULL COMMENT 'User-Agent',
     `del_flag`     tinyint            DEFAULT 0,
+    `deleted` tinyint DEFAULT 0,
     PRIMARY KEY (`comment_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
@@ -579,56 +580,58 @@ CREATE TABLE `cms_block`(
 -- Table structure for cms_catalog
 -- ----------------------------
 DROP TABLE IF EXISTS `cms_catalog`;
-CREATE TABLE `cms_catalog`(
-    `catalog_id`         bigint        NOT NULL COMMENT '主键ID',
-    `site_id`            bigint        NOT NULL COMMENT '站点ID',
-    `parent_id`          bigint        NULL     DEFAULT NULL COMMENT '父级栏目ID',
-    `name`               varchar(100)  NOT NULL COMMENT '栏目名称',
-    `logo`               varchar(255)  NULL     DEFAULT NULL COMMENT '栏目引导图',
-    `alias`              varchar(100)  NOT NULL COMMENT '栏目别名',
-    `description`        varchar(255)  NULL     DEFAULT NULL COMMENT '栏目简介',
-    `ancestors`          varchar(500)  NULL     DEFAULT NULL COMMENT '栏目祖级IDs',
-    `dept_code`          varchar(100)  NULL     DEFAULT NULL COMMENT '所属部门编码',
-    `catalog_type`       varchar(50)   NOT NULL COMMENT '栏目类型',
-    `path`               varchar(50)   NOT NULL COMMENT '站点路径',
-    `redirect_url`       varchar(255)  NULL     DEFAULT NULL COMMENT '标题栏目跳转地址',
-    `static_flag`        char(1)       NOT NULL DEFAULT '1' COMMENT '是否生成静态页面',
-    `visible_flag`       char(1)       NOT NULL DEFAULT '1' COMMENT '栏目是否可见',
-    `sort_flag`          bigint        NOT NULL COMMENT '排序字段',
-    `index_template`     varchar(100)  NULL     DEFAULT NULL COMMENT '栏目首页模板',
-    `index_file_name`    varchar(100)  NULL     DEFAULT NULL COMMENT '栏目首页命名',
-    `list_template`      varchar(100)  NULL     DEFAULT NULL COMMENT '列表页模板',
-    `list_name_rule`     varchar(100)  NULL     DEFAULT NULL COMMENT '列表页命名规则',
-    `detail_template`    varchar(100)  NULL     DEFAULT NULL COMMENT '详情页模板',
-    `detail_name_rule`   varchar(100)  NULL     DEFAULT NULL COMMENT '详情页命名规则',
-    `tree_level`         int           NOT NULL COMMENT '栏目层级',
-    `child_count`        int           NOT NULL COMMENT '子栏目数',
-    `content_count`      int           NOT NULL COMMENT '内容数量',
-    `status`             char(1)       NULL     DEFAULT NULL COMMENT '状态',
-    `hit_count`          int           NULL     DEFAULT NULL COMMENT '点击量',
-    `seo_keywords`       varchar(400)  NULL     DEFAULT NULL COMMENT 'SEO关键词',
-    `seo_description`    varchar(1000) NULL     DEFAULT NULL COMMENT 'SEO描述',
-    `seo_title`          varchar(200)  NULL     DEFAULT NULL COMMENT 'SEO标题',
-    `publish_pipe_props` mediumtext    NULL COMMENT '发布平台属性',
-    `config_props`       varchar(2000) NULL     DEFAULT NULL COMMENT '扩展配置',
-    `create_by`          varchar(50)   NOT NULL COMMENT '创建人',
-    `create_time`        datetime(0)   NOT NULL COMMENT '创建时间',
-    `update_by`          varchar(50)   NULL     DEFAULT NULL COMMENT '最后修改人',
-    `update_time`        datetime(0)   NULL     DEFAULT NULL COMMENT '最后修改时间',
-    `remark`             varchar(255)  NULL     DEFAULT NULL COMMENT '备注',
+-- ry_cms.cms_catalog definition
+
+CREATE TABLE `cms_catalog`
+(
+    `catalog_id`                  bigint                                  NOT NULL COMMENT '主键ID',
+    `site_id`                     bigint                                  NOT NULL COMMENT '站点ID',
+    `parent_id`                   bigint                                                   DEFAULT NULL COMMENT '父级栏目ID',
+    `name`                        varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT '栏目名称',
+    `logo`                        varchar(255) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '栏目引导图',
+    `alias`                       varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT '栏目别名',
+    `description`                 varchar(255) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '栏目简介',
+    `ancestors`                   varchar(500) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '栏目祖级IDs',
+    `dept_code`                   varchar(100) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '所属部门编码',
+    `catalog_type`                varchar(50) COLLATE utf8mb4_general_ci  NOT NULL COMMENT '栏目类型',
+    `path`                        varchar(50) COLLATE utf8mb4_general_ci  NOT NULL COMMENT '站点路径',
+    `redirect_url`                varchar(255) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '标题栏目跳转地址',
+    `static_flag`                 char(1) COLLATE utf8mb4_general_ci      NOT NULL         DEFAULT '1' COMMENT '是否生成静态页面',
+    `visible_flag`                char(1) COLLATE utf8mb4_general_ci      NOT NULL         DEFAULT '1' COMMENT '栏目是否可见',
+    `sort_flag`                   bigint                                  NOT NULL COMMENT '排序字段',
+    `index_template`              varchar(100) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '栏目首页模板',
+    `index_file_name`             varchar(100) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '栏目首页命名',
+    `list_template`               varchar(100) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '列表页模板',
+    `list_name_rule`              varchar(100) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '列表页命名规则',
+    `detail_template`             varchar(100) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '详情页模板',
+    `detail_name_rule`            varchar(100) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '详情页命名规则',
+    `tree_level`                  int                                     NOT NULL COMMENT '栏目层级',
+    `child_count`                 int                                     NOT NULL COMMENT '子栏目数',
+    `content_count`               int                                     NOT NULL COMMENT '内容数量',
+    `status`                      char(1) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '状态',
+    `hit_count`                   int                                                      DEFAULT NULL COMMENT '点击量',
+    `seo_keywords`                varchar(400) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT 'SEO关键词',
+    `seo_description`             varchar(1000) COLLATE utf8mb4_general_ci                 DEFAULT NULL COMMENT 'SEO描述',
+    `seo_title`                   varchar(200) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT 'SEO标题',
+    `publish_pipe_props`          mediumtext COLLATE utf8mb4_general_ci COMMENT '发布平台属性',
+    `config_props`                varchar(2000) COLLATE utf8mb4_general_ci                 DEFAULT NULL COMMENT '扩展配置',
+    `create_by`                   varchar(50) COLLATE utf8mb4_general_ci  NOT NULL COMMENT '创建人',
+    `create_time`                 datetime                                NOT NULL COMMENT '创建时间',
+    `update_by`                   varchar(50) COLLATE utf8mb4_general_ci                   DEFAULT NULL COMMENT '最后修改人',
+    `update_time`                 datetime                                                 DEFAULT NULL COMMENT '最后修改时间',
+    `remark`                      varchar(255) COLLATE utf8mb4_general_ci                  DEFAULT NULL COMMENT '备注',
     `publish_date`                datetime                                                 DEFAULT NULL COMMENT '发布时间',
-    `enable_flag`                 char(1) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '栏目是否启用，Y-启用、N-禁用',
+    `enable_flag`                 char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '栏目是否启用，Y-启用、N-禁用',
     `publish_type`                tinyint                                                  DEFAULT NULL COMMENT '栏目下的信息发布类型，0-立即发布、1-定时发布、2-手工发布',
     `sync_type`                   tinyint                                                  DEFAULT NULL COMMENT '信息同步时,同步的方式,要审核的栏目才有此选项，0-录入时同步、1-审核时发布',
     `unapproved_item_audit_type`  tinyint                                                  DEFAULT NULL COMMENT '同步过来的未审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过',
     `approved_item_audit_type`    tinyint                                                  DEFAULT NULL COMMENT '同步过来的已审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过',
     `information_disclosure_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT 'N' COMMENT '栏目是否开启信息公开，Y-开启、N-关闭',
     `index_code`                  tinyint                                                  DEFAULT NULL COMMENT '索引号规则，0-国标、1-其他',
-    `approve_flag`                char(1) COLLATE utf8mb4_general_ci                       DEFAULT 'N' COMMENT '信息审核开关（Y：打开N：关闭）',
+    `approve_flag`                char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT 'N' COMMENT '信息审核开关（Y：打开N：关闭）',
     `approve_id`                  bigint                                                   DEFAULT NULL COMMENT '流程ID',
     PRIMARY KEY (`catalog_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
-
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 -- ----------------------------
 -- Table structure for cms_cfd_default
 -- ----------------------------
@@ -733,74 +736,74 @@ CREATE TABLE `cms_cfd_default`  (
 -- Table structure for cms_content
 -- ----------------------------
 DROP TABLE IF EXISTS `cms_content`;
-CREATE TABLE `cms_content`(
-    `content_id`         bigint        NOT NULL COMMENT '主键ID',
-    `site_id`            bigint        NOT NULL COMMENT '所属站点ID',
-    `catalog_id`         bigint        NOT NULL COMMENT '所属栏目ID',
-    `catalog_ancestors`  varchar(100)  NOT NULL COMMENT '所属栏目祖级IDs',
-    `top_catalog`        bigint        NOT NULL COMMENT '所属顶级栏目ID',
-    `dept_id`            bigint        NULL     DEFAULT NULL COMMENT '部门ID',
-    `dept_code`          varchar(100)  NULL     DEFAULT NULL COMMENT '部门编码',
-    `content_type`       varchar(20)   NOT NULL COMMENT '内容类型',
-    `title`              varchar(360)  NOT NULL COMMENT '标题',
-    `sub_title`          varchar(180)  NULL     DEFAULT NULL COMMENT '副标题',
-    `short_title`        varchar(180)  NULL     DEFAULT NULL COMMENT '短标题',
-    `title_style`        varchar(100)  NULL     DEFAULT NULL COMMENT '标题样式',
-    `logo`               varchar(255)  NULL     DEFAULT NULL COMMENT '引导图',
-    `source`             varchar(100)  NULL     DEFAULT NULL COMMENT '来源',
-    `source_url`         varchar(255)  NULL     DEFAULT NULL COMMENT '来源URL',
-    `original`           char(1)       NOT NULL DEFAULT '0' COMMENT '是否原创（Y=是，N=否）',
-    `author`             varchar(50)   NULL     DEFAULT NULL COMMENT '作者',
-    `editor`             varchar(50)   NULL     DEFAULT NULL COMMENT '编辑',
-    `summary`            varchar(500)  NULL     DEFAULT NULL COMMENT '摘要',
-    `static_path`        varchar(255)  NULL     DEFAULT NULL COMMENT '自定义内容静态化文件路径',
-    `status`             char(3)       NOT NULL DEFAULT '0' COMMENT '内容状态',
-    `attributes`         int           NULL     DEFAULT 0 COMMENT '内容属性',
-    `top_flag`           bigint        NOT NULL DEFAULT 0 COMMENT '置顶标识',
-    `top_date`           datetime(0)   NULL     DEFAULT NULL COMMENT '置顶时间',
-    `sort_flag`          bigint        NOT NULL COMMENT '排序字段',
-    `keywords`           varchar(200)  NULL     DEFAULT NULL COMMENT '关键词',
-    `tags`               varchar(200)  NULL     DEFAULT NULL COMMENT 'TAGs',
-    `copy_type`          tinyint       NOT NULL DEFAULT 0 COMMENT '复制类型',
-    `copy_id`            bigint        NULL     DEFAULT 0 COMMENT '复制源ID',
-    `publish_date`       datetime(0)   NULL     DEFAULT NULL COMMENT '发布时间',
-    `offline_date`       datetime(0)   NULL     DEFAULT NULL COMMENT '下线时间',
-    `publish_pipe`       varchar(100)  NULL     DEFAULT NULL COMMENT '发布通道',
-    `publish_pipe_props` varchar(500)  NULL     DEFAULT NULL COMMENT '发布通道属性，配置独立模板用',
-    `link_flag`          char(1)       NOT NULL DEFAULT '0' COMMENT '是否链接内容（Y=是，N=否）',
-    `redirect_url`       varchar(255)  NULL     DEFAULT NULL COMMENT '跳转链接',
-    `is_lock`            char(1)       NOT NULL DEFAULT '0' COMMENT '是否已锁定（Y=是，N=否）',
-    `lock_user`          varchar(50)   NULL     DEFAULT NULL COMMENT '锁定用户名',
-    `config_props`       varchar(2000) NULL     DEFAULT NULL COMMENT '扩展属性',
-    `deleted`            tinyint       NOT NULL DEFAULT 0,
-    `create_by`          varchar(50)   NOT NULL COMMENT '创建人',
-    `create_time`        datetime(0)   NOT NULL COMMENT '创建时间',
-    `update_by`          varchar(50)   NULL     DEFAULT NULL COMMENT '最后修改人',
-    `update_time`        datetime(0)   NULL     DEFAULT NULL COMMENT '最后修改时间',
-    `remark`             varchar(255) NULL DEFAULT NULL COMMENT '备注',
-    `like_count`         bigint            default 0,
-    `comment_count`      bigint            default 0,
-    `favorite_count`     bigint            default 0,
-    `view_count`         bigint            default 0,
-    `contributor_id`     bigint            default 0,
+-- ry_cms.cms_content definition
+CREATE TABLE `cms_content`
+(
+    `content_id`                  bigint                                  NOT NULL COMMENT '主键ID',
+    `site_id`                     bigint                                  NOT NULL COMMENT '所属站点ID',
+    `catalog_id`                  bigint                                  NOT NULL COMMENT '所属栏目ID',
+    `catalog_ancestors`           varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT '所属栏目祖级IDs',
+    `top_catalog`                 bigint                                  NOT NULL COMMENT '所属顶级栏目ID',
+    `dept_id`                     bigint                                                        DEFAULT NULL COMMENT '部门ID',
+    `dept_code`                   varchar(100) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '部门编码',
+    `content_type`                varchar(20) COLLATE utf8mb4_general_ci  NOT NULL COMMENT '内容类型',
+    `title`                       varchar(360) COLLATE utf8mb4_general_ci NOT NULL COMMENT '标题',
+    `sub_title`                   varchar(180) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '副标题',
+    `short_title`                 varchar(180) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '短标题',
+    `title_style`                 varchar(100) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '标题样式',
+    `logo`                        varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '引导图',
+    `source`                      varchar(100) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '来源',
+    `source_url`                  varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '来源URL',
+    `original`                    char(1) COLLATE utf8mb4_general_ci      NOT NULL              DEFAULT '0' COMMENT '是否原创（Y=是，N=否）',
+    `author`                      varchar(50) COLLATE utf8mb4_general_ci                        DEFAULT NULL COMMENT '作者',
+    `editor`                      varchar(50) COLLATE utf8mb4_general_ci                        DEFAULT NULL COMMENT '编辑',
+    `summary`                     varchar(500) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '摘要',
+    `static_path`                 varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '自定义内容静态化文件路径',
+    `status`                      char(3) COLLATE utf8mb4_general_ci      NOT NULL              DEFAULT '0' COMMENT '内容状态',
+    `attributes`                  int                                                           DEFAULT '0' COMMENT '内容属性',
+    `top_flag`                    bigint                                  NOT NULL              DEFAULT '0' COMMENT '置顶标识',
+    `top_date`                    datetime                                                      DEFAULT NULL COMMENT '置顶时间',
+    `sort_flag`                   bigint                                  NOT NULL COMMENT '排序字段',
+    `keywords`                    varchar(200) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '关键词',
+    `tags`                        varchar(200) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT 'TAGs',
+    `copy_type`                   tinyint                                 NOT NULL              DEFAULT '0' COMMENT '复制类型',
+    `copy_id`                     bigint                                                        DEFAULT '0' COMMENT '复制源ID',
+    `publish_date`                datetime                                                      DEFAULT NULL COMMENT '发布时间',
+    `offline_date`                datetime                                                      DEFAULT NULL COMMENT '下线时间',
+    `publish_pipe`                varchar(100) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '发布通道',
+    `publish_pipe_props`          varchar(500) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '发布通道属性，配置独立模板用',
+    `link_flag`                   char(1) COLLATE utf8mb4_general_ci      NOT NULL              DEFAULT '0' COMMENT '是否链接内容（Y=是，N=否）',
+    `redirect_url`                varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '跳转链接',
+    `is_lock`                     char(1) COLLATE utf8mb4_general_ci      NOT NULL              DEFAULT '0' COMMENT '是否已锁定（Y=是，N=否）',
+    `lock_user`                   varchar(50) COLLATE utf8mb4_general_ci                        DEFAULT NULL COMMENT '锁定用户名',
+    `config_props`                varchar(2000) COLLATE utf8mb4_general_ci                      DEFAULT NULL COMMENT '扩展属性',
+    `deleted`                     tinyint                                 NOT NULL              DEFAULT '0',
+    `create_by`                   varchar(50) COLLATE utf8mb4_general_ci  NOT NULL COMMENT '创建人',
+    `create_time`                 datetime                                NOT NULL COMMENT '创建时间',
+    `update_by`                   varchar(50) COLLATE utf8mb4_general_ci                        DEFAULT NULL COMMENT '最后修改人',
+    `update_time`                 datetime                                                      DEFAULT NULL COMMENT '最后修改时间',
+    `remark`                      varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '备注',
+    `like_count`                  bigint                                                        DEFAULT '0',
+    `comment_count`               bigint                                                        DEFAULT '0',
+    `favorite_count`              bigint                                                        DEFAULT '0',
+    `view_count`                  bigint                                                        DEFAULT '0',
+    `contributor_id`              bigint                                                        DEFAULT '0',
     `online_date`                 datetime                                                      DEFAULT NULL,
-    `quote_title`                 varchar(180) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '引题',
-    `link_title`                  varchar(180) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '链接标题',
+    `quote_title`                 varchar(180) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '引题',
+    `link_title`                  varchar(180) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '链接标题',
     `display_time`                datetime                                                      DEFAULT NULL COMMENT '显示时间',
-    `information_disclosure_flag` char(1) COLLATE utf8mb4_general_ci                            DEFAULT NULL COMMENT '是否是政府信息公开类型信息，Y-是、N-否',
+    `information_disclosure_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci      DEFAULT NULL COMMENT '是否是政府信息公开类型信息，Y-是、N-否',
     `display_time_type`           tinyint                                                       DEFAULT NULL COMMENT '显示时间类型，0-创建时间、1-审核时间、2-发布时间、3-自定义',
-    `public_index`                varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '公开索引号',
-    `title_html`                  varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '标题样式',
-    `link_url`                    varchar(180) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '链接网址',
+    `public_index`                varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '公开索引号',
+    `title_html`                  varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '标题样式',
     `audio`                       varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '视频',
     `file`                        varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '附件',
+    `approve_time`                datetime                                                      DEFAULT NULL COMMENT '审核时间',
     `approve_status`              tinyint                                                       DEFAULT NULL COMMENT '信息审核状态（0：审核中1：审核通过2：审核驳回）',
     `approve_by`                  varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '审核人',
-    `approve_time`                datetime                                                      DEFAULT NULL COMMENT '审核时间',
-    `timed_tasks`                 char(1) COLLATE utf8mb4_general_ci                            DEFAULT '0' COMMENT '定时上线开关',
+    `timed_tasks`                 char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci      DEFAULT '0' COMMENT '定时上线开关',
     PRIMARY KEY (`content_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
-
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 
 -- ----------------------------
 -- Table structure for cms_custom_form
@@ -1033,6 +1036,8 @@ CREATE TABLE `cms_publishpipe`(
     `update_by`      varchar(64)  NULL DEFAULT NULL COMMENT '最近修改人',
     `update_time`    datetime(0)  NULL DEFAULT NULL COMMENT '最近修改时间',
     `remark`         varchar(400) NULL DEFAULT NULL COMMENT '备注',
+    `source_dir` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '源文件夹路径',
+    `dest_dir`   varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '目标文件夹路径',
     PRIMARY KEY (`publishpipe_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
@@ -1095,6 +1100,9 @@ CREATE TABLE `cms_site`(
     `update_by`          varchar(64)  NULL     DEFAULT NULL COMMENT '最近修改人',
     `update_time`        datetime(0)  NULL     DEFAULT NULL COMMENT '最近修改时间',
     `remark`             varchar(400) NULL     DEFAULT NULL COMMENT '备注',
+    `site_ip`             varchar(255) NULL COMMENT '站点ip',
+    `is_delete`           int DEFAULT 0 NULL COMMENT '逻辑删除（0:未删除1:已删除）',
+    `identification_code` varchar(255) NULL COMMENT '站点识别码',
     PRIMARY KEY (`site_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
@@ -2060,6 +2068,19 @@ INSERT INTO `sys_i18n_dict` (dict_id, lang_tag, lang_key, lang_value)
 VALUES (275, 'zh-CN', 'DICT.CMSContentPublishStatus.60', '已修改');
 INSERT INTO `sys_i18n_dict` (dict_id, lang_tag, lang_key, lang_value)
 VALUES (276, 'en', 'DICT.CMSContentPublishStatus.60', 'editing');
+INSERT INTO sys_i18n_dict (dict_id, lang_tag, lang_key, lang_value)
+VALUES (277, 'zh-CN', 'MENU.NAME.2082', '信息');
+INSERT INTO sys_i18n_dict (dict_id, lang_tag, lang_key, lang_value)
+VALUES (278, 'en', 'MENU.NAME.2082', 'Information');
+INSERT INTO sys_i18n_dict (dict_id, lang_tag, lang_key, lang_value)
+VALUES (279, 'zh-CN', 'MENU.NAME.2083', '信息管理');
+INSERT INTO sys_i18n_dict (dict_id, lang_tag, lang_key, lang_value)
+VALUES (280, 'en', 'MENU.NAME.2083', 'informationManagement');
+INSERT INTO sys_i18n_dict (dict_id, lang_tag, lang_key, lang_value)
+VALUES (281, 'zh-CN', 'MENU.NAME.2084', '文档管理');
+INSERT INTO sys_i18n_dict (dict_id, lang_tag, lang_key, lang_value)
+VALUES (282, 'en', 'MENU.NAME.2084', 'documentManagement');
+
 -- ----------------------------
 -- Table structure for sys_logininfor
 -- ----------------------------
@@ -2104,6 +2125,7 @@ CREATE TABLE `sys_menu`(
     `update_by`   varchar(64)  NULL DEFAULT '' COMMENT '更新者',
     `update_time` datetime(0)  NULL DEFAULT NULL COMMENT '更新时间',
     `remark`      varchar(500) NULL DEFAULT '' COMMENT '备注',
+    `child_type` char(1) DEFAULT 'M' NULL COMMENT '子级别标识（M:菜单C:栏目R:分类',
     PRIMARY KEY (`menu_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '菜单权限表' ROW_FORMAT = Dynamic;
 
@@ -2217,6 +2239,29 @@ INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, componen
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES (2080, '统计分析', 0, 38, 'statistics', 'stat/index', NULL, 'N', 'Y', 'C', 'Y', '0', 'stat:view', 'chart', 'admin', '2023-04-04 09:36:09', 'admin', '2023-04-07 16:55:29', '');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES (2081, '定时任务', 2, 2, 'task', 'monitor/task/index', NULL, 'N', 'Y', 'C', 'Y', '0', NULL, 'job', 'admin', '2023-05-06 19:11:08', '', NULL, '');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES (430649774219333, '自定义表单', 2035, 5, 'customform', 'cms/customform/index', NULL, 'N', 'Y', 'C', 'Y', '0', 'cms:custom:view', 'form', 'admin', '2023-06-20 23:38:27', '', NULL, '');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, `path`,
+                        component, query, is_frame, is_cache, menu_type,
+                        visible, status, perms, icon, create_by, create_time,
+                        update_by, update_time, remark, child_type)
+VALUES (2082, '信息', 0, 0, 'information', NULL, NULL, 'N', 'Y', 'M', 'Y', '0',
+        'information', '#', 'admin', '2023-11-21 15:02:13', 'admin',
+        '2024-01-14 14:16:34', '', 'M');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, `path`,
+                        component, query, is_frame, is_cache, menu_type,
+                        visible, status, perms, icon, create_by, create_time,
+                        update_by, update_time, remark, child_type)
+VALUES (2083, '信息管理', 2082, 1, 'information/management',
+        'cms/contentcore/content', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'information:management:view', '#', 'admin', '2023-11-21 15:04:10',
+        'admin', '2024-01-14 14:35:27', '', 'C');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, `path`,
+                        component, query, is_frame, is_cache, menu_type,
+                        visible, status, perms, icon, create_by, create_time,
+                        update_by, update_time, remark, child_type)
+VALUES (2084, '文档管理', 2082, 3, 'information/file',
+        'cms/contentcore/resourceClass', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'information:file:view', '#', 'admin', '2023-11-21 15:06:51', 'admin',
+        '2024-01-14 16:00:14', '', 'R');
 INSERT INTO sys_menu
 (menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
  is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
@@ -2273,6 +2318,108 @@ VALUES (522893352706117, '管理事宜', 485023567261765, 5, 'manage',
         'approve:management:view', '#', 'admin', '2024-03-07 15:18:32', 'admin',
         '2024-03-07 16:20:49', '', 'M');
 
+INSERT INTO `sys_menu`
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark)
+VALUES (475046387515461, '审批流程', 0, 1, 'approve', NULL, NULL, 'N', 'Y', 'M',
+        'Y', '0', 'approve', 'clipboard', 'admin', '2023-10-24 10:28:44',
+        'admin', '2023-10-25 10:15:39', '');
+INSERT INTO `sys_menu`
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark)
+VALUES (475046974562373, '流程定义', 475046387515461, 1, 'process/definition',
+        'process/definition/index', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'approve:define:view', 'cascader', 'admin', '2023-10-24 10:31:07',
+        'admin', '2023-10-30 16:20:40', '');
+INSERT INTO `sys_menu`
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark)
+VALUES (475047251263557, '待办事项', 475046387515461, 2, 'process/task',
+        'process/task/index', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'approve:waitFromApprove:view', 'excel', 'admin', '2023-10-24 10:32:15',
+        'admin', '2023-10-30 16:20:49', '');
+INSERT INTO `sys_menu`
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark)
+VALUES (475047435132997, '历史流程', 475046387515461, 3,
+        'process/waitForApprove', 'process/waitForApprove/index', NULL, 'N',
+        'Y', 'C', 'Y', '0', 'approve:approveHistory:view', 'monitor', 'admin',
+        '2023-10-24 10:33:00', 'admin', '2023-10-30 16:21:14', '');
+INSERT INTO `sys_menu`
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark)
+VALUES (477256751050821, '新增流程', 475046974562373, 0, '', NULL, NULL, 'N',
+        'Y', 'F', 'Y', '0', 'approve:define:add', '#', 'admin',
+        '2023-10-30 16:22:43', '', NULL, '');
+INSERT INTO `sys_menu`
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark)
+VALUES (477256996794437, '冻结流程', 475046974562373, 1, '', NULL, NULL, 'N',
+        'Y', 'F', 'Y', '0', 'approve:define:freeze', '#', 'admin',
+        '2023-10-30 16:23:43', '', NULL, '');
+INSERT INTO `sys_menu`
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark)
+VALUES (477257087565893, '删除流程', 475046974562373, 2, '', NULL, NULL, 'N',
+        'Y', 'F', 'Y', '0', 'approve:define:delete', '#', 'admin',
+        '2023-10-30 16:24:06', '', NULL, '');
+INSERT INTO `sys_menu`
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark)
+VALUES (477257238093893, '修改流程', 475046974562373, 3, '', NULL, NULL, 'N',
+        'Y', 'F', 'Y', '0', 'approve:define:edit', '#', 'admin',
+        '2023-10-30 16:24:42', '', NULL, '');
+INSERT INTO `sys_menu`
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark)
+VALUES (477257594908741, '审批', 475047251263557, 0, '', NULL, NULL, 'N', 'Y',
+        'F', 'Y', '0', 'approve:waitFromApprove:doApprove', '#', 'admin',
+        '2023-10-30 16:26:10', '', NULL, '');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, `path`,
+                        component, query, is_frame, is_cache, menu_type,
+                        visible, status, perms, icon, create_by, create_time,
+                        update_by, update_time, remark)
+VALUES (480407921524805, '资源分类管理', 2025, 0, 'resourceClass',
+        'cms/contentcore/file', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'cms:resourceClass:view', 'bug', 'admin', '2023-11-08 14:04:52',
+        'admin', '2023-11-13 09:47:27', '');
+INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, `path`,
+                      component, query, is_frame, is_cache, menu_type, visible,
+                      status, perms, icon, create_by, create_time, update_by,
+                      update_time, remark)
+VALUES (480409205903429, '新增资源分类', 480407921524805, 0, '', NULL, NULL,
+        'N', 'Y', 'F', 'Y', '0', 'cms:resourceClass:add', '#', 'admin',
+        '2023-11-08 14:10:06', 'admin', '2023-11-08 14:10:47', '');
+INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, `path`,
+                      component, query, is_frame, is_cache, menu_type, visible,
+                      status, perms, icon, create_by, create_time, update_by,
+                      update_time, remark)
+VALUES (480409655971909, '修改资源分类', 480407921524805, 1, '', NULL, NULL,
+        'N', 'Y', 'F', 'Y', '0', 'cms:resourceClass:edit', '#', 'admin',
+        '2023-11-08 14:11:56', '', NULL, '');
+INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, `path`,
+                      component, query, is_frame, is_cache, menu_type, visible,
+                      status, perms, icon, create_by, create_time, update_by,
+                      update_time, remark)
+VALUES (480409728843845, '移动资源分类', 480407921524805, 2, '', NULL, NULL,
+        'N', 'Y', 'F', 'Y', '0', 'cms:resourceClass:move', '#', 'admin',
+        '2023-11-08 14:12:13', '', NULL, '');
+INSERT INTO sys_menu (menu_id, menu_name, parent_id, order_num, `path`,
+                      component, query, is_frame, is_cache, menu_type, visible,
+                      status, perms, icon, create_by, create_time, update_by,
+                      update_time, remark)
+VALUES (480409840148549, '删除资源分类', 480407921524805, 5, '', NULL, NULL,
+        'N', 'Y', 'F', 'Y', '0', 'cms:resourceClass:delete', '#', 'admin',
+        '2023-11-08 14:12:41', '', NULL, '');
 -- ----------------------------
 -- Table structure for sys_notice
 -- ----------------------------
@@ -2315,6 +2462,8 @@ CREATE TABLE `sys_oper_log`(
     `oper_time`       datetime(0)   NULL DEFAULT NULL COMMENT '操作时间',
     `cost`            bigint        NULL DEFAULT NULL COMMENT '操作耗时',
     `user_agent`      varchar(255)  NULL DEFAULT NULL COMMENT '请求头User-Agent信息',
+    `content_id` BIGINT COMMENT '内容ID',
+    `content`    LONGTEXT COMMENT '文章正文',
     PRIMARY KEY (`oper_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '操作日志记录' ROW_FORMAT = Dynamic;
 
@@ -2510,6 +2659,15 @@ CREATE TABLE `sys_user`(
     `update_by`             varchar(64)  NULL DEFAULT '' COMMENT '更新者',
     `update_time`           datetime(0)  NULL DEFAULT NULL COMMENT '更新时间',
     `remark`                varchar(500) NULL DEFAULT NULL COMMENT '备注',
+    `landline_number`           varchar(20) NULL COMMENT '固定电话号码',
+    `fax`                       varchar(100) NULL COMMENT '传真',
+    `qq_number`                 varchar(100) NULL COMMENT 'QQ号',
+    `id_card`                   varchar(100) NULL COMMENT '身份证',
+    `copy_text_auto_clear_flag` char(1) DEFAULT 'N' NULL COMMENT '默认复制文本自动清除格式开关(Y：开，N：关)',
+    `first_image_flag`          char(1) DEFAULT 'N' NULL COMMENT '默认设置首张图片开关（Y：开，N：关）',
+    `image_wrap_flag`           char(1) DEFAULT 'N' NULL COMMENT '默认图片插入换行开关（Y：开，N：关）',
+    `source_auto_fill_flag`     char(1) DEFAULT 'N' NULL COMMENT '默认信息来源自动填充(Y：开，N：关)',
+
     PRIMARY KEY (`user_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户信息表' ROW_FORMAT = Dynamic;
 
@@ -2620,9 +2778,9 @@ CREATE TABLE `cms_copy_auth`
     `share_and_accept_type` char(1) COMMENT '共享和接受状态',
     `enabled_flag`          char(1) COMMENT '启用和禁用',
     `create_by`             VARCHAR(255) COMMENT '创建人',
-    `create_time`           TIMESTAMP COMMENT '创建时间',
+    `create_time` datetime(0) NULL DEFAULT NULL COMMENT '创建时间',
     `update_by`             VARCHAR(255) COMMENT '修改人',
-    `update_time`           TIMESTAMP COMMENT '修改时间',
+    `update_time` datetime(0) NULL DEFAULT NULL COMMENT '修改时间',
     `remark`                varchar(255) COMMENT '备注'
 ) COMMENT '记录共享和接受站点';
 -- ----------------------------
@@ -2644,9 +2802,9 @@ CREATE TABLE `cms_synchronous`
     synchronous_mode    char(1) COMMENT '同步方式(0=呈送,1=获取)',
     enabled_flag        char(1) COMMENT '启用和禁用',
     create_by           VARCHAR(255) COMMENT '创建人',
-    create_time         TIMESTAMP COMMENT '创建时间',
+    create_time datetime(0) NULL DEFAULT NULL COMMENT '创建时间',
     update_by           VARCHAR(255) COMMENT '修改人',
-    update_time         TIMESTAMP COMMENT '修改时间',
+    update_time datetime(0) NULL DEFAULT NULL COMMENT '修改时间',
     remark              varchar(255) COMMENT '备注'
 ) COMMENT '用栏目同步关系表';
 -- ----------------------------
@@ -2655,17 +2813,17 @@ CREATE TABLE `cms_synchronous`
 DROP TABLE IF EXISTS `cms_file_download_record`;
 CREATE TABLE `cms_file_download_record`
 (
-    `id`          bigint                                                       NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-    `file_name`   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '文件名称',
+    `id`        bigint      NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `file_name` varchar(64) NOT NULL COMMENT '文件名称',
     `resource_id` bigint NOT NULL COMMENT '文件id',
-    `ip`          varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'IP地址',
+    `ip`        varchar(60) NOT NULL COMMENT 'IP地址',
     `create_time` timestamp NULL DEFAULT NULL COMMENT '创建时间',
-    `remark`      varchar(255)                                                  DEFAULT NULL COMMENT '备注',
-    `create_by`   varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '创建人',
-    `update_by`   varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT '修改人',
+    `remark`    varchar(255) DEFAULT NULL COMMENT '备注',
+    `create_by` varchar(100) DEFAULT NULL COMMENT '创建人',
+    `update_by` varchar(100) DEFAULT NULL COMMENT '修改人',
     `update_time` timestamp NULL DEFAULT NULL COMMENT '修改时间',
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=1749256378816262147 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='文件下载记录表';
+) COMMENT='文件下载记录表';
 -- ----------------------------
 -- Table structure for x_model_field
 -- ----------------------------
@@ -2687,5 +2845,110 @@ CREATE TABLE `cms_resource_classification`
     `update_by`             varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=482489186385990 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='资源分类表';
+DROP TABLE IF EXISTS `cms_approve_steps`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_approve_steps`
+(
+    `id`           bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `approve_id`   bigint NOT NULL COMMENT '关联流程表主键',
+    `object_type`  int    NOT NULL COMMENT '类型（0：用户1：角色）',
+    `object_id`    bigint NOT NULL COMMENT '对象ID（用户ID或角色ID）',
+    `object_level` int    NOT NULL COMMENT '对象流程级别',
+    `create_time`  datetime                                DEFAULT NULL COMMENT '创建时间',
+    `create_by`    varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+    `update_time`  datetime                                DEFAULT NULL COMMENT '更新时间',
+    `update_by`    varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='流程具体步骤表';
+/*!40101 SET character_set_client = @saved_cs_client */;
 
+DROP TABLE IF EXISTS `cms_content_approve_history`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_content_approve_history`
+(
+    `id`                 bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `content_id`         bigint NOT NULL COMMENT '内容ID',
+    `content_approve_id` bigint NOT NULL COMMENT '内容审批ID',
+    `user_id`            bigint NOT NULL COMMENT '用户ID',
+    `approve_level`      int    NOT NULL COMMENT '审批层级',
+    `approve_operate`    int    NOT NULL COMMENT '用户审批操作（0：审批通过1：审批驳回）',
+    `create_time`        datetime                                                      DEFAULT NULL COMMENT '创建时间',
+    `create_by`          varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '创建人',
+    `update_time`        datetime                                                      DEFAULT NULL COMMENT '更新时间',
+    `update_by`          varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '更新人',
+    `remark`             varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=81 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='内容审批历史记录表';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+DROP TABLE IF EXISTS `cms_catalog_approve`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_catalog_approve`
+(
+    `id`          bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `catalog_id`  bigint NOT NULL COMMENT '栏目ID',
+    `approve_id`  bigint NOT NULL COMMENT '流程ID',
+    `create_time` datetime                                DEFAULT NULL COMMENT '创建时间',
+    `create_by`   varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+    `update_time` datetime                                DEFAULT NULL COMMENT '更新时间',
+    `update_by`   varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='栏目审批流程表';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+DROP TABLE IF EXISTS `cms_content_approve`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_content_approve`
+(
+    `id`           bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `content_id`   bigint NOT NULL COMMENT '内容ID',
+    `approve_id`   bigint NOT NULL COMMENT '流程主键',
+    `status`       int    NOT NULL COMMENT '审批状态（0：待审批1：审批通过2：审批驳回）',
+    `remark`       varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '驳回原因',
+    `version`      int                                                           DEFAULT NULL COMMENT '乐观锁',
+    `create_time`  datetime                                                      DEFAULT NULL COMMENT '创建时间',
+    `create_by`    varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '创建人',
+    `update_time`  datetime                                                      DEFAULT NULL COMMENT '更新时间',
+    `update_by`    varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '更新人',
+    `approve_step` int    NOT NULL COMMENT '当前阶段',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='内容审批流程表';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+DROP TABLE IF EXISTS `cms_approve`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_approve`
+(
+    `id`            bigint                                  NOT NULL AUTO_INCREMENT COMMENT '流程主键',
+    `approve_name`  varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名称',
+    `approve_level` int                                     NOT NULL COMMENT '流程级别',
+    `status`        int                                     NOT NULL COMMENT '状态（0：启用1：冻结）',
+    `type`          int                                     NOT NULL COMMENT '类型（0：审批后立即发布1：审批后待发布）',
+    `create_time`   datetime                                DEFAULT NULL COMMENT '创建时间',
+    `create_by`     varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+    `update_time`   datetime                                DEFAULT NULL COMMENT '更新时间',
+    `update_by`     varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='流程信息表';
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `cms_site_approve`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_site_approve`
+(
+    `id`          bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `site_id`     bigint NOT NULL COMMENT '站点ID',
+    `approve_id`  bigint NOT NULL COMMENT '流程ID',
+    `create_time` datetime                                DEFAULT NULL COMMENT '创建时间',
+    `create_by`   varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+    `update_time` datetime                                DEFAULT NULL COMMENT '更新时间',
+    `update_by`   varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='站点审批流程表';
+/*!40101 SET character_set_client = @saved_cs_client */;
 SET FOREIGN_KEY_CHECKS = 1;

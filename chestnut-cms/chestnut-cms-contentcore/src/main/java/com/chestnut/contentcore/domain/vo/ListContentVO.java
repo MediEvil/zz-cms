@@ -4,7 +4,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Getter
 @Setter
@@ -90,7 +89,7 @@ public class ListContentVO {
 	/*
 	 * 置顶时间
 	 */
-    private Date topDate;
+    private LocalDateTime topDate;
 
 	/*
 	 * 是否锁定

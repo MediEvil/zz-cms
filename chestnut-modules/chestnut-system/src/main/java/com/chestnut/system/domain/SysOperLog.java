@@ -1,22 +1,21 @@
 package com.chestnut.system.domain;
 
-import java.io.Serializable;
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
-
 import com.alibaba.excel.annotation.ExcelIgnore;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.chestnut.common.utils.poi.converter.LocalDateTimeConverter;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.chestnut.common.utils.poi.converter.LocalDateTimeConverter;
-
 import lombok.Getter;
 import lombok.Setter;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 操作日志记录表 oper_log
@@ -102,6 +101,12 @@ public class SysOperLog implements Serializable {
 	@JsonInclude(JsonInclude.Include.NON_EMPTY)
 	@TableField(exist = false)
 	private Map<String, Object> params;
+
+    private Long contentId;
+    /**
+     * 文章详情
+     */
+    private String content;
 
 	public Map<String, Object> getParams() {
 		if (params == null) {

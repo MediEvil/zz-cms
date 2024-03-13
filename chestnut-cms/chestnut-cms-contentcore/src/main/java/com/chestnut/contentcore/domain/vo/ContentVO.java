@@ -1,26 +1,27 @@
 package com.chestnut.contentcore.domain.vo;
 
+import com.chestnut.common.utils.StringUtils;
+import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.domain.dto.PublishPipeProp;
+import com.chestnut.contentcore.fixed.dict.ContentAttribute;
+import com.chestnut.contentcore.util.InternalUrlUtils;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.beans.BeanUtils;
+
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.alibaba.excel.annotation.ExcelIgnore;
-import org.springframework.beans.BeanUtils;
-
-import com.chestnut.common.utils.StringUtils;
-import com.chestnut.contentcore.domain.CmsContent;
-import com.chestnut.contentcore.domain.dto.PublishPipeProp;
-import com.chestnut.contentcore.fixed.dict.ContentAttribute;
-import com.chestnut.contentcore.util.InternalUrlUtils;
-
-import lombok.Getter;
-import lombok.Setter;
-
 @Getter 
 @Setter
 public class ContentVO {
+    /**
+     * 文章正文（html格式）
+     */
+    private String contentHtml;
 
 	/**
 	 * 内容ID

@@ -20,7 +20,6 @@ import com.chestnut.contentcore.config.CMSConfig;
 import com.chestnut.contentcore.core.IProperty;
 import com.chestnut.contentcore.core.impl.InternalDataType_Catalog;
 import com.chestnut.contentcore.domain.CmsCatalog;
-import com.chestnut.contentcore.domain.CmsCatalogApprove;
 import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsCopyAuth;
 import com.chestnut.contentcore.domain.CmsSite;
@@ -67,7 +66,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -184,6 +182,32 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
                 }
             }
         }
+
+        List<TreeNode<String>> list = catalogs.stream().map(c -> {
+            TreeNode<String> treeNode = new TreeNode<>(String.valueOf(c.getCatalogId()), String.valueOf(c.getParentId()), c.getName(), c.getParentId() == 0, c.isSynPermissions(), String.valueOf(c.getCatalogId()));
+            String internalUrl = InternalUrlUtils.getInternalUrl(InternalDataType_Catalog.ID, c.getCatalogId());
+            String logoSrc = InternalUrlUtils.getActualPreviewUrl(c.getLogo());
+
+            Map<String, Object> props = Map.of("path", c.getPath(), "internalUrl", internalUrl, "logo", c.getLogo() == null ? "" : c.getLogo(), "logoSrc", logoSrc == null ? "" : logoSrc, "description", c.getDescription() == null ? "" : c.getDescription());
+            treeNode.setProps(props);
+            return treeNode;
+        }).toList();
+        return TreeNode.build(list);
+    }
+
+    @Override
+    public List<TreeNode<String>> transferTreeData(List<CmsCatalog> catalogs, Long catalogId) {
+        if (Objects.isNull(catalogs)) {
+            return List.of();
+        }
+        CmsCatalog catalog1 = this.getCatalog(catalogId);
+        //查询原栏目有没有目标站点共享或接收
+        for (CmsCatalog catalog : catalogs) {
+            if (catalog.getCatalogType().equals(catalog1.getCatalogType()) && !catalog.getCatalogId().equals(catalogId)) {
+                catalog.setSynPermissions(false);
+            }
+        }
+
 
         List<TreeNode<String>> list = catalogs.stream().map(c -> {
             TreeNode<String> treeNode = new TreeNode<>(String.valueOf(c.getCatalogId()), String.valueOf(c.getParentId()), c.getName(), c.getParentId() == 0, c.isSynPermissions(), String.valueOf(c.getCatalogId()));

@@ -58,9 +58,9 @@
               <el-dropdown-item @click.native="handleExport">导出 </el-dropdown-item>
               <el-dropdown-item :disabled="multiple" @click.native="handleShare">呈送 </el-dropdown-item>
               <el-dropdown-item @click.native="handleAccept">获取 </el-dropdown-item>
-              <el-dropdown-item disabled>转移</el-dropdown-item>
-              <el-dropdown-item disabled @click.native="handleSort">排序 </el-dropdown-item>
-              <el-dropdown-item disabled>合并</el-dropdown-item>
+              <el-dropdown-item :disabled="multiple" @click.native="handleTransfer">转移</el-dropdown-item>
+              <el-dropdown-item @click.native="handleSort">排序 </el-dropdown-item>
+              <el-dropdown-item :disabled="multiple" @click.native="handleMerge">合并</el-dropdown-item>
               <el-dropdown-item disabled>批量修改</el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
@@ -94,6 +94,10 @@
       :selection-change="handleSelectionChange"
       :set-top="handleSetTop"
       :colData="colData"
+      :row-show="handleRowShow"
+      :row-download="handleRowDownlaod"
+      :row-trace="handleRowTrace"
+      :look-editor="handleLookEditor"
     />
 
     <pagination
@@ -104,13 +108,16 @@
       @pagination="loadContentList"
     />
 
-    <!--    todo:置顶也要改-->
-    <top-dialog ref="topDialog" />
+    <!-- 置顶dialog -->
+    <top-dialog ref="topDialog" @ok="loadContentList" />
 
-    <!-- 导入对话框 -->
+    <!-- 录入人dialog -->
+    <content-list-editor-info-dialog ref="editorInfoDialog" :catalog-id="catalogId" @close="loadContentList" />
+
+    <!-- 导入dialog -->
     <content-list-import-dialog ref="importDialog" :catalog-id="catalogId" @close="loadContentList" />
 
-    <!-- 导出对话框 -->
+    <!-- 导出dialog -->
     <content-list-export-dialog
       ref="exportDialog"
       :catalog-id="catalogId"
@@ -120,6 +127,7 @@
       :showSearch="showSearch"
     />
 
+    <!-- 呈送dialog -->
     <content-list-share-dialog
       ref="shareDialog"
       :catalog-id="catalogId"
@@ -127,12 +135,53 @@
       @ok="loadContentList"
     />
 
+    <!-- 接收dialog -->
     <content-list-accept-dialog
       ref="acceptDialog"
       :catalog-id="catalogId"
       :search-ranges="dict.type.CMSContentSearchRange"
       @ok="loadContentList"
     />
+
+    <!-- 合并dialog -->
+    <content-list-merge-dialog
+      ref="mergeDialog"
+      :catalog-id="catalogId"
+      :selected-contents="selectedRows"
+      @ok="handleMergeOk"
+    />
+
+    <!-- 转移dialog -->
+    <content-list-transfer-dialog
+      ref="transferDialog"
+      :catalog-id="catalogId"
+      :selected-contents="selectedRows"
+      @ok="loadContentList"
+    />
+
+    <!-- 排序dialog -->
+    <content-list-sort-dialog ref="sortDialog" :selected-contents="selectedRows" @ok="loadContentList" />
+
+    <!-- 痕迹弹出框 -->
+    <content-list-trace-dialog
+      ref="traceDialog"
+      :catalog-id="catalogId"
+      @close="loadContentList"
+      :selected-contents="selectedRows"
+    />
+
+    <!-- 删除信息-->
+    <content-delete-dialog ref="contentDeleteDialog"></content-delete-dialog>
+
+    <div class="preview-audio" v-if="previewShow">
+      <div class="close-preview" @click="previewShow = false">
+        <i class="el-icon-close"></i>
+      </div>
+      <div class="preview-mask"></div>
+      <div class="preview-container">
+        <el-image :src="imagePath" fit="cover"></el-image>
+      </div>
+    </div>
 
     <!-- 行内点击呈送查看呈送痕迹   -->
     <el-dialog :visible.sync="shareDialogVisible" append-to-body title="信息呈送查看" width="400px">
@@ -172,15 +221,6 @@
       />
     </el-dialog>
 
-    <!-- 内容排序组件 todo:这个要重做 -->
-    <cms-content-sort
-      :cid="catalogId"
-      :open="openContentSortDialog"
-      @close="handleContentSortDialogClose"
-      @ok="handleContentSortDialogOk"
-    ></cms-content-sort>
-    <!-- 删除信息-->
-    <content-delete-dialog ref="contentDeleteDialog"></content-delete-dialog>
   </div>
 </template>
 <script>
@@ -188,40 +228,52 @@
     getContentList,
     delContent,
     publishContent,
-    sortContent,
     offlineContent,
     toSubmitApprove,
     submissionTrace,
+    downLoad,
     batchApplyFor,
     getApproveByCatalogId,
   } from '@/api/contentcore/content'
-  import CMSContentSort from '@/views/cms/contentcore/contentSortDialog'
-  import contentEditor from '@/views/cms/contentcore/contentEditor'
+  import contentTopDialog from './contentTopDialog'
 
+  import contentEditor from '@/views/cms/contentcore/contentEditor'
   import contentListSearch from '@/views/cms/contentcore/contentListSearch'
   import contentListTable from '@/views/cms/contentcore/contentListTable'
 
-  import contentTopDialog from './contentTopDialog'
   import contentListExportDialog from '@/views/cms/contentcore/contentListExportDialog'
   import contentListImportDialog from '@/views/cms/contentcore/contentListImportDialog'
   import contentListShareDialog from '@/views/cms/contentcore/contentListShareDialog'
   import contentListAcceptDialog from '@/views/cms/contentcore/contentListAcceptDialog'
 
+  import contentListTraceDialog from '@/views/cms/contentcore/contentListTraceDialog'
+  import contentListMergeDialog from '@/views/cms/contentcore/contentListMergeDialog'
+  import contentListSortDialog from '@/views/cms/contentcore/contentListSortDialog'
+  import contentListTransferDialog from '@/views/cms/contentcore/contentListTransferDialog'
+  import contentListEditorInfoDialog from '@/views/cms/contentcore/contentListEditorInfoDialog'
+  import { saveAs } from 'file-saver'
+  import { blobValidate } from '@/utils/chestnut'
   import { listData } from '@/api/system/dict/data'
   import contentDeleteDialog from './contentDeleteDialog'
 
   export default {
     name: 'CMSContentList',
     components: {
-      'cms-content-sort': CMSContentSort,
       contentListSearch,
       'top-dialog': contentTopDialog,
+      contentEditor,
+      contentListTable,
       contentListExportDialog,
       contentListImportDialog,
       contentListTable,
       contentListShareDialog,
       contentListAcceptDialog,
       contentEditor,
+      contentListTraceDialog,
+      contentListSortDialog,
+      contentListMergeDialog,
+      contentListTransferDialog,
+      contentListEditorInfoDialog,
       contentDeleteDialog,
     },
     dicts: ['CMSContentApproveStatus', 'CMSContentPublishStatus', 'CMSContentSearchRange'],
@@ -315,6 +367,8 @@
           { title: '图示', istrue: true },
           { title: '序号', istrue: true },
         ],
+        previewShow: false,
+        imagePath: undefined,
       }
     },
     watch: {
@@ -350,17 +404,11 @@
         this.selectedRows = selection
         this.multiple = !selection.length
       },
-      // todo: 等排序写完这个方法应该不用了，可以删除
-      toggleAllCheckedRows() {
-        this.selectedRows.forEach(row => {
-          this.$refs.tableContentList.toggleRowSelection(row, false)
-        })
-        this.selectedRows = []
-      },
       handleQuery() {
         this.queryParams.page = 1
         this.loadContentList()
       },
+      // 新增
       handleAdd() {
         if (!this.catalogId) {
           this.$modal.msgError(this.$t('CMS.Content.SelectCatalogFirst'))
@@ -368,20 +416,81 @@
         }
         this.openEditor(this.catalogId, 0, 'article', 0)
       },
+      // 编辑
       handleEdit(row) {
         this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId, row.copyType, row.approveStatus)
       },
+      // 置顶
+      handleSetTop(row) {
+        this.$refs.topDialog.open(row)
+      },
+      // 查看录入人
+      handleLookEditor(row) {
+        this.$refs.editorInfoDialog.open(row)
+      },
+      // 导入
       handleImport() {
         this.$refs.importDialog.open()
       },
+      // 导出
       handleExport() {
         this.$refs.exportDialog.open()
       },
+      // 呈送
       handleShare() {
         this.$refs.shareDialog.open()
       },
+      // 接收
       handleAccept() {
         this.$refs.acceptDialog.open()
+      },
+      // 排序
+      handleSort() {
+        this.$refs.sortDialog.open(this.catalogId)
+      },
+      // 合并
+      handleMerge() {
+        if (this.selectedRows.length < 2) {
+          this.$message.error({
+            message: '请选择多条信息',
+          })
+          return
+        }
+        this.$refs.mergeDialog.open()
+      },
+      // 选择信息合并后，打开新增页面
+      handleMergeOk(contentHtml) {
+        this.openEditor(this.catalogId, 0, 'article', 0, 0, contentHtml)
+      },
+      // 转移
+      handleTransfer() {
+        this.$refs.transferDialog.open()
+      },
+      // 点击图示
+      handleRowShow(row) {
+        this.previewShow = true
+        this.imagePath = row.logoSrc
+      },
+      // 点击附件 下载
+      handleRowDownlaod(row) {
+        let params = {
+          path: row.fileSrc,
+        }
+        downLoad(params).then(async data => {
+          const isLogin = await blobValidate(data)
+          if (isLogin) {
+            saveAs(new Blob([data]), row.name)
+          } else {
+            const resText = await data.text()
+            const rspObj = JSON.parse(resText)
+            const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
+            Message.error(errMsg)
+          }
+        })
+      },
+      // 点击痕迹
+      handleRowTrace(row) {
+        this.$refs.traceDialog.open(row.contentId)
       },
       editorDialogClose() {
         this.editorDialogShow = false
@@ -401,7 +510,7 @@
           this.shareDialogVisible = true
         })
       },
-      openEditor(catalogId, contentId, contentType, approveId = 0, copyType = 0, approveStatus) {
+      openEditor(catalogId, contentId, contentType, approveId = 0, copyType = 0,approveStatus, contentHtml = null) {
         this.editorDialogShow = true
         this.editorParams = {
           catalogId,
@@ -409,6 +518,7 @@
           contentType,
           approveId,
           copyType,
+          contentHtml,
           approveStatus,
         }
       },
@@ -467,35 +577,6 @@
         this.tableHeight = height - 200
         this.tableMaxHeight = this.tableHeight
       },
-      handleSetTop(row) {
-        this.$refs.topDialog.open(row)
-      },
-      handleSort(row) {
-        if (row.contentId) {
-          this.toggleAllCheckedRows()
-          this.selectedRows.push(row)
-        }
-        this.openContentSortDialog = true
-      },
-      handleContentSortDialogOk(contents) {
-        if (contents && contents.length > 0) {
-          this.doSort(contents[0].contentId)
-        }
-      },
-      handleContentSortDialogClose() {
-        this.openContentSortDialog = false
-      },
-      doSort(targetContentId) {
-        const data = {
-          contentId: this.selectedRows[0].contentId,
-          targetContentId: targetContentId,
-        }
-        sortContent(data).then(response => {
-          this.$modal.msgSuccess(this.$t('Common.OpSuccess'))
-          this.openContentSortDialog = false
-          this.loadContentList()
-        })
-      },
       // 申请
       handleApprove() {
         batchApplyFor(this.selectedRows).then(response => {
@@ -514,7 +595,6 @@
             i.istrue = true
           }
         })
-        // this.reload = Math.random()
         this.columnOpen = false
       },
       // 点击回收站
@@ -526,47 +606,6 @@
 </script>
 
 <style lang="scss" scoped>
-  // todo: contentList相关的样式都要排查
-  .cite {
-    color: #fff;
-    background: red;
-    border-radius: 2px;
-    width: 20px;
-    height: 20px;
-    line-height: 20px;
-  }
-
-  .link {
-    color: #fff;
-    background: #1890ff;
-    border-radius: 2px;
-    width: 20px;
-    height: 20px;
-    line-height: 20px;
-  }
-
-  .article {
-    color: #000;
-    background: #fff;
-    border-radius: 2px;
-    width: 20px;
-    height: 20px;
-    line-height: 20px;
-    font-size: 20px;
-  }
-
-  .down-flex {
-    display: flex;
-    flex-wrap: wrap;
-
-    p {
-      margin-right: 20px;
-      color: blue;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-  }
-
   .mr10 {
     margin-right: 10px;
   }
@@ -606,6 +645,45 @@
 
     ::v-deep .el-dialog__header {
       display: none;
+    }
+  }
+
+  .preview-audio {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    z-index: 100000;
+    left: 0;
+    top: 0;
+
+    .preview-mask {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1;
+    }
+
+    .close-preview {
+      position: relative;
+      padding: 40px;
+      font-size: 24px;
+      color: #fff;
+      text-align: right;
+      z-index: 20;
+    }
+
+    .preview-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+      top: -10%;
     }
   }
 </style>

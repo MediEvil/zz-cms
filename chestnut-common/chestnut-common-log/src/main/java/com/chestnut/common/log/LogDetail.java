@@ -1,11 +1,11 @@
 package com.chestnut.common.log;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Map;
-
-import lombok.Getter;
-import lombok.Setter;
 
 @Getter
 @Setter
@@ -42,4 +42,12 @@ public class LogDetail implements Serializable {
 	 * 日志详情
 	 */
 	private Map<String, Object> details;
+	/**
+	 * 返回信息
+	 */
+	private Map<String, Object> responseResult;
+    /**
+     * 文章id
+     */
+    private Long contentId;
 }

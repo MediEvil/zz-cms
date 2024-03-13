@@ -244,10 +244,81 @@ export function getUserList(query) {
   })
 }
 
+// 痕迹列表
+export function getTraceList(query) {
+  return request({
+    url: '/monitor/operlog/listByContentId',
+    method: 'get',
+    params: query,
+  })
+}
+// 合并
+export function mergeContentEditor(data) {
+  return request({
+    url: '/cms/content/mergeContentEditor',
+    method: 'post',
+    data: data,
+  })
+}
+
 // 批量申请
 export function batchApplyFor(data) {
   return request({
     url: '/cms/content/approve',
+    method: 'post',
+    data: data,
+  })
+}
+
+// 文件下载
+export function downLoad(data) {
+  return request({
+    url: '/cms/resource/downloadFile',
+    method: 'get',
+    params: data,
+  })
+}
+
+// 获取录入人信息
+export function getInfoByName(data) {
+  return request({
+    url: '/system/user/getInfoByName',
+    method: 'get',
+    params: data,
+  })
+}
+
+// 转移的栏目树
+export function transferTreeData(data) {
+  return request({
+    url: '/cms/catalog/transferTreeData',
+    method: 'get',
+    params: data,
+  })
+}
+
+// 获取排序列表
+export function getSortlist(data) {
+  return request({
+    url: '/cms/content/listSort',
+    method: 'get',
+    params: data,
+  })
+}
+
+// 按条件排序
+export function reorder(data) {
+  return request({
+    url: '/cms/content/Reorder',
+    method: 'post',
+    data: data,
+  })
+}
+
+// 排序
+export function sortByContents(data) {
+  return request({
+    url: '/cms/content/sortByContents',
     method: 'post',
     data: data,
   })

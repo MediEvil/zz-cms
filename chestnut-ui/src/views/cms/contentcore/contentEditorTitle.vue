@@ -41,7 +41,7 @@
 
           <div v-if="showTitle" class="art-title bg-purple-white title-detial">
             <el-form-item label="副标题" prop="sub_title">
-              <el-input v-model="form.sub_title" maxlength="120" show-word-limit class="content-editor-width" />
+              <el-input v-model="form.subTitle" maxlength="120" show-word-limit class="content-editor-width" />
             </el-form-item>
             <el-form-item label="引题" prop="quoteTitle">
               <el-input v-model="form.quoteTitle" maxlength="120" show-word-limit class="content-editor-width" />

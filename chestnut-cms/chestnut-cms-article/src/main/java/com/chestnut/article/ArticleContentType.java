@@ -1,16 +1,5 @@
 package com.chestnut.article;
 
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import com.chestnut.contentcore.enums.ContentCopyType;
-import com.chestnut.contentcore.fixed.dict.ContentStatus;
-import jakarta.servlet.ServletInputStream;
-import org.springframework.beans.BeanUtils;
-import org.springframework.stereotype.Component;
-
 import com.chestnut.article.domain.CmsArticleDetail;
 import com.chestnut.article.domain.dto.ArticleDTO;
 import com.chestnut.article.domain.vo.ArticleVO;
@@ -28,15 +17,23 @@ import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsPublishPipe;
 import com.chestnut.contentcore.domain.dto.PublishPipeProp;
 import com.chestnut.contentcore.domain.vo.ContentVO;
+import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.enums.ContentOpType;
 import com.chestnut.contentcore.fixed.dict.ContentAttribute;
+import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 import com.chestnut.contentcore.service.ICatalogService;
 import com.chestnut.contentcore.service.IPublishPipeService;
 import com.chestnut.contentcore.util.InternalUrlUtils;
-
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Component(IContentType.BEAN_NAME_PREFIX + ArticleContentType.ID)
 @RequiredArgsConstructor
@@ -129,12 +126,14 @@ public class ArticleContentType implements IContentType {
         CmsCatalog catalog = this.catalogService.getCatalog(dto.getCatalogId());
         contentEntity.setSiteId(catalog.getSiteId());
         contentEntity.setAttributes(ContentAttribute.convertInt(dto.getAttributes()));
+
         // 发布通道配置
         Map<String, Map<String, Object>> publishPipProps = new HashMap<>();
         dto.getPublishPipeProps().forEach(prop -> {
             publishPipProps.put(prop.getPipeCode(), prop.getProps());
         });
         contentEntity.setPublishPipeProps(publishPipProps);
+        contentEntity.setContent(dto.getContentHtml());
         CmsArticleDetail extendEntity = new CmsArticleDetail();
         BeanUtils.copyProperties(dto, extendEntity);
         ArticleContent content = new ArticleContent();

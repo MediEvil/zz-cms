@@ -24,16 +24,28 @@ import com.chestnut.contentcore.core.IPublishPipeProp.PublishPipePropUseType;
 import com.chestnut.contentcore.core.impl.CatalogType_Link;
 import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.contentcore.domain.CmsSite;
-import com.chestnut.contentcore.domain.dto.*;
+import com.chestnut.contentcore.domain.dto.CatalogAddDTO;
+import com.chestnut.contentcore.domain.dto.CatalogApplyConfigPropsDTO;
+import com.chestnut.contentcore.domain.dto.CatalogApplyPublishPipeDTO;
+import com.chestnut.contentcore.domain.dto.CatalogUpdateDTO;
+import com.chestnut.contentcore.domain.dto.ChangeCatalogVisibleDTO;
+import com.chestnut.contentcore.domain.dto.PublishCatalogDTO;
+import com.chestnut.contentcore.domain.dto.PublishPipeProp;
+import com.chestnut.contentcore.domain.dto.SortCatalogDTO;
 import com.chestnut.contentcore.domain.vo.ApproveDetailVO;
 import com.chestnut.contentcore.domain.vo.CatalogVO;
+import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.enums.Status;
 import com.chestnut.contentcore.enums.SynchronousModeType;
-import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.perms.CatalogPermissionType.CatalogPrivItem;
 import com.chestnut.contentcore.perms.ContentCorePriv;
-import com.chestnut.contentcore.service.*;
+import com.chestnut.contentcore.service.IApproveService;
+import com.chestnut.contentcore.service.ICatalogService;
+import com.chestnut.contentcore.service.ICmsSynchronousService;
+import com.chestnut.contentcore.service.IPublishPipeService;
+import com.chestnut.contentcore.service.IPublishService;
+import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.ConfigPropertyUtils;
 import com.chestnut.contentcore.util.InternalUrlUtils;
 import com.chestnut.contentcore.util.SiteUtils;
@@ -45,7 +57,15 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
 import java.util.List;
@@ -204,7 +224,6 @@ public class CatalogController extends BaseRestController {
         catalogService.changeVisible(dto.getCatalogId(), dto.getVisible());
         return R.ok();
     }
-
     /**
      * 栏目树结构数据
      *
@@ -219,6 +238,23 @@ public class CatalogController extends BaseRestController {
                         .hasPermission(CatalogPrivItem.View.getPermissionKey(c.getCatalogId())))
                 .toList();
         List<TreeNode<String>> treeData = catalogService.buildCatalogTreeData(catalogs);
+        return R.ok(Map.of("rows", treeData, "siteName", site.getName()));
+    }
+
+    /**
+     * 转移栏目树结构数据
+     *
+     * @return
+     */
+    @GetMapping("/transferTreeData")
+    public R<?> transferTreeData(@RequestParam(value = "catalogId") Long catalogId) {
+        CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
+        LoginUser loginUser = StpAdminUtil.getLoginUser();
+        List<CmsCatalog> catalogs = this.catalogService.lambdaQuery().eq(CmsCatalog::getSiteId, site.getSiteId())
+                .orderByAsc(CmsCatalog::getSortFlag).list().stream().filter(c -> loginUser
+                        .hasPermission(CatalogPrivItem.View.getPermissionKey(c.getCatalogId())))
+                .toList();
+        List<TreeNode<String>> treeData = catalogService.transferTreeData(catalogs, catalogId);
         return R.ok(Map.of("rows", treeData, "siteName", site.getName()));
     }
 

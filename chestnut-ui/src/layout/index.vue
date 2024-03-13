@@ -80,7 +80,7 @@
   @import '~@/assets/styles/variables.scss';
 
   .main-container {
-    margin-top: 60px;
+    padding-top: 20px;
   }
 
   .app-wrapper {

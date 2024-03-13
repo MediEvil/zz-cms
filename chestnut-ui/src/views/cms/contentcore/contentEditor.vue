@@ -400,6 +400,10 @@
           response.data.tags = response.data.tags || []
           response.data.keywords = response.data.keywords || []
           this.form = response.data
+          // 合并过来的
+          if (this.editorParams.contentHtml !== null) {
+            this.form.contentHtml = this.editorParams.contentHtml
+          }
           this.catalogId = this.form.catalogId
           this.contentId = this.form.contentId
           this.contentType = this.form.contentType
