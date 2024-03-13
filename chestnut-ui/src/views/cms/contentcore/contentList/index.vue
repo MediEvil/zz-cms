@@ -5,7 +5,7 @@
         :query-params="queryParams"
         :search-ranges="dict.label.CMSContentSearchRange"
         :show-approve-status="showApproveStatus"
-        :approve-status="dict.label.CMSContentApporveStatus"
+        :approve-status="dict.label.CMSContentApproveStatus"
         :publish-status="dict.label.CMSContentPublishStatus"
         :show-search="showSearch"
         show-publish-status
@@ -53,7 +53,7 @@
               更多<i class="el-icon-arrow-down el-icon--right"></i>
             </el-button>
             <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item>回收站</el-dropdown-item>
+              <el-dropdown-item @click.native="handleClickRecycle">回收站</el-dropdown-item>
               <el-dropdown-item @click.native="handleImport">导入 </el-dropdown-item>
               <el-dropdown-item @click.native="handleExport">导出 </el-dropdown-item>
               <el-dropdown-item :disabled="multiple" @click.native="handleShare">呈送 </el-dropdown-item>
@@ -162,7 +162,14 @@
 
     <!-- 内容编辑 -->
     <el-dialog :show-close="false" :visible="editorDialogShow" class="editor-dialog" :modal="false" fullscreen>
-      <content-editor :editorParams="editorParams" @close="editorDialogClose" @ok="editorDialogOk" />
+      <content-editor
+        :editorParams="editorParams"
+        @close="editorDialogClose"
+        @ok="editorDialogOk"
+        @refresh="handleAdd"
+        @handleShare="handleShare"
+        v-if="editorDialogShow"
+      />
     </el-dialog>
 
     <!-- 内容排序组件 todo:这个要重做 -->
@@ -172,6 +179,8 @@
       @close="handleContentSortDialogClose"
       @ok="handleContentSortDialogOk"
     ></cms-content-sort>
+    <!-- 删除信息-->
+    <content-delete-dialog ref="contentDeleteDialog"></content-delete-dialog>
   </div>
 </template>
 <script>
@@ -183,6 +192,8 @@
     offlineContent,
     toSubmitApprove,
     submissionTrace,
+    batchApplyFor,
+    getApproveByCatalogId,
   } from '@/api/contentcore/content'
   import CMSContentSort from '@/views/cms/contentcore/contentSortDialog'
   import contentEditor from '@/views/cms/contentcore/contentEditor'
@@ -197,6 +208,7 @@
   import contentListAcceptDialog from '@/views/cms/contentcore/contentListAcceptDialog'
 
   import { listData } from '@/api/system/dict/data'
+  import contentDeleteDialog from './contentDeleteDialog'
 
   export default {
     name: 'CMSContentList',
@@ -210,8 +222,9 @@
       contentListShareDialog,
       contentListAcceptDialog,
       contentEditor,
+      contentDeleteDialog,
     },
-    dicts: ['CMSContentApporveStatus', 'CMSContentPublishStatus', 'CMSContentSearchRange'],
+    dicts: ['CMSContentApproveStatus', 'CMSContentPublishStatus', 'CMSContentSearchRange'],
     props: {
       cid: {
         type: String,
@@ -356,7 +369,7 @@
         this.openEditor(this.catalogId, 0, 'article', 0)
       },
       handleEdit(row) {
-        this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId, row.copyType)
+        this.openEditor(row.catalogId, row.contentId, row.contentType, row.approveId, row.copyType, row.approveStatus)
       },
       handleImport() {
         this.$refs.importDialog.open()
@@ -372,6 +385,7 @@
       },
       editorDialogClose() {
         this.editorDialogShow = false
+        this.loadContentList()
       },
       editorDialogOk() {
         this.editorDialogShow = false
@@ -387,7 +401,7 @@
           this.shareDialogVisible = true
         })
       },
-      openEditor(catalogId, contentId, contentType, approveId = 0, copyType = 0) {
+      openEditor(catalogId, contentId, contentType, approveId = 0, copyType = 0, approveStatus) {
         this.editorDialogShow = true
         this.editorParams = {
           catalogId,
@@ -395,23 +409,18 @@
           contentType,
           approveId,
           copyType,
+          approveStatus,
         }
       },
-      handleDelete(row) {
-        let parmas = {
-          contentIds: row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId),
-          ope: 0,
-        }
-        this.$modal
-          .confirm(this.$t('Common.ConfirmDelete'))
-          .then(function () {
-            return delContent(parmas)
-          })
-          .then(() => {
-            this.$modal.msgSuccess(this.$t('Common.DeleteSuccess'))
-            this.loadContentList()
-          })
-          .catch(function () {})
+      handleDelete() {
+        getApproveByCatalogId(this.selectedRows[0].catalogId).then(res => {
+          let parmas = {
+            contentIds: this.selectedRows.map(row => row.contentId),
+            contentTitles: this.selectedRows.map(row => row.title),
+            visible: res.data === 'Y' ? true : false,
+          }
+          this.$refs.contentDeleteDialog.show(parmas)
+        })
       },
       handlePublish(row) {
         const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(row => row.contentId)
@@ -487,28 +496,10 @@
           this.loadContentList()
         })
       },
-      // todo:审核也要重做
-      handleApprove(row) {
-        const contentIds = row.contentId ? [row.contentId] : this.selectedRows.map(item => item.contentId)
-        const approveIds = row.approveId ? [row.approveId] : this.selectedRows.map(item => item.approveId)
-        let data = []
-        if (contentIds.length > 0) {
-          for (let i = 0; i < contentIds.length; i++) {
-            data.push({
-              contentId: contentIds[i],
-              approveId: approveIds[i],
-            })
-          }
-        } else {
-          data = [
-            {
-              contentId: contentIds,
-              approveId: approveIds,
-            },
-          ]
-        }
-        toSubmitApprove(data).then(response => {
-          this.$modal.msgSuccess('提交审批成功')
+      // 申请
+      handleApprove() {
+        batchApplyFor(this.selectedRows).then(response => {
+          this.$modal.msgSuccess('批量申请成功')
           this.loadContentList()
         })
       },
@@ -525,6 +516,10 @@
         })
         // this.reload = Math.random()
         this.columnOpen = false
+      },
+      // 点击回收站
+      handleClickRecycle() {
+        this.$parent.showRecycleList('recycle')
       },
     },
   }

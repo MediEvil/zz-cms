@@ -15,6 +15,6 @@ public interface ICatalogApproveService extends IService<CmsCatalogApprove> {
      */
     boolean checkCannotEdit(Long catalogId);
 
-    Long getCatalogApproveId(Long catalogId,Long parentCatalogId);
+    Long getCatalogApproveId(Long catalogId);
 
 }

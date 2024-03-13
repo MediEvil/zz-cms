@@ -7,8 +7,6 @@ import com.chestnut.contentcore.service.ICatalogApproveService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.Objects;
-
 
 
 @Service
@@ -24,19 +22,19 @@ public class CatalogApproveServiceImpl extends ServiceImpl<CmsCatalogApproveMapp
     }
 
     @Override
-    public Long getCatalogApproveId(Long catalogId,Long parentCatalogId) {
+    public Long getCatalogApproveId(Long catalogId) {
 
         Long catalogApproveId = this.baseMapper.getCatalogApproveId(catalogId);
-        if (Objects.nonNull(catalogApproveId)){
-            return catalogApproveId;
-        }else {
-            if (parentCatalogId.compareTo(0L) != 0){
-                Long parentApproveId = this.baseMapper.getCatalogApproveId(parentCatalogId);
-                if (Objects.nonNull(parentApproveId)){
-                    return parentApproveId;
-                }
-            }
-        }
-        return null;
+//        if (Objects.nonNull(catalogApproveId)){
+//            return catalogApproveId;
+//        }else {
+//            if (parentCatalogId.compareTo(0L) != 0){
+//                Long parentApproveId = this.baseMapper.getCatalogApproveId(parentCatalogId);
+//                if (Objects.nonNull(parentApproveId)){
+//                    return parentApproveId;
+//                }
+//            }
+//        }
+        return catalogApproveId;
     }
 }

@@ -1,11 +1,12 @@
 package com.chestnut.contentcore.domain.dto;
 
 import com.chestnut.common.security.domain.BaseDTO;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -47,7 +48,12 @@ public class CatalogAddDTO extends BaseDTO {
     @NotBlank
     private String catalogType;
 
+    @NotBlank
+    private String approveFlag;
+
     private Long approveId;
+
+    private List<ApproveNodeDetailDTO> approveDetail;
 
     private String informationDisclosureFlag;
 

@@ -182,5 +182,10 @@ public class ListContentVO {
 	 */
 	private String fileSrc;
 
+    /**
+     * 驳回原因
+     */
+    private String approveRejectRemark;
+
 
 }

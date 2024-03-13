@@ -2,8 +2,11 @@ package com.chestnut.contentcore.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.chestnut.contentcore.domain.CmsApprove;
+import com.chestnut.contentcore.domain.vo.ApplicationVO;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 
 public interface CmsApproveMapper extends BaseMapper<CmsApprove> {
@@ -25,5 +28,15 @@ public interface CmsApproveMapper extends BaseMapper<CmsApprove> {
             where cca.catalog_id  = #{catalogId}
             """)
     CmsApprove getCatalogApprove(@Param("catalogId") Long catalogId);
+
+    @Select("""
+            select cc.name as catalogName,cs.name as siteName
+            from cms_catalog cc 
+            left join cms_site cs on cs.site_id = cc.site_id
+            where cc.approve_id = #{approveId}
+            and cc.approve_flag = 'Y'
+            """)
+    List<ApplicationVO> getCatalogByApproveId(@Param("approveId") Long approveId);
+
 
 }

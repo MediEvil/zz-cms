@@ -16,12 +16,17 @@ public class ContentDeleteDTO extends BaseDTO {
      * 信息ID集合
      */
     @NotEmpty
-    List<Long> contentIds;
+    private List<Long> contentIds;
 
     /**
      * 删除操作（0：放入回收站，1：直接删除）
      */
     @NotNull
-    Integer ope;
+    private Integer ope;
+
+    /**
+     * 是否删除审核信息（0：删除1：不删除）
+     */
+    private Integer approveInfoFlag;
 
 }

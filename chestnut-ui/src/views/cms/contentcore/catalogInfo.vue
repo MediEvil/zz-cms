@@ -181,20 +181,42 @@
         </el-form-item>
       </el-card>
 
+      <!--      todo: delete it-->
       <el-dialog title="流程名称" :visible.sync="openProcessSearch" width="60%" append-to-body style="margin-top: 10vh">
         <processSearch ref="processSearch" @changeParent="changeList"></processSearch>
         <div slot="footer" class="dialog-footer">
           <el-button @click="openProcessSearch = false">取 消</el-button>
         </div>
       </el-dialog>
-
+      <!-- 流程设置-->
+      <el-card class="box-card">
+        <div slot="header" class="clearfix">
+          <span>审核属性</span>
+        </div>
+        <el-form-item label="是否设置流程" prop="approveFlag">
+          <el-switch
+            v-model="form_info.approveFlag"
+            active-text="是"
+            inactive-text="否"
+            active-value="Y"
+            inactive-value="N"
+          >
+          </el-switch>
+        </el-form-item>
+        <catalog-info-approve
+          ref="approveChild"
+          v-if="form_info.approveFlag == 'Y'"
+          :id="form_info.approveDetail ? form_info.approveDetail.id : ''"
+          :node-list="form_info.approveDetail ? form_info.approveDetail.nodeList : []"
+          @approveNodeList="approveNodeList"
+        ></catalog-info-approve>
+      </el-card>
       <catalog-info-sync
         v-if="form_info.catalogId > 0"
         :form_info="form_info"
         :cid="catalogId"
         :approveName="form_info.approveName"
       />
-
       <el-card shadow="hover">
         <div slot="header" class="clearfix">
           <span>{{ $t('CMS.Catalog.PublishPipeConf') }}</span>
@@ -363,6 +385,7 @@
 
   import shareDialog from '@/views/cms/contentcore/shareDialog'
   import catalogInfoSync from '@/views/cms/contentcore/catalogInfoSync'
+  import catalogInfoApprove from './catalogInfoApprove'
 
   export default {
     name: 'CMSCatalogInfo',
@@ -376,6 +399,7 @@
       processSearch,
       shareDialog,
       catalogInfoSync,
+      catalogInfoApprove,
     },
     dicts: ['CMSStaticSuffix', 'CMSContentStatus'],
     props: {
@@ -436,7 +460,13 @@
         publishPipes: [], // 栏目发布通道数据
         // 表单校验
         rules: {
-          name: [{ required: true, message: this.$t('CMS.Catalog.RuleTips.Name'), trigger: 'blur' }],
+          name: [
+            {
+              required: true,
+              message: this.$t('CMS.Catalog.RuleTips.Name'),
+              trigger: 'blur',
+            },
+          ],
           alias: [
             {
               required: true,
@@ -453,7 +483,13 @@
               trigger: 'blur',
             },
           ],
-          catalogType: [{ required: true, message: this.$t('CMS.Catalog.RuleTips.CatalogType'), trigger: 'blur' }],
+          catalogType: [
+            {
+              required: true,
+              message: this.$t('CMS.Catalog.RuleTips.CatalogType'),
+              trigger: 'blur',
+            },
+          ],
         },
       }
     },
@@ -474,7 +510,6 @@
         }
       },
       'form_info.informationDisclosureFlag': function (val) {
-        console.log(val)
         if (val == 'Y') {
           this.indexRule = true
           this.$set(this.form_info, 'indexCode', 0)
@@ -485,6 +520,17 @@
       },
     },
     methods: {
+      // 按流程提交接口要求整理流程数据
+      approveNodeList(val, approveId) {
+        val.forEach(item => {
+          item.nodeId = item.id
+          if (item.objectList) {
+            item.approveNodeObjectDTOList = item.objectList
+          }
+        })
+        this.form_info.approveDetail = val
+        this.form_info.approveId = approveId
+      },
       handleFocus() {
         this.openProcessSearch = true
         this.$nextTick(() => {
@@ -525,8 +571,12 @@
         })
       },
       handleUpdate() {
+        let appeoveChildValid = true
+        if (this.form_info.approveFlag == 'Y') {
+          appeoveChildValid = this.$refs['approveChild'].validate()
+        }
         this.$refs['form_info'].validate(valid => {
-          if (valid) {
+          if (valid && appeoveChildValid) {
             if (this.showEXModel) {
               this.form_info.params = this.$refs.EXModelEditor.getDatas()
             }

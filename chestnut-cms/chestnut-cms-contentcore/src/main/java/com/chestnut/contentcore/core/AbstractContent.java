@@ -1,22 +1,5 @@
 package com.chestnut.contentcore.core;
 
-import java.io.IOException;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.chestnut.common.async.AsyncTask;
-import com.chestnut.contentcore.domain.*;
-import com.chestnut.contentcore.enums.*;
-import com.chestnut.contentcore.service.*;
-import com.chestnut.contentcore.util.ContentCoreUtils;
-import com.chestnut.system.fixed.FixedDictType;
-import org.springframework.beans.BeanUtils;
-
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.chestnut.common.exception.CommonErrorCode;
 import com.chestnut.common.security.domain.LoginUser;
@@ -25,11 +8,32 @@ import com.chestnut.common.utils.IdUtils;
 import com.chestnut.common.utils.SortUtils;
 import com.chestnut.common.utils.SpringUtils;
 import com.chestnut.common.utils.StringUtils;
+import com.chestnut.contentcore.domain.CmsCatalog;
+import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.domain.CmsSite;
+import com.chestnut.contentcore.enums.CatalogIndexCode;
+import com.chestnut.contentcore.enums.CatalogSyncExamineType;
+import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.properties.PublishedContentEditProperty;
+import com.chestnut.contentcore.service.ICatalogApproveService;
+import com.chestnut.contentcore.service.ICatalogService;
+import com.chestnut.contentcore.service.IContentService;
+import com.chestnut.contentcore.service.IPublishService;
+import com.chestnut.contentcore.service.ISiteService;
+import com.chestnut.contentcore.service.ISystemCommonService;
 import com.chestnut.contentcore.util.CatalogUtils;
 import com.chestnut.system.fixed.dict.YesOrNo;
+import org.springframework.beans.BeanUtils;
+
+import java.io.IOException;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
 
 public abstract class AbstractContent<T> implements IContent<T> {
 
@@ -142,7 +146,8 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		content.setTopCatalog(CatalogUtils.getTopCatalog(catalog));
 		content.setDeptId(this.getOperator().getDeptId());
 		content.setContentType(this.getContentType());
-		if (Objects.nonNull(this.getContentService().getCatalogOrSiteApprove(this.getCatalogId()))){
+		CmsCatalog cmsCatalog = this.getCatalogService().getById(this.getCatalogId());
+		if (cmsCatalog.getApproveFlag().equals(YesOrNo.YES)) {
 			content.setApproveStatus(ContentApproveStatus.NOTAPPROVE.getValue());
 		}
 		content.setStatus(ContentStatus.DRAFT);
@@ -176,12 +181,14 @@ public abstract class AbstractContent<T> implements IContent<T> {
 				throw ContentCoreErrorCode.CANNOT_EDIT_PUBLISHED_CONTENT.exception();
 			}
 		}
+
+		if (ContentStatus.isDraft(content.getStatus())) {
+			content.setStatus(ContentStatus.EDITING);
+		}
 		if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
-			content.setStatus(ContentStatus.EDITING);
+			this.offline();
 		}
-		if (ContentStatus.isOffline(content.getStatus())){
-			content.setStatus(ContentStatus.EDITING);
-		}
+
 		content.updateBy(this.getOperator().getUsername());
 		return this.getContentEntity().getContentId();
 	}
@@ -189,6 +196,9 @@ public abstract class AbstractContent<T> implements IContent<T> {
 	@Override
 	public void delete() {
 		this.checkLock();
+		//将审核状态
+		this.getContentEntity().setApproveStatus(ContentApproveStatus.NOTAPPROVE.getValue());
+		this.getContentService().updateById(this.getContentEntity());
 		this.getContentService().removeById(this.getContentEntity());
 		// 直接删除站内链接内容
 		this.getContentService().getContentMapper().deleteMappingIgnoreLogicDel(content.getContentId());
@@ -264,7 +274,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 			if(content.getApproveStatus() == null){
 				auditType = toCatalog.getUnapprovedItemAuditType();
 			}else {
-				auditType = content.getApproveStatus() == ContentApproveStatus.APPROVED.getValue()?
+				auditType = content.getApproveStatus() == ContentApproveStatus.PASS.getValue() ?
 						toCatalog.getApprovedItemAuditType() : toCatalog.getUnapprovedItemAuditType();
 			}
 
@@ -280,7 +290,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 				} else if (auditType.equals(CatalogSyncExamineType.DIRECTLY_THROUGH.getValue())) {
 					// 申请审核将文章状态为已发布审核状态设为通过 已发布信息需要发布！！！
 					newContent.setStatus(ContentStatus.PUBLISHED);
-					newContent.setApproveStatus(ContentApproveStatus.APPROVED.getValue());
+					newContent.setApproveStatus(ContentApproveStatus.PASS.getValue());
 				}
 			}
 		}else {

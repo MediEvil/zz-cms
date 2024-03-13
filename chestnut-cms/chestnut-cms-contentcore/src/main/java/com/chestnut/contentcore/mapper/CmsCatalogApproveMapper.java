@@ -14,7 +14,7 @@ public interface CmsCatalogApproveMapper extends BaseMapper<CmsCatalogApprove> {
             left join cms_content cc on cc.catalog_id  = ccaa.catalog_id\s
             left join cms_content_approve cca on cca.approve_id  = ccaa.approve_id \s
             where ccaa.catalog_id = #{catalogId}\s
-            and cca.status = 0
+            and cca.process_status in (0,2)
             """)
     Long countInProcess(@Param("catalogId") Long catalogId);
 

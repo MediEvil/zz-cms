@@ -2,6 +2,7 @@ package com.chestnut.system.domain;
 
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.chestnut.common.db.domain.BaseEntity;
@@ -52,6 +53,9 @@ public class SysRole extends BaseEntity {
 	 * 角色所属站点
 	 */
 	private Long siteId;
+
+	@TableField(exist = false)
+	private String siteName;
 	
 	public SysRole() {
 		

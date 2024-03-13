@@ -1,5 +1,6 @@
 package com.chestnut.contentcore.enums;
 
+//todo: 这个是不是没用了要删除
 public enum ApproveType {
 
     RELEASE(0),

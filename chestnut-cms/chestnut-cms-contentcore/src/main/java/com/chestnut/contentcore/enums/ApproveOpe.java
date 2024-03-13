@@ -2,8 +2,8 @@ package com.chestnut.contentcore.enums;
 
 public enum ApproveOpe {
 
-    PASS(1),
-    REJECT(2);
+    PASS(0),
+    REJECT(1);
     private int value;
 
     private ApproveOpe (int value){

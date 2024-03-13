@@ -1,12 +1,5 @@
 package com.chestnut.system.service.impl;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.aliyun.oss.ServiceException;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -22,8 +15,13 @@ import com.chestnut.system.exception.SysErrorCode;
 import com.chestnut.system.mapper.SysRoleMapper;
 import com.chestnut.system.mapper.SysUserRoleMapper;
 import com.chestnut.system.service.ISysRoleService;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * 角色 业务层处理
@@ -53,6 +51,11 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 		}
 		return role;
 	}
+
+    @Override
+    public List<Long> getUserIdByRoleID(Long roleId, Long deptId) {
+        return this.roleMapper.selectUsersByRoleId(roleId, deptId);
+    }
 
 	/**
 	 * 根据用户ID查询有效角色列表
@@ -129,6 +132,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 		db.setStatus(role.getStatus());
 		db.setRoleSort(role.getRoleSort());
 		db.setRemark(role.getRemark());
+		db.setSiteId(role.getSiteId());
 		db.setUpdateTime(LocalDateTime.now());
 		this.updateById(db);
 		this.redisCache.deleteObject(SysConstants.CACHE_SYS_ROLE_KEY + role.getRoleKey());

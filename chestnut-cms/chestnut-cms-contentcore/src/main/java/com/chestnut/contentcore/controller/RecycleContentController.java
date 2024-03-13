@@ -8,6 +8,7 @@ import com.chestnut.common.log.enums.BusinessType;
 import com.chestnut.common.security.anno.Priv;
 import com.chestnut.common.security.web.BaseRestController;
 import com.chestnut.common.utils.ServletUtils;
+import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
@@ -22,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -47,15 +49,16 @@ public class RecycleContentController extends BaseRestController {
 	private final IContentService contentService;
 
 	@GetMapping
-	public R<?> getRecycleContentList(@RequestParam(name = "catalogId", required = false) Long catalogId,
-									  @RequestParam(name = "contentType", required = false) String contentType,
+	public R<?> getRecycleContentList(@RequestParam(name = "catalogId") Long catalogId,
 									  @RequestParam(name = "title", required = false) String title,
-									  @RequestParam(name = "status", required = false) String status) {
+									  @RequestParam(name = "beginTime", required = false) Date beginTime,
+									  @RequestParam(name = "endTime", required = false) Date endTime
+	) {
 		PageRequest pr = getPageRequest();
 		CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
 
 		Page<CmsContent> page = this.contentMapper.selectPageWithLogicDel(new Page<>(pr.getPageNumber(), pr.getPageSize(), true),
-				site.getSiteId(), catalogId, contentType, status, title);
+				site.getSiteId(), catalogId, title, beginTime, endTime);
 		return this.bindDataTable(page);
 	}
 
@@ -72,4 +75,22 @@ public class RecycleContentController extends BaseRestController {
 		this.contentService.deleteRecycleContents(backupIds);
 		return R.ok();
 	}
+
+	@Log(title = "恢复所有回收站内容", businessType = BusinessType.INSERT)
+	@PostMapping("/recoverAll")
+	public R<?> recoverAllContent(@RequestBody CmsCatalog catalog) {
+		CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
+		this.contentService.recoverAllContents(catalog.getCatalogId(), site.getSiteId(), StpAdminUtil.getLoginUser());
+		return R.ok();
+	}
+
+	@Log(title = "清空回收站", businessType = BusinessType.DELETE)
+	@DeleteMapping("/deleteAll")
+	public R<?> deleteAllRecycleContents(@RequestParam("catalogId") Long catalogId) {
+		CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
+		this.contentService.deleteAllRecycleContents(catalogId, site.getSiteId());
+		return R.ok();
+
+	}
+
 }

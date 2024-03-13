@@ -4,9 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.chestnut.contentcore.domain.*;
-import com.chestnut.contentcore.enums.Status;
-import com.chestnut.contentcore.service.*;
 import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.async.AsyncTaskManager;
 import com.chestnut.common.domain.TreeNode;
@@ -22,7 +19,21 @@ import com.chestnut.contentcore.ContentCoreConsts;
 import com.chestnut.contentcore.config.CMSConfig;
 import com.chestnut.contentcore.core.IProperty;
 import com.chestnut.contentcore.core.impl.InternalDataType_Catalog;
-import com.chestnut.contentcore.domain.dto.*;
+import com.chestnut.contentcore.domain.CmsCatalog;
+import com.chestnut.contentcore.domain.CmsCatalogApprove;
+import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.domain.CmsCopyAuth;
+import com.chestnut.contentcore.domain.CmsSite;
+import com.chestnut.contentcore.domain.dto.ApproveBindDTO;
+import com.chestnut.contentcore.domain.dto.ApproveNodeDetailDTO;
+import com.chestnut.contentcore.domain.dto.ApproveNodeObjectDTO;
+import com.chestnut.contentcore.domain.dto.CatalogAddDTO;
+import com.chestnut.contentcore.domain.dto.CatalogApplyConfigPropsDTO;
+import com.chestnut.contentcore.domain.dto.CatalogApplyPublishPipeDTO;
+import com.chestnut.contentcore.domain.dto.CatalogUpdateDTO;
+import com.chestnut.contentcore.domain.dto.PublishPipeProp;
+import com.chestnut.contentcore.domain.dto.SiteDefaultTemplateDTO;
+import com.chestnut.contentcore.enums.Status;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.listener.event.AfterCatalogDeleteEvent;
 import com.chestnut.contentcore.listener.event.AfterCatalogMoveEvent;
@@ -31,20 +42,37 @@ import com.chestnut.contentcore.listener.event.BeforeCatalogDeleteEvent;
 import com.chestnut.contentcore.mapper.CmsCatalogMapper;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 import com.chestnut.contentcore.perms.CatalogPermissionType;
-import com.chestnut.contentcore.util.*;
+import com.chestnut.contentcore.service.IApproveService;
+import com.chestnut.contentcore.service.ICatalogApproveService;
+import com.chestnut.contentcore.service.ICatalogService;
+import com.chestnut.contentcore.service.ICmsCopyAuthService;
+import com.chestnut.contentcore.service.ISiteService;
+import com.chestnut.contentcore.service.ISystemCommonService;
+import com.chestnut.contentcore.util.CatalogUtils;
+import com.chestnut.contentcore.util.CmsPrivUtils;
+import com.chestnut.contentcore.util.ConfigPropertyUtils;
+import com.chestnut.contentcore.util.InternalUrlUtils;
+import com.chestnut.contentcore.util.SiteUtils;
 import com.chestnut.system.domain.SysRole;
 import com.chestnut.system.enums.PermissionOwnerType;
 import com.chestnut.system.fixed.dict.YesOrNo;
 import com.chestnut.system.service.ISysPermissionService;
 import com.chestnut.system.service.ISysRoleService;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -76,6 +104,10 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
     private final ISystemCommonService systemCommonService;
 
     private final ISysRoleService roleService;
+
+    @Resource
+    @Lazy
+    private IApproveService approveService;
 
     @Override
     public CmsCatalog getCatalog(Long catalogId) {
@@ -182,6 +214,10 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
         catalog.setSiteId(dto.getSiteId());
         catalog.setParentId(dto.getParentId());
         catalog.setName(dto.getName());
+        catalog.setApproveFlag(dto.getApproveFlag());
+        if (catalog.getApproveFlag().equals(YesOrNo.YES)) {
+            catalog.setApproveId(dto.getApproveId());
+        }
         catalog.setAlias(dto.getAlias());
         catalog.setPath(dto.getPath());
         catalog.setCatalogType(dto.getCatalogType());
@@ -219,13 +255,9 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
         this.permissionService.grantPermission(PermissionOwnerType.User.name(), dto.getOperator().getUserId().toString(), CatalogPermissionType.ID, CmsPrivUtils.getAllCatalogPermissions(catalog.getCatalogId()));
         this.permissionService.resetLoginUserPermissions(dto.getOperator());
         //添加流程选择信息
-        if (Objects.nonNull(dto.getApproveId())) {
-            CmsCatalogApprove cmsCatalogApprove = new CmsCatalogApprove();
-            cmsCatalogApprove.setApproveId(dto.getApproveId());
-            cmsCatalogApprove.setCatalogId(catalog.getCatalogId());
-            cmsCatalogApprove.setCreateBy(dto.getOperator().getUsername());
-            cmsCatalogApprove.setCreateTime(LocalDateTime.now());
-            catalogApproveService.save(cmsCatalogApprove);
+        if (dto.getApproveFlag().equals(YesOrNo.YES)) {
+            ApproveBindDTO approveBindDTO = getApproveBindDTO(dto.getApproveDetail(), catalog, dto.getOperator());
+            approveService.bindApprove(approveBindDTO);
         }
         //刷新当前站点网站管理员角色栏目权限
         CmsSite site = siteService.getById(dto.getSiteId());
@@ -242,6 +274,29 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
         return catalog;
     }
 
+    @NotNull
+    //todo: 这里我是随便写了一个类，最后应该需要优化
+    private static ApproveBindDTO getApproveBindDTO(List<ApproveNodeDetailDTO> approveNodeDetailList, CmsCatalog catalog, LoginUser user) {
+        List<ApproveNodeObjectDTO> approveNodeObjectDTOList = new ArrayList<>();
+        approveNodeDetailList.forEach(nodeDetail -> {
+            if (Objects.nonNull(nodeDetail.getApproveNodeObjectDTOList())) {
+                nodeDetail.getApproveNodeObjectDTOList().forEach(nodeObject -> {
+                    nodeObject.setNodeId(nodeDetail.getNodeId());
+                    nodeObject.setEditFlag(nodeDetail.getEditFlag());
+                    nodeObject.setSameDeptFlag(nodeDetail.getSameDeptFlag());
+                    approveNodeObjectDTOList.add(nodeObject);
+                });
+            }
+        });
+
+        ApproveBindDTO approveBindDTO = new ApproveBindDTO();
+        approveBindDTO.setOperator(user);
+        approveBindDTO.setNodeObjectDTOList(approveNodeObjectDTOList);
+        approveBindDTO.setApproveId(catalog.getApproveId());
+        approveBindDTO.setId(catalog.getCatalogId());
+        return approveBindDTO;
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public CmsCatalog editCatalog(CatalogUpdateDTO dto) {
@@ -251,16 +306,6 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
         Assert.notNull(catalog, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("catalogId", dto.getCatalogId()));
         boolean checkCatalogUnique = this.checkCatalogUnique(catalog.getSiteId(), catalog.getCatalogId(), dto.getAlias(), dto.getPath());
         Assert.isTrue(checkCatalogUnique, ContentCoreErrorCode.CONFLICT_CATALOG::exception);
-        //验证该栏目是否存在未完成的流程
-        LambdaQueryWrapper<CmsCatalogApprove> ccq = new LambdaQueryWrapper<>();
-        ccq.eq(CmsCatalogApprove::getCatalogId, dto.getCatalogId());
-        CmsCatalogApprove one = catalogApproveService.getOne(ccq);
-        if (Objects.nonNull(one) && !Objects.equals(one.getApproveId(), dto.getApproveId())) {
-            boolean b = catalogApproveService.checkCannotEdit(dto.getCatalogId());
-            Assert.isTrue(b, () -> {
-                throw new RuntimeException("当前栏目存在正在进行的流程，无法修改");
-            });
-        }
 
         String oldPath = catalog.getPath();
         BeanUtils.copyProperties(dto, catalog);
@@ -274,29 +319,9 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
         this.applicationContext.publishEvent(new AfterCatalogSaveEvent(this, catalog, oldPath, dto.getParams()));
 
         //修改栏目流程信息
-        LambdaQueryWrapper<CmsCatalogApprove> cq = new LambdaQueryWrapper<>();
-        cq.eq(CmsCatalogApprove::getCatalogId, catalog.getCatalogId());
-        CmsCatalogApprove oldRecord = catalogApproveService.getOne(cq);
-        if (Objects.isNull(dto.getApproveId())) {
-            if (Objects.nonNull(oldRecord)) {
-                catalogApproveService.remove(cq);
-            }
-        } else {
-            if (Objects.isNull(oldRecord)) {
-                CmsCatalogApprove cmsCatalogApprove = new CmsCatalogApprove();
-                cmsCatalogApprove.setApproveId(dto.getApproveId());
-                cmsCatalogApprove.setCatalogId(catalog.getCatalogId());
-                cmsCatalogApprove.setCreateBy(dto.getOperator().getUsername());
-                cmsCatalogApprove.setCreateTime(LocalDateTime.now());
-                catalogApproveService.save(cmsCatalogApprove);
-            } else {
-                if (!oldRecord.getApproveId().equals(dto.getApproveId())) {
-                    oldRecord.setApproveId(dto.getApproveId());
-                    oldRecord.setUpdateBy(dto.getOperator().getUsername());
-                    oldRecord.setUpdateTime(LocalDateTime.now());
-                    catalogApproveService.updateById(oldRecord);
-                }
-            }
+        if (catalog.getApproveFlag().equals(YesOrNo.YES)) {
+            ApproveBindDTO approveBindDTO = getApproveBindDTO(dto.getApproveDetail(), catalog, dto.getOperator());
+            approveService.bindApprove(approveBindDTO);
         }
         return catalog;
     }

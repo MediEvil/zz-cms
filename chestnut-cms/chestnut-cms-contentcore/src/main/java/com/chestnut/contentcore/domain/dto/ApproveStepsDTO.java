@@ -2,7 +2,7 @@ package com.chestnut.contentcore.domain.dto;
 
 
 import com.chestnut.common.security.domain.BaseDTO;
-import com.chestnut.contentcore.domain.CmsApproveSteps;
+import com.chestnut.contentcore.domain.CmsApproveNode;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.beans.BeanUtils;
@@ -24,7 +24,7 @@ public class ApproveStepsDTO extends BaseDTO {
     private String objectName;
 
 
-    public static ApproveStepsDTO newInstance(CmsApproveSteps cmsApproveSteps){
+    public static ApproveStepsDTO newInstance(CmsApproveNode cmsApproveSteps) {
         ApproveStepsDTO approveStepsDTO = new ApproveStepsDTO();
         BeanUtils.copyProperties(cmsApproveSteps,approveStepsDTO);
         return approveStepsDTO;

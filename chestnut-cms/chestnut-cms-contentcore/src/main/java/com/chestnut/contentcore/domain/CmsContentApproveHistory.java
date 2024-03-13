@@ -9,8 +9,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Date;
-
 @Getter
 @Setter
 @AllArgsConstructor
@@ -39,6 +37,11 @@ public class CmsContentApproveHistory extends BaseEntity {
     private Long contentApproveId;
 
     /**
+     * 允许审核用户ID集（逗号分隔）
+     */
+    private String canApproveUser;
+
+    /**
      * 用户ID
      */
     private Long userId;
@@ -49,10 +52,9 @@ public class CmsContentApproveHistory extends BaseEntity {
     private Integer approveLevel;
 
     /**
-     * 用户审批操作（0：审批通过1：审批驳回）
+     * 用户审批操作（0：申请1：退回2：通过3：终止4：重新申请）
      */
     private Integer approveOperate;
-
 
     /**
      * 备注

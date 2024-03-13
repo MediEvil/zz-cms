@@ -1,9 +1,9 @@
 package com.chestnut.system.service;
 
-import java.util.List;
-
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.chestnut.system.domain.SysRole;
+
+import java.util.List;
 
 /**
  * 角色业务层
@@ -96,4 +96,6 @@ public interface ISysRoleService extends IService<SysRole> {
 	 * @return
 	 */
 	SysRole getRole(String roleCode);
+
+    List<Long> getUserIdByRoleID(Long roleId, Long deptId);
 }

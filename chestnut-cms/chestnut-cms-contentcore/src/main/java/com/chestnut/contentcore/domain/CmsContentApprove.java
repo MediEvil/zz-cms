@@ -10,8 +10,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Date;
-
 @Getter
 @Setter
 @AllArgsConstructor
@@ -40,9 +38,14 @@ public class CmsContentApprove extends BaseEntity {
     private Long approveId;
 
     /**
-     * 审批状态（0：未提交1：审批通过2：审批驳回）
+     * 处理状态（0：正在处理1：已退回2：申请退回3：处理完毕）
      */
-    private Integer status;
+    private Integer processStatus;
+
+    /**
+     * 处理结果（0：同意1：不同意）
+     */
+    private Integer processResult;
 
     /**
      * 驳回原因
@@ -56,8 +59,8 @@ public class CmsContentApprove extends BaseEntity {
     private Integer version;
 
     /**
-     * 当前阶段
+     * 当前审批详情ID
      */
-    private Integer approveStep;
+    private Long lastHistoryId;
 
 }

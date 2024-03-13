@@ -1,9 +1,5 @@
 package com.chestnut.contentcore.domain;
 
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
-
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -14,9 +10,12 @@ import com.chestnut.contentcore.core.impl.PublishPipeProp_IndexTemplate;
 import com.chestnut.contentcore.core.impl.PublishPipeProp_ListTemplate;
 import com.chestnut.system.fixed.dict.EnableOrDisable;
 import com.chestnut.system.fixed.dict.YesOrNo;
-
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 栏目表对象 [cms_catalog]
@@ -216,6 +215,16 @@ public class CmsCatalog extends BaseEntity {
 	 * 索引号规则，0-国标、1-其他
 	 */
 	private Integer indexCode;
+
+	/**
+	 * 信息审核开关（Y：打开N：关闭）
+	 */
+	private String approveFlag;
+
+	/**
+	 * 绑定流程ID
+	 */
+	private Long approveId;
 
 	/**
 	 * 链接（非表字段）

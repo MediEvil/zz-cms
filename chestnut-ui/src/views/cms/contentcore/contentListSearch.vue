@@ -28,12 +28,12 @@
           clearable
           style="width: 120px"
         >
-          <el-option v-for="(label, key) in publishStatus" :key="key" :label="label" :value="key" />
+          <el-option v-for="(label, key) in approveStatus" :key="key" :label="label" :value="key" />
         </el-select>
       </el-form-item>
       <el-form-item label="发布状态" prop="status" v-if="showPublishStatus">
         <el-select v-model="queryParams.status" :placeholder="$t('CMS.Content.Status')" clearable style="width: 120px">
-          <el-option v-for="(label, key) in approveStatus" :key="key" :label="label" :value="key" />
+          <el-option v-for="(label, key) in publishStatus" :key="key" :label="label" :value="key" />
         </el-select>
       </el-form-item>
     </div>
@@ -100,6 +100,19 @@
     },
     methods: {
       handleQuery() {
+        if (this.showSearch) {
+          //高级搜索
+          if (this.dateRange && this.dateRange.length == 2) {
+            this.queryParams.beginTime = this.dateRange[0] + ' 00:00:00'
+            this.queryParams.endTime = this.dateRange[1] + ' 23:59:59'
+          } else {
+            this.queryParams.beginTime = undefined
+            this.queryParams.endTime = undefined
+          }
+        } else {
+          this.queryParams.beginTime = undefined
+          this.queryParams.endTime = undefined
+        }
         this.$emit('search')
       },
       handleBack() {

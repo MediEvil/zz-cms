@@ -4,18 +4,43 @@
       <el-button plain size="mini" type="warning" @click="handleGoBack"> 返回 </el-button>
       <template v-if="editButtonShow">
         <el-button type="primary" size="mini" disabled>事前纠错</el-button>
-        <!--            todo: 保存要做下拉-->
-        <el-button icon="el-icon-edit" plain size="mini" type="success" @click="handleSave"
-          >{{ $t('Common.Save') }}
-        </el-button>
+        <el-dropdown class="dropdown-btn" split-button type="primary" size="mini" @click="handleSave">
+          保存
+          <el-dropdown-menu slot="dropdown">
+            <el-dropdown-item @click.native="handleSave('continueAdd')" v-if="opType === 'ADD'"
+              >保存并继续新增</el-dropdown-item
+            >
+            <el-dropdown-item
+              @click.native="handleSave('applyFor')"
+              v-if="isApprove === 'Y' && (opType === 'ADD' || approveStatus === 3)"
+              >保存并申请审批</el-dropdown-item
+            >
+            <el-dropdown-item @click.native="handleSave('pass')" v-if="isApprove === 'Y' && userRole === 'Y'"
+              >保存并审批通过</el-dropdown-item
+            >
+            <el-dropdown-item @click.native="handleSaveAndSend">保存并呈送</el-dropdown-item>
+            <el-dropdown-item @click.native="handleSaveAndPreview">保存并预览</el-dropdown-item>
+          </el-dropdown-menu>
+        </el-dropdown>
+
         <el-button plain size="mini" type="primary" @click="handlePreview">
           <svg-icon class="mr5" icon-class="eye-open"></svg-icon>
           {{ $t('CMS.ContentCore.Preview') }}
         </el-button>
-        <el-button size="mini" disabled>纠错</el-button>
       </template>
+      <el-button plain type="success" size="mini" v-if="justUpdateBtnShow" icon="el-icon-edit" @click="handleSave"
+        >仅修改</el-button
+      >
+      <el-button plain type="primary" size="mini" v-if="processHandleBtnShow" @click="processHandle">处理</el-button>
+      <el-button plain type="primary" size="mini" v-if="trackBtnShow" @click="processTrack">流程跟踪</el-button>
+      <el-button plain type="primary" size="mini" v-if="sendBtnShow" @click="handleShare">呈送关系</el-button>
+      <el-button plain type="primary" size="mini" v-if="errorCorrectionBtnShow" @click="errorCorrection"
+        >纠错</el-button
+      >
     </div>
-
+    <div style="margin: 6px 0" v-if="textShow">
+      <span>{{ prefixTitle }}{{ form.title }}({{ siteName }},{{ form.catalogName }})</span>
+    </div>
     <el-form ref="form" :model="form" :rules="rules" label-width="100px">
       <div style="display: flex">
         <div style="width: 66%; height: 100%; display: flex; flex-direction: column">
@@ -39,7 +64,6 @@
             <ueditor v-model="form.contentHtml"></ueditor>
           </el-card>
         </div>
-
         <div style="flex: 1; margin-left: 20px">
           <cms-editor-tabs :form="form" :opType="opType"></cms-editor-tabs>
         </div>
@@ -72,6 +96,17 @@
       :taskId="taskId"
       @close="handleProgressClose"
     ></cms-progress>
+    <!--    流程跟踪-->
+    <process-track ref="processTrack"></process-track>
+    <!--    流程处理-->
+    <process-handle ref="processHandle" @handleSaveForChild="handleSaveForChild"></process-handle>
+    <!--    呈送关系-->
+    <content-list-share-dialog
+      ref="shareDialog"
+      :catalog-id="catalogId"
+      :selected-contents="[form]"
+      @ok="finishedMethod"
+    />
   </div>
 </template>
 <script>
@@ -86,6 +121,8 @@
     moveContent,
     toSubmitApprove,
     checkRepeat,
+    getApproveByCatalogId,
+    getUserRole,
   } from '@/api/contentcore/content'
 
   import Sticky from '@/components/Sticky'
@@ -108,6 +145,9 @@
   import contentEditorTitle from '@/views/cms/contentcore/contentEditorTitle'
   import contentEditorRightTabs from '@/views/cms/contentcore/contentEditorRightTabs'
   import { getUserProfile } from '@/api/system/user'
+  import processTrack from '@/views/cms/toDoList/components/processTrack'
+  import processHandle from '@/views/cms/toDoList/components/processHandle'
+  import contentListShareDialog from '@/views/cms/contentcore/contentListShareDialog'
 
   export default {
     name: 'CMSContentEditor',
@@ -129,6 +169,9 @@
       'cms-tag-editor': CMSTagEditor,
       'cms-editor-title': contentEditorTitle,
       'cms-editor-tabs': contentEditorRightTabs,
+      processTrack,
+      processHandle,
+      contentListShareDialog,
     },
     computed: {
       xmodelVisible() {
@@ -187,12 +230,37 @@
         toPublishAfterSave: false,
         htmlContentShow: false,
         editButtonShow: true,
+        processHandleBtnShow: false,
+        trackBtnShow: false,
+        sendBtnShow: false,
+        errorCorrectionBtnShow: false,
+        justUpdateBtnShow: false,
+        textShow: false,
+        contentApproveId: '', //流程跟踪ID
+        siteName: '', //站点名
+        prefixTitle: '',
+        isErrorCorrection: false, //标识是否已纠错
+        nodeLevel: 0, // 当前nodeLevel
+        processStatus: 0, // 审核状态(退回用)
+        judgeBtn: false, // 退回事宜、待办事宜列表需判断仅修改按钮是否显示
+        approveStatus: '', // 审核状态
+        userRole: 'N',
+        isApprove: 'N',
       }
     },
     created() {
       //firstImage button
       getUserProfile().then(response => {
         this.form.firstImage = response.data.user.firstImageFlag
+      })
+    },
+    mounted() {
+      this.getSaveBtnListVisible()
+      this.$nextTick(() => {
+        if (this.judgeBtn) {
+          // 提前调用为了获取仅修改按钮显示标识
+          this.$refs.processHandle.show(this.contentApproveId, this.nodeLevel, this.processStatus)
+        }
       })
     },
     watch: {
@@ -208,6 +276,7 @@
           } else {
             this.htmlContentShow = false
           }
+          this.approveStatus = newVal.approveStatus
           this.initData()
         },
         immediate: true,
@@ -215,6 +284,104 @@
       },
     },
     methods: {
+      finishedMethod() {},
+      // 查看保存下拉按钮显示状态
+      getSaveBtnListVisible() {
+        getApproveByCatalogId(this.catalogId).then(res => {
+          this.isApprove = res.data
+        })
+        getUserRole(this.$cache.local.get('CurrentSite')).then(res => {
+          this.userRole = res.data
+        })
+        console.log(this.isApprove, this.userRole)
+      },
+      // 单独设置仅修改按钮是否可见
+      setJustUpdateVisible(visible) {
+        this.justUpdateBtnShow = visible
+      },
+      // 控制待办事宜按钮显示
+      showPendingButton(contentApproveId, siteName, judgeBtn) {
+        this.judgeBtn = judgeBtn
+        this.sendBtnShow = true
+        this.editButtonShow = false
+        this.processHandleBtnShow = true
+        this.trackBtnShow = true
+        this.errorCorrectionBtnShow = true
+        this.textShow = true
+        this.contentApproveId = contentApproveId
+        this.siteName = siteName
+        this.prefixTitle = '待办申请: '
+      },
+      // 控制我的申请按钮显示
+      showMyApplyButton(contentApproveId, siteName) {
+        this.contentApproveId = contentApproveId
+        this.editButtonShow = false
+        this.trackBtnShow = true
+        this.textShow = true
+        this.siteName = siteName
+        this.prefixTitle = '我的申请: '
+      },
+      // 控制我的信息按钮显示
+      showMyInfoButton(siteName) {
+        this.errorCorrectionBtnShow = true
+      },
+      // 控制已办事宜按钮显示
+      showDoneButton(contentApproveId, siteName) {
+        this.contentApproveId = contentApproveId
+        this.editButtonShow = false
+        this.trackBtnShow = true
+        this.textShow = true
+        this.siteName = siteName
+        this.prefixTitle = '已办申请: '
+      },
+      // 控制退回按钮显示
+      showSendBackButton(contentApproveId, siteName, nodeLevel, processStatus, judgeBtn) {
+        this.judgeBtn = judgeBtn
+        this.sendBtnShow = true
+        this.editButtonShow = false
+        this.processHandleBtnShow = true
+        this.trackBtnShow = true
+        this.errorCorrectionBtnShow = true
+        this.textShow = true
+        this.contentApproveId = contentApproveId
+        this.siteName = siteName
+        this.nodeLevel = nodeLevel
+        this.processStatus = processStatus
+        this.prefixTitle = nodeLevel === 0 && processStatus === 1 ? '重新申请: ' : '待办申请: '
+      },
+      // 控制管理事宜按钮显示
+      showManageButton(contentApproveId, siteName) {
+        this.editButtonShow = false
+        this.trackBtnShow = true
+        this.textShow = true
+        this.contentApproveId = contentApproveId
+        this.siteName = siteName
+        this.prefixTitle = '管理申请: '
+      },
+      errorCorrection() {
+        this.isErrorCorrection = true
+        this.$alert('纠错检查已完成，未发现信息错误', '消息', {
+          confirmButtonText: '确定',
+        })
+      },
+      processHandle() {
+        if (this.isErrorCorrection) {
+          this.$refs.processHandle.openDialog()
+        } else {
+          this.$message.warning('处理信息，请点击纠错按钮进行纠错')
+        }
+      },
+      processTrack() {
+        this.$refs.processTrack.show(this.contentApproveId)
+      },
+      handleShare() {
+        this.$refs.shareDialog.open()
+      },
+      handleChange(val) {},
+      handleTabClick(tab, event) {},
+      toggleOtherTitle() {
+        this.showOtherTitle = !this.showOtherTitle
+      },
       onEditorReady(editor) {
         // 设置下编辑器最小高度
         editor.editing.view.change(writer => {
@@ -316,6 +483,22 @@
       },
       //返回
       handleGoBack() {
+        // const that = this;
+        // if (this.isFormChanged()) {
+        //   this.$confirm(this.$t('CMS.Content.CloseContentEditorTip'), this.$t('Common.SystemTip'), {
+        //     confirmButtonText: this.$t('Common.Confirm'),
+        //     cancelButtonText: this.$t('Common.Cancel'),
+        //     type: "warning",
+        //   }).then(function () {
+        //     const obj = { path: "/configs/content" };
+        //     that.$tab.closeOpenPage(obj);
+        //   })
+        // } else {
+        //   const obj = { path: "/configs/content" };
+        //   this.$tab.closeOpenPage(obj);
+        // }
+        // 重置纠错状态
+        this.isErrorCorrection = false
         this.$emit('close')
       },
       //预览
@@ -327,13 +510,26 @@
         window.open(routeData.href, '_blank')
       },
       //提交
-      handleSave() {
-        this.$refs['form'].validate(valid => {
+      handleSave(sign) {
+        this.$refs['form'].validate(async valid => {
           if (valid) {
             // 截取首张图（未完成）
             // if (this.form.firstImage) {
             //   this.form.internalUrl = this.getImge(this.form.contentHtml)
             // }
+            this.form.contentHtml = this.form.contentHtml ? this.form.contentHtml : ''
+            this.$set(this.form, 'saveOpe', 0)
+            if (sign === 'applyFor') {
+              this.form.saveOpe = 1
+            } else if (sign === 'pass') {
+              this.form.saveOpe = 2
+            }
+            // 录入人为空时传当前用户
+            if (!this.form.editor) {
+              await getUserProfile().then(response => {
+                this.$set(this.form, 'editor', response.data.user.nickName)
+              })
+            }
             this.form.template = {}
             this.publishPipeProps.map(item => {
               this.form.template[item.pipeCode] = item.props.template
@@ -356,7 +552,7 @@
             }
 
             if (this.opType == 'UPDATE') {
-              saveContent(this.form).then(response => {
+              await saveContent(this.form).then(response => {
                 this.taskId = response.data.taskId
                 this.openProgress = true
                 this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
@@ -364,14 +560,30 @@
             } else {
               this.form.catalogId = this.catalogId
               this.form.contentType = this.contentType
-              addContent(this.form).then(response => {
+              await addContent(this.form).then(response => {
                 this.taskId = response.data.taskId
-                this.openProgress = true
-                this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
+                if (sign === 'continueAdd') {
+                  // 保存并新增
+                  this.$message.success('保存成功')
+                  this.$emit('refresh')
+                } else {
+                  this.openProgress = true
+                  this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
+                }
               })
             }
           }
         })
+      },
+      // 子组件处理时调用保存
+      handleSaveForChild(callback) {
+        saveContent(this.form)
+          .then(res => {
+            callback(true, res.data.msg)
+          })
+          .catch(() => {
+            callback(false, res.data.msg)
+          })
       },
       isFormChanged() {
         return JSON.stringify(this.form) != this.initDataStr
@@ -499,6 +711,16 @@
       handleContentSelectorClose() {
         this.openContentSelector = false
       },
+      // 保存并预览
+      handleSaveAndPreview() {
+        this.handleSave()
+        this.handlePreview()
+      },
+      // 保存并呈送
+      handleSaveAndSend() {
+        this.handleSave()
+        this.$emit('handleShare')
+      },
     },
   }
 </script>
@@ -530,5 +752,24 @@
 
   .content-editor-container #editor-container {
     z-index: 100;
+  }
+
+  .dropdown-btn {
+    margin: 0 10px;
+  }
+  /deep/.dropdown-btn .el-button--primary {
+    color: #1890ff;
+    background-color: #e8f4ff;
+    border-color: #a3d3ff;
+  }
+  /deep/.dropdown-btn .el-dropdown__caret-button::before {
+    content: '';
+    position: absolute;
+    display: block;
+    width: 1px;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    background: #a3d3ff;
   }
 </style>

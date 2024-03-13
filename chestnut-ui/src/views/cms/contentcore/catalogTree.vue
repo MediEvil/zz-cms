@@ -49,7 +49,7 @@
       :title="$t('CMS.Catalog.AddCatalog')"
       :visible.sync="diagOpen"
       :close-on-click-modal="false"
-      width="600px"
+      width="1100px"
       append-to-body
     >
       <el-form ref="form" :model="form" :rules="rules" label-width="120px">
@@ -71,9 +71,17 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item label="流程名称">
-          <el-input v-model="form.approveName" @focus="handleFocus()" />
+        <el-form-item label="是否设置流程" prop="approveFlag">
+          <el-switch v-model="form.approveFlag" active-text="是" inactive-text="否" active-value="Y" inactive-value="N">
+          </el-switch>
         </el-form-item>
+        <catalog-info-approve
+          ref="approveChild"
+          v-if="form.approveFlag == 'Y'"
+          :id="form.approveId"
+          :node-list="form.approveDetail ? form.approveDetail.nodeList : []"
+          @approveNodeList="approveNodeList"
+        ></catalog-info-approve>
 
         <el-form-item label="信息公开栏目">
           <el-radio v-model="form.informationDisclosureFlag" label="N">否</el-radio>
@@ -105,12 +113,14 @@
   import Treeselect from '@riophae/vue-treeselect'
   import '@riophae/vue-treeselect/dist/vue-treeselect.css'
   import processSearch from './processSearch'
+  import catalogInfoApprove from './catalogInfoApprove'
 
   export default {
     name: 'CMSCatalogTree',
     components: {
       Treeselect,
       processSearch,
+      catalogInfoApprove,
     },
     props: {
       newBtn: {
@@ -201,6 +211,16 @@
       })
     },
     methods: {
+      // 按接口要求整理流程数据
+      approveNodeList(val) {
+        val.forEach(item => {
+          item.nodeId = item.id
+          if (item.objectList) {
+            item.approveNodeObjectDTOList = item.objectList
+          }
+        })
+        this.form.approveDetail = val
+      },
       handleFocus() {
         this.openProcessSearch = true
         this.$nextTick(() => {
@@ -275,8 +295,17 @@
       },
       /** 新增栏目提交 */
       handleAddSave: function () {
+        if (!this.form.approveFlag) {
+          this.form.approveFlag = 'N'
+        }
+        let appeoveChildValid = true
+        if (this.form.approveFlag == 'Y') {
+          appeoveChildValid = this.$refs['approveChild'].validate()
+        }
+        this.form.approveId = this.form.approveDetail ? this.form.approveDetail[0].approveId : ''
+        console.log(this.form)
         this.$refs['form'].validate(valid => {
-          if (valid) {
+          if (valid && appeoveChildValid) {
             if (!this.selectedCatalogId) {
               this.form.parentId = 0
             }

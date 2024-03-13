@@ -167,17 +167,6 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 		dictTypes.add(sysDictTypeSource);
 		dictTypes.forEach(dictTypeService::insertDictType);
 
-
-		//新增关联流程信息
-		if (Objects.nonNull(dto.getApproveId())) {
-			CmsSiteApprove cmsSiteApprove = new CmsSiteApprove();
-			cmsSiteApprove.setApproveId(dto.getApproveId());
-			cmsSiteApprove.setSiteId(site.getSiteId());
-			cmsSiteApprove.setCreateBy(dto.getOperator().getUsername());
-			cmsSiteApprove.setCreateTime(LocalDateTime.now());
-			siteApproveService.save(cmsSiteApprove);
-		}
-
 		//新增该站点网站管理员角色（全部菜单权限，该站点站点权限）
 		SysRole sysRole = new SysRole();
 		sysRole.setRoleKey(site.getPath() + "siteManager");
@@ -202,17 +191,6 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 		boolean checkSiteUnique = this.checkSiteUnique(dto.getName(), dto.getPath(), dto.getSiteId());
 		Assert.isTrue(checkSiteUnique, () -> CommonErrorCode.DATA_CONFLICT.exception("name", "path"));
 
-		//验证该站点是否是否修改流程，若修改，是否有正在进行的流程
-		LambdaQueryWrapper<CmsSiteApprove> csq = new LambdaQueryWrapper<>();
-		csq.eq(CmsSiteApprove::getSiteId,dto.getSiteId());
-		CmsSiteApprove one = siteApproveService.getOne(csq);
-		if (Objects.nonNull(one) && !Objects.equals(one.getApproveId(), dto.getApproveId())){
-			boolean b = siteApproveService.checkCannotEdit(dto.getSiteId());
-			Assert.isTrue(b,() -> {
-				throw new RuntimeException("当前站点存在正在审批的流程，无法修改");
-			});
-		}
-
 		CmsSite site = this.getById(dto.getSiteId());
 		BeanUtils.copyProperties(dto, site, "path");
 		if (StringUtils.isNotEmpty(site.getResourceUrl()) && !site.getResourceUrl().endsWith("/")) {
@@ -228,31 +206,6 @@ public class SiteServiceImpl extends ServiceImpl<CmsSiteMapper, CmsSite> impleme
 
 		this.applicationContext.publishEvent(new AfterSiteSaveEvent(this, site, dto));
 
-		//修改站点流程信息
-		LambdaQueryWrapper<CmsSiteApprove> cq = new LambdaQueryWrapper<>();
-		cq.eq(CmsSiteApprove::getSiteId,site.getSiteId());
-		CmsSiteApprove oldRecord = siteApproveService.getOne(cq);
-		if (Objects.isNull(dto.getApproveId())){
-			if (Objects.nonNull(oldRecord)){
-				siteApproveService.remove(cq);
-			}
-		}else {
-			if (Objects.isNull(oldRecord)){
-				CmsSiteApprove cmsSiteApprove = new CmsSiteApprove();
-				cmsSiteApprove.setApproveId(dto.getApproveId());
-				cmsSiteApprove.setSiteId(site.getSiteId());
-				cmsSiteApprove.setCreateBy(dto.getOperator().getUsername());
-				cmsSiteApprove.setCreateTime(LocalDateTime.now());
-				siteApproveService.save(cmsSiteApprove);
-			}else {
-				if (!oldRecord.getApproveId().equals(dto.getApproveId())){
-					oldRecord.setApproveId(dto.getApproveId());
-					oldRecord.setUpdateBy(dto.getOperator().getUsername());
-					oldRecord.setUpdateTime(LocalDateTime.now());
-					siteApproveService.updateById(oldRecord);
-				}
-			}
-		}
 		return site;
 	}
 

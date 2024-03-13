@@ -1,42 +1,41 @@
 package com.chestnut.article;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.regex.Matcher;
-
-import com.chestnut.common.async.AsyncTask;
-import com.chestnut.common.security.domain.LoginUser;
-import com.chestnut.contentcore.core.IContent;
-import com.chestnut.contentcore.core.IContentType;
-import com.chestnut.contentcore.domain.CmsApprove;
-import com.chestnut.contentcore.domain.CmsContent;
-import com.chestnut.contentcore.domain.CmsContentApprove;
-import com.chestnut.contentcore.domain.dto.ContentDTO;
-import com.chestnut.contentcore.domain.dto.WaitForApproveDTO;
-import com.chestnut.contentcore.enums.ApproveOpe;
-import com.chestnut.contentcore.enums.ContentCopyType;
-import com.chestnut.contentcore.enums.SaveOpe;
-import com.chestnut.contentcore.enums.Status;
-import com.chestnut.contentcore.fixed.dict.ContentStatus;
-import com.chestnut.contentcore.service.*;
-import com.chestnut.contentcore.util.ContentCoreUtils;
-import com.chestnut.system.security.StpAdminUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
-
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.chestnut.article.domain.CmsArticleDetail;
 import com.chestnut.article.properties.AutoArticleLogo;
 import com.chestnut.article.service.IArticleService;
 import com.chestnut.article.service.impl.ArticleServiceImpl;
 import com.chestnut.common.async.AsyncTaskManager;
+import com.chestnut.common.security.domain.LoginUser;
 import com.chestnut.common.utils.HtmlUtils;
 import com.chestnut.common.utils.SpringUtils;
 import com.chestnut.common.utils.StringUtils;
 import com.chestnut.contentcore.core.AbstractContent;
+import com.chestnut.contentcore.core.IContent;
 import com.chestnut.contentcore.domain.CmsCatalog;
+import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.domain.CmsContentApprove;
+import com.chestnut.contentcore.domain.CmsContentApproveHistory;
+import com.chestnut.contentcore.domain.dto.ContentDTO;
+import com.chestnut.contentcore.enums.ApproveProcessStatus;
+import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.enums.ContentCopyType;
+import com.chestnut.contentcore.enums.ContentDisplayTimeType;
+import com.chestnut.contentcore.enums.SaveOpe;
+import com.chestnut.contentcore.service.IApproveService;
+import com.chestnut.contentcore.service.IContentApproveHistoryService;
+import com.chestnut.contentcore.service.IContentApproveService;
+import com.chestnut.contentcore.service.IContentService;
+import com.chestnut.contentcore.service.IPublishService;
 import com.chestnut.system.fixed.dict.YesOrNo;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.regex.Matcher;
 
 @Slf4j
 public class ArticleContent extends AbstractContent<CmsArticleDetail> {
@@ -50,6 +49,8 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 	private IApproveService approveService;
 
 	private IContentApproveService contentApproveService;
+
+	private IContentApproveHistoryService contentApproveHistoryService;
 
 
 
@@ -88,10 +89,16 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 	}
 
 	public void afterAddOrEdit(CmsContent content, LoginUser user) {
-		Long approveId = this.getContentService().getCatalogOrSiteApprove(content.getCatalogId());
+		CmsCatalog catalog = this.getCatalogService().getById(content.getCatalogId());
 		//TODO 对完审核流程记得删掉下面一行代码
-		content.setSaveOpe(0);
-		if (Objects.nonNull(approveId)){
+//		content.setSaveOpe(0);
+        if (Objects.nonNull(content.getApproveStatus())) {
+            if (content.getApproveStatus().equals(ContentApproveStatus.PASS.getValue()) && !content.getSaveOpe().equals(SaveOpe.PASSAPPROVE.getValue())) {
+                content.setSaveOpe(SaveOpe.ADDAPPROVE.getValue());
+            }
+        }
+		//判断文章所属栏目审批状态
+		if (catalog.getApproveFlag().equals(YesOrNo.YES) && Objects.nonNull(catalog.getApproveId())) {
 			if (content.getSaveOpe().equals(SaveOpe.ADDAPPROVE.getValue())){
 				//保存并申请审核
 				ContentDTO dto = ContentDTO.newInstance(content);
@@ -101,23 +108,36 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 				this.getContentService().addContentApprove(dtos);
 			} else if (content.getSaveOpe().equals(SaveOpe.PASSAPPROVE.getValue())) {
 				//保存并审核通过
-				//提交审批，返回当前审批流程Id
-				ContentDTO dto = ContentDTO.newInstance(content);
-				dto.setCreateBy(user);
-				List<ContentDTO> dtos = new ArrayList<>();
-				dtos.add(dto);
-				CmsContentApprove contentApprove = this.getContentService().addContentApprove(dtos).get(0);
-				//自动完成审批
-				CmsApprove cmsApprove = this.getApproveService().getById(contentApprove.getApproveId());
-				WaitForApproveDTO waitForApproveDTO = WaitForApproveDTO.builder().contentApproveId(contentApprove.getId()).ope(ApproveOpe.PASS.getValue()).remark("用户保存时选择保存并审批通过").build();
-				waitForApproveDTO.setOperator(user);
-				for (int i = 1; i < cmsApprove.getApproveLevel() + 1 ; i++) {
-					waitForApproveDTO.setApproveLevel(i);
-					try {
-						this.getContentApproveService().doApprove(waitForApproveDTO);
-					}catch (Exception e){
-						log.error("信息发布失败",e);
-					}
+				//如果当前有正在审批的流程，则删除当前流程，直接修改信息状态
+				LambdaQueryWrapper<CmsContentApprove> cs = new LambdaQueryWrapper<>();
+				cs.eq(CmsContentApprove::getContentId, content.getContentId());
+				cs.orderByDesc(CmsContentApprove::getCreateTime).last("limit 1");
+				CmsContentApprove contentApprove = this.getContentApproveService().getOne(cs);
+                if (Objects.nonNull(contentApprove) && contentApprove.getProcessStatus().equals(ApproveProcessStatus.PROCESSING.getValue())) {
+					//删除流程跟踪节点信息
+					LambdaQueryWrapper<CmsContentApproveHistory> ccs = new LambdaQueryWrapper<>();
+					ccs.eq(CmsContentApproveHistory::getContentApproveId, contentApprove.getId());
+					this.getContentApproveHistoryService().remove(ccs);
+					//删除该正在审批的流程信息
+					this.getContentApproveService().removeById(contentApprove);
+				}
+				//修改content表中信息
+				content.setApproveStatus(ContentApproveStatus.PASS.getValue());
+				content.setApproveBy(user.getUsername());
+				content.setApproveTime(LocalDateTime.now());
+				content.updateBy(user.getUsername());
+				//判断内容显示时间类型，更新内容显示时间
+				if (content.getDisplayTimeType().equals(ContentDisplayTimeType.APPROVETIME.getValue())) {
+					content.setDisplayTime(LocalDateTime.now());
+				}
+				this.contentService.updateById(content);
+				//发布文章
+				List<Long> contentIdList = new ArrayList<>();
+                contentIdList.add(content.getContentId());
+				try {
+                    this.getPublishService().publishContent(contentIdList, user);
+				} catch (Exception e) {
+					log.error("信息发布失败", e);
 				}
 			}
 		}else{
@@ -194,8 +214,6 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 				}
 			}
 		}
-
-
 
 		return this.getContentEntity().getContentId();
 	}
@@ -316,5 +334,12 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 			this.contentApproveService = SpringUtils.getBean(IContentApproveService.class);
 		}
 		return this.contentApproveService;
+	}
+
+	public IContentApproveHistoryService getContentApproveHistoryService() {
+		if (this.contentApproveHistoryService == null) {
+			this.contentApproveHistoryService = SpringUtils.getBean(IContentApproveHistoryService.class);
+		}
+		return this.contentApproveHistoryService;
 	}
 }

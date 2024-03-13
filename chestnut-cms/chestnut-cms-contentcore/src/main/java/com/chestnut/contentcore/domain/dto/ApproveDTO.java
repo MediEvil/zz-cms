@@ -7,25 +7,17 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.beans.BeanUtils;
 
-import java.util.List;
-
 @Getter
 @Setter
 public class ApproveDTO extends BaseDTO {
 
     private Long id;
 
-    private Integer approveLevel;
-
     private String approveName;
 
-    private Integer type;
+    private String status;
 
-    private String createBy;
-
-    private Integer status;
-
-    private List<ApproveStepsDTO> approveStepsDTOList;
+    private String remark;
 
     public static ApproveDTO newInstance(CmsApprove approve){
         ApproveDTO approveDTO = new ApproveDTO();

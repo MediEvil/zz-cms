@@ -7,9 +7,14 @@ import com.chestnut.contentcore.core.IContent;
 import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsContentApprove;
-import com.chestnut.contentcore.domain.dto.*;
+import com.chestnut.contentcore.domain.dto.ContentApproveDTO;
+import com.chestnut.contentcore.domain.dto.ContentDTO;
+import com.chestnut.contentcore.domain.dto.ContentDeleteDTO;
+import com.chestnut.contentcore.domain.dto.CopyContentDTO;
+import com.chestnut.contentcore.domain.dto.MoveContentDTO;
+import com.chestnut.contentcore.domain.dto.SetTopContentDTO;
+import com.chestnut.contentcore.domain.dto.SortContentDTO;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
-import freemarker.template.TemplateException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -64,6 +69,15 @@ public interface IContentService extends IService<CmsContent> {
 	 * @param operator
 	 */
 	void recoverContents(List<Long> contentIds, LoginUser operator);
+
+    /**
+     * 恢复所有回收站删除的内容到指定栏目
+     *
+     * @param catalogId
+     * @param siteId
+     * @param operator
+     */
+    void recoverAllContents(Long catalogId, Long siteId, LoginUser operator);
 	
 	/**
 	 * 删除指定栏目内容
@@ -190,6 +204,9 @@ public interface IContentService extends IService<CmsContent> {
 	 */
 	public void deleteRecycleContents(List<Long> backupIds);
 
+
+    void deleteAllRecycleContents(Long catalogId,Long siteId);
+
     CmsContentMapper getContentMapper();
 
 	/**
@@ -201,6 +218,8 @@ public interface IContentService extends IService<CmsContent> {
     void toPublish(List<Long> contentIds, LoginUser loginUser);
 
 	List<CmsContentApprove> addContentApprove(List<ContentDTO> dtos);
+
+    CmsContentApprove reApprove(ContentApproveDTO dto);
 
 	Long getCatalogOrSiteApprove(Long catalogId);
 

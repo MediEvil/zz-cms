@@ -29,8 +29,11 @@ import com.chestnut.contentcore.service.impl.SiteThemeService;
 import com.chestnut.contentcore.util.ConfigPropertyUtils;
 import com.chestnut.contentcore.util.InternalUrlUtils;
 import com.chestnut.contentcore.util.SiteUtils;
+import com.chestnut.system.domain.SysRole;
+import com.chestnut.system.permission.SysMenuPriv;
 import com.chestnut.system.security.AdminUserType;
 import com.chestnut.system.security.StpAdminUtil;
+import com.chestnut.system.service.ISysRoleService;
 import com.chestnut.system.validator.LongId;
 import freemarker.template.TemplateException;
 import jakarta.servlet.http.HttpServletResponse;
@@ -71,6 +74,8 @@ public class SiteController extends BaseRestController {
     private final SiteThemeService siteExportService;
 
     private final IApproveService approveService;
+
+    private final ISysRoleService roleService;
 
     /**
      * 获取当前站点数据
@@ -150,12 +155,6 @@ public class SiteController extends BaseRestController {
             site.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(site.getLogo()));
         }
         SiteDTO dto = SiteDTO.newInstance(site);
-        //查询站点绑定的流程
-        CmsApprove siteApproveInfo = approveService.getSiteApproveInfo(siteId);
-        if (Objects.nonNull(siteApproveInfo)){
-            dto.setApproveName(siteApproveInfo.getApproveName());
-            dto.setApproveId(siteApproveInfo.getId());
-        }
         // 发布通道数据
         List<PublishPipeProp> publishPipeProps = this.publishPipeService.getPublishPipeProps(site.getSiteId(),
                 PublishPipePropUseType.Site, site.getPublishPipeProps());
@@ -427,5 +426,17 @@ public class SiteController extends BaseRestController {
             response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
             e.printStackTrace();
         }
+    }
+
+
+    @Priv(type = AdminUserType.TYPE, value = SysMenuPriv.SysRoleList)
+    @GetMapping(value = "/getRoleInfo/{roleId}")
+    public R<?> getRoleInfo(@PathVariable Long roleId) {
+        SysRole role = roleService.getById(roleId);
+        if (Objects.nonNull(role.getSiteId())) {
+            CmsSite site = siteService.getById(role.getSiteId());
+            role.setSiteName(site.getName());
+        }
+        return R.ok(role);
     }
 }

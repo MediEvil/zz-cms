@@ -24,10 +24,12 @@ import com.chestnut.contentcore.domain.CmsApprove;
 import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsContentApprove;
+import com.chestnut.contentcore.domain.CmsContentApproveHistory;
 import com.chestnut.contentcore.domain.CmsCopyAuth;
 import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.domain.dto.ChangeContentAttrDTO;
 import com.chestnut.contentcore.domain.dto.ComtentImportData;
+import com.chestnut.contentcore.domain.dto.ContentApproveDTO;
 import com.chestnut.contentcore.domain.dto.ContentDTO;
 import com.chestnut.contentcore.domain.dto.ContentDeleteDTO;
 import com.chestnut.contentcore.domain.dto.ContentDownloadDTO;
@@ -39,10 +41,11 @@ import com.chestnut.contentcore.domain.dto.SetTopContentDTO;
 import com.chestnut.contentcore.domain.dto.SortContentDTO;
 import com.chestnut.contentcore.domain.vo.ContentVO;
 import com.chestnut.contentcore.domain.vo.ListContentVO;
-import com.chestnut.contentcore.enums.ApproveStatus;
+import com.chestnut.contentcore.enums.ApproveProcessStatus;
 import com.chestnut.contentcore.enums.CmsContentFieldOfSearch;
 import com.chestnut.contentcore.enums.ContentApproveStatus;
 import com.chestnut.contentcore.enums.ContentCopyType;
+import com.chestnut.contentcore.enums.ContentDeleteApproveFlag;
 import com.chestnut.contentcore.enums.ShareAndAcceptType;
 import com.chestnut.contentcore.enums.Status;
 import com.chestnut.contentcore.enums.SubmissionTraceType;
@@ -54,6 +57,7 @@ import com.chestnut.contentcore.perms.ContentCorePriv;
 import com.chestnut.contentcore.service.IApproveService;
 import com.chestnut.contentcore.service.ICatalogService;
 import com.chestnut.contentcore.service.ICmsCopyAuthService;
+import com.chestnut.contentcore.service.IContentApproveHistoryService;
 import com.chestnut.contentcore.service.IContentApproveService;
 import com.chestnut.contentcore.service.IContentService;
 import com.chestnut.contentcore.service.IPublishService;
@@ -66,6 +70,8 @@ import com.chestnut.contentcore.util.CmsPrivUtils;
 import com.chestnut.contentcore.util.ContentCoreUtils;
 import com.chestnut.contentcore.util.InternalUrlUtils;
 import com.chestnut.system.domain.SysUser;
+import com.chestnut.system.fixed.dict.EnableOrDisable;
+import com.chestnut.system.fixed.dict.YesOrNo;
 import com.chestnut.system.permission.PermissionUtils;
 import com.chestnut.system.security.AdminUserType;
 import com.chestnut.system.security.StpAdminUtil;
@@ -149,6 +155,8 @@ public class ContentController extends BaseRestController {
     private final ISysDeptService deptService;
 
     protected final Validator validator;
+
+    private final IContentApproveHistoryService contentApproveHistoryService;
 
     /**
      * 返回呈送来源
@@ -383,7 +391,8 @@ public class ContentController extends BaseRestController {
                          @RequestParam(name = "contentType", required = false, defaultValue = "") String contentType,
                          @RequestParam(name = "status", required = false) String status,
                          @RequestParam(value = "beginTime", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date beginTime,
-                         @RequestParam(value = "endTime", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date endTime) {
+                         @RequestParam(value = "endTime", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date endTime,
+                         @RequestParam(value = "myContentFlag", required = false) String myContentFlag) {
         LoginUser loginUser = StpAdminUtil.getLoginUser();
         if (IdUtils.validate(catalogId)) {
             if (!loginUser.hasPermission(CatalogPrivItem.View.getPermissionKey(catalogId))) {
@@ -438,6 +447,10 @@ public class ContentController extends BaseRestController {
 
         }
 
+        if (Objects.nonNull(myContentFlag) && myContentFlag.equals(YesOrNo.YES)) {
+            q.like(CmsContent::getCreateBy, loginUser.getUsername());
+        }
+
 
         if (IdUtils.validate(catalogId)) {
             if (includeChild) {
@@ -484,6 +497,14 @@ public class ContentController extends BaseRestController {
                 vo.setCatalogName(collect.get(content.getCatalogId()));
             }
             //处理是否显示呈送=======================end===================
+            //筛选出审核不通过的信息，查询其审核信息
+            if (Objects.nonNull(content.getApproveStatus()) && content.getApproveStatus().equals(ContentApproveStatus.REJECT.getValue())) {
+                LambdaQueryWrapper<CmsContentApprove> cw = new LambdaQueryWrapper<>();
+                cw.eq(CmsContentApprove::getContentId, content.getContentId())
+                        .orderByDesc(CmsContentApprove::getCreateTime).last("limit 1");
+                CmsContentApprove one = contentApproveService.getOne(cw);
+                vo.setApproveRejectRemark(one.getRemark());
+            }
             vo.setLogoSrc(InternalUrlUtils.getActualPreviewUrl(content.getLogo()));
             vo.setFileSrc(InternalUrlUtils.getActualPreviewUrl(content.getFile()));
             vo.setAttributes(ContentAttribute.convertStr(content.getAttributes()));
@@ -604,19 +625,27 @@ public class ContentController extends BaseRestController {
     @Log(title = "删除内容", businessType = BusinessType.DELETE)
     @DeleteMapping
     public R<?> deleteContent(@RequestBody @Validated ContentDeleteDTO dto) {
+        //判断是否删除审核信息，如不删除，则不进行删除操作，直接return
+        if (Objects.nonNull(dto.getApproveInfoFlag()) && dto.getApproveInfoFlag().equals(ContentDeleteApproveFlag.NOTDELETE.getValue())) {
+            return R.ok();
+        }
+        List<CmsContent> cmsContents = this.contentService.listByIds(dto.getContentIds());
+        List<Long> idList = cmsContents.stream().filter(cmsContent -> cmsContent.getStatus().equals(ContentStatus.PUBLISHED)).map(CmsContent::getContentId).toList();
         //删除之前先下线被引用和链接的内容
         ArrayList<Long> offlineContentIds = new ArrayList<>();
-        offlineContentIds.addAll(dto.getContentIds());
-        List<CmsContent> list = this.contentService.lambdaQuery()
-                .in(CmsContent::getCopyId, offlineContentIds)
-                .in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
-                .list();
-        List<Long> offlineList = list.stream().map(CmsContent::getContentId).toList();
-        if (!offlineList.isEmpty()) {
-            offlineContentIds.addAll(offlineList);
+        offlineContentIds.addAll(idList);
+        if (!offlineContentIds.isEmpty()) {
+            List<CmsContent> list = this.contentService.lambdaQuery()
+                    .in(CmsContent::getCopyId, offlineContentIds)
+                    .in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
+                    .list();
+            List<Long> offlineList = list.stream().map(CmsContent::getContentId).toList();
+            if (!offlineList.isEmpty()) {
+                offlineContentIds.addAll(offlineList);
+            }
+            //同步下线所有的子体
+            this.contentService.offline(offlineContentIds, StpAdminUtil.getLoginUser());
         }
-        //同步下线所有的子体
-        this.contentService.offline(offlineContentIds, StpAdminUtil.getLoginUser());
         dto.setOperator(StpAdminUtil.getLoginUser());
         this.contentService.deleteContents(dto);
 
@@ -912,17 +941,18 @@ public class ContentController extends BaseRestController {
                 throw new RuntimeException("处在待发布或已发布状态的内容，无法提交审批");
             }
             //验证流程状态
-            Long catalogOrSiteApprove = contentService.getCatalogOrSiteApprove(byId.getCatalogId());
-            if (Objects.nonNull(catalogOrSiteApprove)) {
-                CmsApprove approve = approveService.getById(catalogOrSiteApprove);
-                if (approve.getStatus() == ApproveStatus.FREEZE.getValue()) {
+            CmsCatalog catalog = catalogService.getById(byId.getCatalogId());
+            Long approveId = catalog.getApproveId();
+            if (Objects.nonNull(approveId) && catalog.getApproveFlag().equals(YesOrNo.YES)) {
+                CmsApprove approve = approveService.getById(approveId);
+                if (approve.getStatus().equals(EnableOrDisable.DISABLE)) {
                     throw new RuntimeException("当前绑定流程已冻结，无法提交审批");
                 }
             }
             //验证是否存在正在进行的流程
             LambdaQueryWrapper<CmsContentApprove> cq = new LambdaQueryWrapper<>();
             cq.eq(CmsContentApprove::getContentId, dto.getContentId());
-            cq.eq(CmsContentApprove::getStatus, ContentApproveStatus.WAITAPPROVED.getValue());
+            cq.eq(CmsContentApprove::getProcessStatus, ApproveProcessStatus.PROCESSING.getValue());
             long count = contentApproveService.count(cq);
             if (count > 0) {
                 throw new RuntimeException("当前内容正在审批中，无法重复提交");
@@ -934,6 +964,54 @@ public class ContentController extends BaseRestController {
 
         return R.ok();
     }
+
+    /**
+     * 重新申请
+     *
+     * @param dto
+     * @return
+     */
+    @Priv(type = AdminUserType.TYPE)
+    @PostMapping("/reApprove")
+    public R<?> reApprove(@RequestBody ContentApproveDTO dto) {
+
+        CmsContentApprove byId = contentApproveService.getById(dto.getContentApproveId());
+        CmsContentApproveHistory byId1 = contentApproveHistoryService.getById(byId.getLastHistoryId());
+
+        if (!byId.getProcessStatus().equals(ApproveProcessStatus.RETURNED) && !byId1.getApproveLevel().equals(0)) {
+            return R.fail("当前流程不可重新申请");
+        }
+
+        dto.setOperator(StpAdminUtil.getLoginUser());
+        contentService.reApprove(dto);
+
+        return R.ok();
+
+    }
+
+
+    /**
+     * 取消申请
+     *
+     * @param contentApproveId
+     * @return
+     */
+    @Priv(type = AdminUserType.TYPE)
+    @DeleteMapping("/cancelApprove")
+    public R<?> cancelApprove(@RequestParam("contentApproveId") Long contentApproveId) {
+
+        CmsContentApprove byId = contentApproveService.getById(contentApproveId);
+        CmsContentApproveHistory byId1 = contentApproveHistoryService.getById(byId.getLastHistoryId());
+        if (!byId.getProcessStatus().equals(ApproveProcessStatus.RETURNED) && !byId1.getApproveLevel().equals(0)) {
+            return R.fail("当前流程不可取消申请");
+        }
+
+        contentApproveService.removeById(contentApproveId);
+
+        return R.ok();
+
+    }
+
 
     @Priv(type = AdminUserType.TYPE)
     @GetMapping("/getUserList")
@@ -959,4 +1037,5 @@ public class ContentController extends BaseRestController {
         });
         return bindDataTable(page);
     }
+
 }

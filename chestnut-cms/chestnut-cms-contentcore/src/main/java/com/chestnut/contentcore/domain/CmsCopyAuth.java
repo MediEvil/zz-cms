@@ -1,5 +1,6 @@
 package com.chestnut.contentcore.domain;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.chestnut.common.db.domain.BaseEntity;
@@ -48,6 +49,9 @@ public class CmsCopyAuth extends BaseEntity
     /** 启用和禁用 */
 //    @Excel(name = "启用和禁用")
     private String enabledFlag;
+
+    @TableField(exist = false)
+    private String remark;
 
 
     public void setId(Long id)

@@ -2,6 +2,9 @@ package com.chestnut.system.controller;
 
 import java.util.List;
 
+import com.chestnut.common.security.domain.LoginUser;
+import com.chestnut.system.domain.SysUserRole;
+import jakarta.annotation.Resource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -85,7 +88,9 @@ public class SysRoleController extends BaseRestController {
 	@Priv(type = AdminUserType.TYPE, value = SysMenuPriv.SysRoleList)
 	@GetMapping(value = "/{roleId}")
 	public R<?> getInfo(@PathVariable Long roleId) {
-		return R.ok(roleService.getById(roleId));
+		SysRole byId = roleService.getById(roleId);
+
+		return R.ok();
 	}
 
 	/**
@@ -185,4 +190,26 @@ public class SysRoleController extends BaseRestController {
 		roleService.insertAuthUsers(roleId, userIds);
 		return R.ok();
 	}
+
+	@Priv(type = AdminUserType.TYPE)
+	@GetMapping("/getUserRole")
+	public R<?> getUserRole(@RequestParam("siteId") @LongId Long siteId) {
+
+		LambdaQueryWrapper<SysRole> s = new LambdaQueryWrapper<>();
+		s.eq(SysRole::getSiteId, siteId);
+		List<SysRole> list = roleService.list(s);
+		SysRole role = list.stream().filter(sysRole -> sysRole.getRoleName().contains("网站管理员")).toList().get(0);
+
+		LoginUser loginUser = StpAdminUtil.getLoginUser();
+		List<SysRole> roles = roleService.selectRolesByUserId(loginUser.getUserId());
+
+		List<SysRole> list1 = roles.stream().filter(sysRole -> sysRole.getRoleId() == 1 || sysRole.getRoleId().equals(role.getRoleId())).toList();
+
+		if (list1.isEmpty()) {
+			return R.ok("N");
+		}
+
+		return R.ok("Y");
+	}
+
 }

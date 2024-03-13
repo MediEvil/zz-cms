@@ -9,22 +9,61 @@ import com.chestnut.common.async.AsyncTask;
 import com.chestnut.common.async.AsyncTaskManager;
 import com.chestnut.common.exception.CommonErrorCode;
 import com.chestnut.common.security.domain.LoginUser;
-import com.chestnut.common.utils.*;
+import com.chestnut.common.utils.Assert;
+import com.chestnut.common.utils.IdUtils;
+import com.chestnut.common.utils.SortUtils;
+import com.chestnut.common.utils.SpringUtils;
+import com.chestnut.common.utils.StringUtils;
 import com.chestnut.contentcore.core.IContent;
 import com.chestnut.contentcore.core.IContentType;
 import com.chestnut.contentcore.core.IInternalDataType;
 import com.chestnut.contentcore.core.impl.CatalogType_Common;
 import com.chestnut.contentcore.core.impl.InternalDataType_Content;
-import com.chestnut.contentcore.domain.*;
-import com.chestnut.contentcore.domain.dto.*;
-import com.chestnut.contentcore.enums.*;
+import com.chestnut.contentcore.domain.CmsCatalog;
+import com.chestnut.contentcore.domain.CmsCatalogApprove;
+import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.domain.CmsContentApprove;
+import com.chestnut.contentcore.domain.CmsContentApproveHistory;
+import com.chestnut.contentcore.domain.CmsPublishPipe;
+import com.chestnut.contentcore.domain.CmsSite;
+import com.chestnut.contentcore.domain.CmsSynchronous;
+import com.chestnut.contentcore.domain.dto.ContentApproveDTO;
+import com.chestnut.contentcore.domain.dto.ContentDTO;
+import com.chestnut.contentcore.domain.dto.ContentDeleteDTO;
+import com.chestnut.contentcore.domain.dto.CopyContentCatalogDTO;
+import com.chestnut.contentcore.domain.dto.CopyContentDTO;
+import com.chestnut.contentcore.domain.dto.MoveContentDTO;
+import com.chestnut.contentcore.domain.dto.SetTopContentDTO;
+import com.chestnut.contentcore.domain.dto.SortContentDTO;
+import com.chestnut.contentcore.enums.ApproveNodeOpe;
+import com.chestnut.contentcore.enums.ApproveProcessStatus;
+import com.chestnut.contentcore.enums.CatalogSyncType;
+import com.chestnut.contentcore.enums.ContentApproveStatus;
+import com.chestnut.contentcore.enums.ContentCopyType;
+import com.chestnut.contentcore.enums.ContentDeleteOpe;
+import com.chestnut.contentcore.enums.Status;
+import com.chestnut.contentcore.enums.SynchronousModeType;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
-import com.chestnut.contentcore.listener.event.*;
+import com.chestnut.contentcore.listener.event.AfterContentDeleteEvent;
+import com.chestnut.contentcore.listener.event.AfterContentOfflineEvent;
+import com.chestnut.contentcore.listener.event.AfterContentSaveEvent;
+import com.chestnut.contentcore.listener.event.AfterContentToPublishEvent;
+import com.chestnut.contentcore.listener.event.BeforeContentSaveEvent;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 import com.chestnut.contentcore.perms.CatalogPermissionType.CatalogPrivItem;
 import com.chestnut.contentcore.properties.RepeatTitleCheckProperty;
-import com.chestnut.contentcore.service.*;
+import com.chestnut.contentcore.service.IApproveNodeDetailService;
+import com.chestnut.contentcore.service.ICatalogApproveService;
+import com.chestnut.contentcore.service.ICatalogService;
+import com.chestnut.contentcore.service.ICmsSynchronousService;
+import com.chestnut.contentcore.service.IContentApproveHistoryService;
+import com.chestnut.contentcore.service.IContentApproveService;
+import com.chestnut.contentcore.service.IContentService;
+import com.chestnut.contentcore.service.IPublishPipeService;
+import com.chestnut.contentcore.service.IPublishService;
+import com.chestnut.contentcore.service.ISiteApproveService;
+import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.ContentCoreUtils;
 import com.chestnut.contentcore.util.InternalUrlUtils;
 import com.chestnut.contentcore.util.SiteUtils;
@@ -32,6 +71,7 @@ import com.chestnut.system.fixed.config.BackendContext;
 import com.chestnut.system.fixed.dict.YesOrNo;
 import com.chestnut.system.permission.PermissionUtils;
 import com.chestnut.system.security.StpAdminUtil;
+import com.chestnut.system.service.ISysRoleService;
 import freemarker.template.TemplateException;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
@@ -39,7 +79,6 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -52,6 +91,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -81,6 +121,10 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
     private final ISiteApproveService siteApproveService;
 
+    private final IApproveNodeDetailService approveNodeDetailService;
+
+    private final ISysRoleService roleService;
+
     @Lazy
     @Resource
     private IContentApproveService contentApproveService;
@@ -101,9 +145,6 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             Assert.notNull(xContent, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", contentId));
             PermissionUtils.checkPermission(CatalogPrivItem.DeleteContent.getPermissionKey(xContent.getCatalogId()), dto.getOperator());
 
-            boolean canDelete = ContentStatus.isDraft(xContent.getStatus()) || ContentStatus.isOffline(xContent.getStatus());
-            Assert.isTrue(canDelete, ContentCoreErrorCode.DEL_CONTENT_ERR::exception);
-
             IContentType contentType = ContentCoreUtils.getContentType(xContent.getContentType());
             IContent<?> content = contentType.loadContent(xContent);
             //先查出来被引用和被链接的
@@ -116,6 +157,17 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             //过滤出引用的内容
             List<CmsContent> listQuote = list.stream().filter(c -> c.getCopyType().equals(ContentCopyType.Quote)).toList();
             this.deleteContentsByIds(listLinkd);
+            //删除该文章相关审核信息
+            LambdaQueryWrapper<CmsContentApprove> cc = new LambdaQueryWrapper<>();
+            cc.eq(CmsContentApprove::getContentId, contentId);
+            List<CmsContentApprove> approveList = contentApproveService.list(cc);
+            contentApproveService.remove(cc);
+            approveList.forEach(contentApprove -> {
+                LambdaQueryWrapper<CmsContentApproveHistory> ch = new LambdaQueryWrapper<>();
+                ch.eq(CmsContentApproveHistory::getContentApproveId, contentApprove.getId());
+                contentApproveHistoryService.remove(ch);
+            });
+
             //根据传入的ope参数，去判断进行逻辑删除，还是物理删除
             if (dto.getOpe().equals(ContentDeleteOpe.LOGICAL.getValue())) {
                 //逻辑删除
@@ -152,13 +204,39 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void recoverContents(List<Long> backupIds, LoginUser operator) {
+        //还原本体
         List<CmsContent> backupContents = this.contentMapper.selectByIdsWithLogicDel(backupIds);
+        recover(backupContents);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void recoverAllContents(Long catalogId, Long siteId, LoginUser operator) {
+        List<CmsContent> backupContents = this.baseMapper.selectWithLogicDel(siteId, catalogId);
+        List<CmsContent> contents = backupContents.stream().filter(cmsContent -> !cmsContent.getCopyType().equals(ContentCopyType.Quote)).toList();
+        recover(contents);
+
+    }
+
+    private void recover(List<CmsContent> backupContents) {
         for (CmsContent backupContent : backupContents) {
             IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
             contentType.recover(backupContent.getContentId());
 
             this.contentMapper.recoverById(backupContent.getContentId());
+            //如果被呈送，也还原呈送的信息
+            List<CmsContent> list = this.lambdaQuery()
+                    .eq(CmsContent::getCopyId, backupContent.getContentId())
+                    .in(CmsContent::getCopyType, ContentCopyType.Quote)
+                    .list();
+            if (!list.isEmpty()) {
+                list.forEach(cmsContent -> {
+                    this.baseMapper.recoverById(cmsContent.getContentId());
+                });
+            }
         }
     }
 
@@ -167,12 +245,35 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
     @Transactional(rollbackFor = Exception.class)
     public void deleteRecycleContents(List<Long> backupIds) {
         List<CmsContent> backupContents = this.contentMapper.selectByIdsWithLogicDel(backupIds);
+        deleteContent(backupContents);
+        this.contentMapper.deleteByIdsIgnoreLogicDel(backupIds);
+        this.removeByIds(backupIds);
+    }
+
+    @Override
+    public void deleteAllRecycleContents(Long catalogId, Long siteId) {
+        List<CmsContent> backupContents = this.baseMapper.selectWithLogicDel(siteId, catalogId);
+        deleteContent(backupContents);
+        List<Long> backupIds = backupContents.stream().map(CmsContent::getContentId).toList();
+        this.contentMapper.deleteByIdsIgnoreLogicDel(backupIds);
+        this.removeByIds(backupIds);
+    }
+
+    private void deleteContent(List<CmsContent> backupContents) {
         for (CmsContent backupContent : backupContents) {
             IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
             contentType.deleteBackups(backupContent.getContentId());
+            //如果被呈送，也删除呈送的信息
+            List<CmsContent> list = this.lambdaQuery()
+                    .eq(CmsContent::getCopyId, backupContent.getContentId())
+                    .in(CmsContent::getCopyType, ContentCopyType.Quote)
+                    .list();
+            if (!list.isEmpty()) {
+                list.forEach(cmsContent -> {
+                    this.baseMapper.deleteByIdIgnoreLogicDel(cmsContent.getContentId());
+                });
+            }
         }
-        this.contentMapper.deleteByIdsIgnoreLogicDel(backupIds);
-        this.removeByIds(backupIds);
     }
 
     @Override
@@ -267,10 +368,10 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         ArrayList<Long> contIds = new ArrayList<>();
         contIds.add(contentId);
         // 查找当前栏目是否绑定审核流程
-        CmsCatalogApprove one = catalogApproveService.lambdaQuery().eq(CmsCatalogApprove::getCatalogId, catalogId).one();
+//        CmsCatalogApprove one = catalogApproveService.lambdaQuery().eq(CmsCatalogApprove::getCatalogId, catalogId).one();
         CmsCatalog catalogById = this.catalogService.getById(catalogId);
         try {
-            if (one != null) {
+            if (catalogById.getApproveFlag().equals(YesOrNo.YES) && catalogById.getApproveId() != null) {
                 // 有审核流程
                 if (catalogById.getSyncType().equals(CatalogSyncType.WHEN_ADD.getValue())) {
                     // 并且录入后 同步先同步呈送的再同步接收的 新增排除链接
@@ -520,32 +621,6 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             IContentType ct = ContentCoreUtils.getContentType(c.getContentType());
             IContent<?> content = ct.loadContent(c);
             content.setOperator(operator);
-            // TODO 下线待审批的内容时，需要驳回正在进行的流程
-            if (c.getApproveStatus() != null && c.getApproveStatus().equals(ContentApproveStatus.WAITAPPROVED.getValue())) {
-                //修改内容审批表数据
-                LambdaQueryWrapper<CmsContentApprove> cq = new LambdaQueryWrapper<>();
-                cq.eq(CmsContentApprove::getContentId, c.getContentId())
-                        .eq(CmsContentApprove::getStatus, ContentApproveStatus.WAITAPPROVED.getValue());
-                CmsContentApprove contentApprove = contentApproveService.getOne(cq);
-                contentApprove.setStatus(ContentApproveStatus.REJECT.getValue());
-                contentApprove.setRemark("待审批内容已下线");
-                contentApprove.setUpdateBy(operator.getUsername());
-                contentApprove.setUpdateTime(LocalDateTime.now());
-                contentApprove.setApproveStep(contentApprove.getApproveStep() + 1);
-                contentApproveService.updateById(contentApprove);
-                //新增流程审批驳回记录
-                CmsContentApproveHistory history = new CmsContentApproveHistory();
-                history.setContentId(contentApprove.getContentId());
-                history.setContentApproveId(contentApprove.getId());
-                history.setUserId(operator.getUserId());
-                history.setRemark("待审批内容已下线");
-                history.setApproveLevel(contentApprove.getApproveStep());
-                history.setApproveOperate(ApproveOpe.REJECT.getValue());
-                history.setCreateBy(operator.getUsername());
-                history.setCreateTime(LocalDateTime.now());
-                contentApproveHistoryService.save(history);
-
-            }
             content.offline();
             this.applicationContext.publishEvent(new AfterContentOfflineEvent(this, content));
 
@@ -581,22 +656,62 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         List<CmsContentApprove> contentApproves = new ArrayList<>();
         dtos.forEach(dto -> {
             CmsContent content = this.getById(dto.getContentId());
-            Long approveId = getCatalogOrSiteApprove(content.getCatalogId());
-            //查询所属栏目是否绑定流程
+            Long approveId = catalogService.getById(content.getCatalogId()).getApproveId();
             CmsContentApprove contentApprove = contentApproveService.addContentApprove(content.getContentId(), approveId, dto.getCreateBy().getUsername());
             content.setApproveStatus(ContentApproveStatus.WAITAPPROVED.getValue());
             content.setUpdateBy(dto.getCreateBy().getUsername());
             content.setUpdateTime(LocalDateTime.now());
             updateById(content);
+            //新增审批历史记录表记录
+            CmsContentApproveHistory beginNode = new CmsContentApproveHistory(IdUtils.getSnowflakeId(), dto.getContentId(), contentApprove.getId(), dto.getCreateBy().getUserId().toString(), dto.getCreateBy().getUserId(), 0, ApproveNodeOpe.APPLICATION.getValue(), "申请流程");
+            beginNode.createBy(dto.getCreateBy().getUsername());
+            beginNode.updateBy(dto.getCreateBy().getUsername());
+            //查询下一节点可以审核的用户Id集
+            Set<Long> canApproveUserIds = contentApproveHistoryService.getCanApproveUserIds(approveId, 1, content.getCatalogId());
+            CmsContentApproveHistory secondNode = new CmsContentApproveHistory(IdUtils.getSnowflakeId(), dto.getContentId(), contentApprove.getId(), canApproveUserIds.toString(), null, 1, ApproveNodeOpe.WAITPROCESS.getValue(), null);
+            secondNode.createBy(dto.getCreateBy().getUsername());
+            List<CmsContentApproveHistory> histories = new ArrayList<>();
+            histories.add(beginNode);
+            histories.add(secondNode);
+            contentApproveHistoryService.saveBatch(histories);
+
+            contentApprove.setLastHistoryId(secondNode.getId());
+            contentApproveService.updateById(contentApprove);
+
+
             contentApproves.add(contentApprove);
         });
         return contentApproves;
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public CmsContentApprove reApprove(ContentApproveDTO dto) {
+        CmsContentApprove byId = contentApproveService.getById(dto.getContentApproveId());
+        byId.setProcessStatus(ApproveProcessStatus.PROCESSING.getValue());
+        byId.updateBy(dto.getOperator().getUsername());
+        //修改history
+        CmsContentApproveHistory approveHistory = contentApproveHistoryService.getById(byId.getLastHistoryId());
+        approveHistory.setApproveOperate(ApproveNodeOpe.REAPPLY.getValue());
+        approveHistory.setUserId(dto.getOperator().getUserId());
+        approveHistory.setRemark(dto.getRemark());
+        approveHistory.updateBy(dto.getOperator().getUsername());
+        contentApproveHistoryService.updateById(approveHistory);
+        CmsContent content = this.getById(byId.getContentId());
+        //构建下一节点操作信息
+        Set<Long> canApproveUserIds = contentApproveHistoryService.getCanApproveUserIds(byId.getApproveId(), 1, content.getCatalogId());
+        CmsContentApproveHistory nextNode = new CmsContentApproveHistory(IdUtils.getSnowflakeId(), content.getContentId(), byId.getId(), canApproveUserIds.toString(), null, 1, ApproveNodeOpe.WAITPROCESS.getValue(), dto.getRemark());
+        nextNode.createBy(dto.getOperator().getUsername());
+        contentApproveHistoryService.save(nextNode);
+        byId.setLastHistoryId(nextNode.getId());
+        contentApproveService.updateById(byId);
+        return byId;
+    }
+
+    @Override
     public Long getCatalogOrSiteApprove(Long catalogId) {
         CmsCatalog catalog = catalogService.getById(catalogId);
-        Long catalogApproveId = catalogApproveService.getCatalogApproveId(catalog.getCatalogId(), catalog.getParentId());
+        Long catalogApproveId = catalogApproveService.getCatalogApproveId(catalog.getCatalogId());
         if (Objects.isNull(catalogApproveId)) {
             Long siteApproveId = siteApproveService.getSiteApproveId(catalog.getSiteId());
             if (Objects.nonNull(siteApproveId)) {

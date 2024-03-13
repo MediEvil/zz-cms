@@ -21,6 +21,10 @@
         selectedCatalogId: '',
       }
     },
-    methods: {},
+    methods: {
+      showRecycleList(activeName) {
+        this.activeName = activeName
+      },
+    },
   }
 </script>

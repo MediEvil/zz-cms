@@ -10,8 +10,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Date;
-
 @Getter
 @Setter
 @AllArgsConstructor
@@ -35,21 +33,14 @@ public class CmsApprove extends BaseEntity {
     private String approveName;
 
     /**
-     * 流程级别
+     * 状态（0：启用 1：禁用）
      */
-    private Integer approveLevel;
+    private String status;
 
     /**
-     * 状态（0：启用1：冻结）
+     * 申请总数
      */
-    private Integer status;
-
-    /**
-     * 类型（0：审批后立即发布1：审批后待发布）
-     */
-    private Integer type;
-
     @TableField(exist = false)
-    private String remark;
+    private Long applyNum;
 
 }

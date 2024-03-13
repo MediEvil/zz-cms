@@ -616,6 +616,16 @@ CREATE TABLE `cms_catalog`(
     `update_by`          varchar(50)   NULL     DEFAULT NULL COMMENT '最后修改人',
     `update_time`        datetime(0)   NULL     DEFAULT NULL COMMENT '最后修改时间',
     `remark`             varchar(255)  NULL     DEFAULT NULL COMMENT '备注',
+    `publish_date`                datetime                                                 DEFAULT NULL COMMENT '发布时间',
+    `enable_flag`                 char(1) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '栏目是否启用，Y-启用、N-禁用',
+    `publish_type`                tinyint                                                  DEFAULT NULL COMMENT '栏目下的信息发布类型，0-立即发布、1-定时发布、2-手工发布',
+    `sync_type`                   tinyint                                                  DEFAULT NULL COMMENT '信息同步时,同步的方式,要审核的栏目才有此选项，0-录入时同步、1-审核时发布',
+    `unapproved_item_audit_type`  tinyint                                                  DEFAULT NULL COMMENT '同步过来的未审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过',
+    `approved_item_audit_type`    tinyint                                                  DEFAULT NULL COMMENT '同步过来的已审核信息是否需要进行再次审核，0-不需要、1-申请审核、2-直接通过',
+    `information_disclosure_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT 'N' COMMENT '栏目是否开启信息公开，Y-开启、N-关闭',
+    `index_code`                  tinyint                                                  DEFAULT NULL COMMENT '索引号规则，0-国标、1-其他',
+    `approve_flag`                char(1) COLLATE utf8mb4_general_ci                       DEFAULT 'N' COMMENT '信息审核开关（Y：打开N：关闭）',
+    `approve_id`                  bigint                                                   DEFAULT NULL COMMENT '流程ID',
     PRIMARY KEY (`catalog_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
@@ -773,6 +783,21 @@ CREATE TABLE `cms_content`(
     `favorite_count`     bigint            default 0,
     `view_count`         bigint            default 0,
     `contributor_id`     bigint            default 0,
+    `online_date`                 datetime                                                      DEFAULT NULL,
+    `quote_title`                 varchar(180) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '引题',
+    `link_title`                  varchar(180) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '链接标题',
+    `display_time`                datetime                                                      DEFAULT NULL COMMENT '显示时间',
+    `information_disclosure_flag` char(1) COLLATE utf8mb4_general_ci                            DEFAULT NULL COMMENT '是否是政府信息公开类型信息，Y-是、N-否',
+    `display_time_type`           tinyint                                                       DEFAULT NULL COMMENT '显示时间类型，0-创建时间、1-审核时间、2-发布时间、3-自定义',
+    `public_index`                varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '公开索引号',
+    `title_html`                  varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '标题样式',
+    `link_url`                    varchar(180) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '链接网址',
+    `audio`                       varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '视频',
+    `file`                        varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '附件',
+    `approve_status`              tinyint                                                       DEFAULT NULL COMMENT '信息审核状态（0：审核中1：审核通过2：审核驳回）',
+    `approve_by`                  varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '审核人',
+    `approve_time`                datetime                                                      DEFAULT NULL COMMENT '审核时间',
+    `timed_tasks`                 char(1) COLLATE utf8mb4_general_ci                            DEFAULT '0' COMMENT '定时上线开关',
     PRIMARY KEY (`content_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
@@ -1533,30 +1558,6 @@ VALUES (366, 5, '审核人', '5', 'CMSContentSearchRange', NULL, NULL, 'N',
         '_system',
         '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
 
-
-
-INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
-                             dict_type, css_class, list_class, is_default,
-                             create_by, create_time, update_by, update_time,
-                             remark)
-VALUES (367, 1, '审核中', '0', 'CMSContentApporveStatus', NULL, NULL, 'N',
-        '_system',
-        '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
-INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
-                             dict_type, css_class, list_class, is_default,
-                             create_by, create_time, update_by, update_time,
-                             remark)
-VALUES (368, 2, '审核通过', '1', 'CMSContentApporveStatus', NULL, NULL, 'N',
-        '_system',
-        '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
-INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
-                             dict_type, css_class, list_class, is_default,
-                             create_by, create_time, update_by, update_time,
-                             remark)
-VALUES (369, 3, '审核驳回', '2', 'CMSContentApporveStatus', NULL, NULL, 'N',
-        '_system',
-        '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
-
 INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
                              dict_type, css_class, list_class, is_default,
                              create_by, create_time, update_by, update_time,
@@ -1588,6 +1589,106 @@ INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
 VALUES (373, 4, '已修改', '60', 'CMSContentPublishStatus', NULL, NULL, 'N',
         '_system',
         '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (374, 0, '正在处理', '0', 'processStatus', NULL, 'success', 'N', 'admin',
+        '2024-02-26 16:49:28', '', '2024-02-26 16:49:39', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (375, 1, '已退回', '1', 'processStatus', NULL, 'info', 'N', 'admin',
+        '2024-02-26 16:49:58', '', '2024-02-26 16:50:36', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (376, 2, '申请退回', '2', 'processStatus', NULL, 'info', 'N', 'admin',
+        '2024-02-26 16:50:26', '', '2024-02-26 16:50:41', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (377, 3, '处理完毕', '3', 'processStatus', NULL, 'default', 'N', 'admin',
+        '2024-02-26 16:51:02', '', NULL, NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (378, 0, '同意', '0', 'processResult', NULL, 'default', 'N', 'admin',
+        '2024-02-26 18:46:52', '', NULL, NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (379, 1, '不同意', '1', 'processResult', NULL, 'default', 'N', 'admin',
+        '2024-02-26 18:47:08', '', NULL, NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (380, 0, '申请', '0', 'approveOperate', NULL, 'default', 'N', 'admin',
+        '2024-02-28 17:57:52', '', '2024-02-28 18:03:43', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (381, 1, '退回', '1', 'approveOperate', NULL, 'default', 'N', 'admin',
+        '2024-02-28 17:58:12', '', '2024-02-28 18:03:46', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (382, 2, '通过', '2', 'approveOperate', NULL, 'default', 'N', 'admin',
+        '2024-02-28 17:58:29', '', '2024-02-28 18:03:49', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (383, 3, '终止', '3', 'approveOperate', NULL, 'default', 'N', 'admin',
+        '2024-02-28 17:58:45', '', '2024-02-28 18:03:53', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (384, 4, '重新申请', '4', 'approveOperate', NULL, 'default', 'N',
+        'admin', '2024-02-28 17:59:11', '', '2024-02-28 18:03:57', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (385, 5, '待处理', '5', 'approveOperate', NULL, 'default', 'N', 'admin',
+        '2024-02-28 17:59:27', '', '2024-02-28 18:04:00', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (387, 0, '开始节点', '0', 'ApproveNodeType', 'nodes-button bg-begin',
+        'default', 'N', 'admin', '2024-02-10 22:24:25', '',
+        '2024-02-21 13:59:02', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (388, 1, '审核节点', '1', 'ApproveNodeType', 'nodes-button', 'default',
+        'N', 'admin', '2024-02-10 22:24:35', '', '2024-02-21 13:59:23', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (389, 2, '结束节点', '2', 'ApproveNodeType', 'nodes-button bg-end',
+        'default', 'N', 'admin', '2024-02-10 22:24:56', '',
+        '2024-02-21 13:59:41', NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (390, 1, '审核中', '0', 'CMSContentApproveStatus', NULL, NULL, 'N',
+        '_system', '2024-02-22 19:13:15', '_system', '2024-03-01 15:02:11',
+        NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (391, 2, '通过', '1', 'CMSContentApproveStatus', NULL, success, 'N',
+        '_system', '2024-02-22 19:13:15', '_system', '2024-03-01 15:02:15',
+        NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (392, 3, '未通过', '2', 'CMSContentApproveStatus', NULL, danger, 'N',
+        '_system', '2024-02-22 19:13:15', '_system', '2024-03-01 15:02:19',
+        NULL);
+INSERT INTO sys_dict_data
+(dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
+ is_default, create_by, create_time, update_by, update_time, remark)
+VALUES (393, 0, '未申请', '3', 'CMSContentApproveStatus', NULL, 'warning', 'N',
+        'admin', '2024-03-01 15:07:19', '', NULL, NULL);
 -- ----------------------------
 -- Table structure for sys_dict_type
 -- ----------------------------
@@ -1720,7 +1821,7 @@ VALUES (171, '内容搜索范围', 'CMSContentSearchRange', '_system',
         '2024-02-22 14:28:06', NULL);
 INSERT INTO `sys_dict_type` (dict_id, dict_name, dict_type, create_by,
                              create_time, update_by, update_time, remark)
-VALUES (172, '内容审核状态', 'CMSContentApporveStatus', '_system',
+VALUES (172, '内容审核状态', 'CMSContentApproveStatus', '_system',
         '2024-02-22 14:30:06', '_system',
         '2024-02-22 14:30:06', NULL);
 INSERT INTO `sys_dict_type` (dict_id, dict_name, dict_type, create_by,
@@ -1728,6 +1829,26 @@ INSERT INTO `sys_dict_type` (dict_id, dict_name, dict_type, create_by,
 VALUES (173, '内容发布状态', 'CMSContentPublishStatus', '_system',
         '2024-02-22 14:32:06', '_system',
         '2024-02-22 14:32:06', NULL);
+INSERT INTO sys_dict_type
+(dict_id, dict_name, dict_type, create_by, create_time, update_by, update_time,
+ remark)
+VALUES (178, '工作流节点类型', 'ApproveNodeType', 'admin',
+        '2024-02-10 22:05:01', '', NULL, NULL);
+INSERT INTO sys_dict_type
+(dict_id, dict_name, dict_type, create_by, create_time, update_by, update_time,
+ remark)
+VALUES (179, '处理状态', 'processStatus', 'admin', '2024-02-26 16:48:27', '',
+        NULL, NULL);
+INSERT INTO sys_dict_type
+(dict_id, dict_name, dict_type, create_by, create_time, update_by, update_time,
+ remark)
+VALUES (180, '处理结果', 'processResult', 'admin', '2024-02-26 18:46:30', '',
+        NULL, NULL);
+INSERT INTO sys_dict_type
+(dict_id, dict_name, dict_type, create_by, create_time, update_by, update_time,
+ remark)
+VALUES (181, '节点操作', 'approveOperate', 'admin', '2024-02-28 17:57:01', '',
+        NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_i18n_dict
@@ -2096,6 +2217,61 @@ INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, componen
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES (2080, '统计分析', 0, 38, 'statistics', 'stat/index', NULL, 'N', 'Y', 'C', 'Y', '0', 'stat:view', 'chart', 'admin', '2023-04-04 09:36:09', 'admin', '2023-04-07 16:55:29', '');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES (2081, '定时任务', 2, 2, 'task', 'monitor/task/index', NULL, 'N', 'Y', 'C', 'Y', '0', NULL, 'job', 'admin', '2023-05-06 19:11:08', '', NULL, '');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES (430649774219333, '自定义表单', 2035, 5, 'customform', 'cms/customform/index', NULL, 'N', 'Y', 'C', 'Y', '0', 'cms:custom:view', 'form', 'admin', '2023-06-20 23:38:27', '', NULL, '');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark, child_type)
+VALUES (485023567261765, '待办事项', 485022642683973, 2, 'todo', '', NULL, 'N',
+        'Y', 'M', 'Y', '0', '', '#', 'admin', '2023-11-21 15:05:59', 'admin',
+        '2024-02-26 16:33:15', '', 'M');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark, child_type)
+VALUES (519367177609285, '我的信息', 485023567261765, 0, 'myInfo',
+        'cms/toDoList/myInfo/list', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'approve:myContent:view', '#', 'admin', '2024-02-26 16:10:29', 'admin',
+        '2024-02-26 19:04:58', '', 'M');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark, child_type)
+VALUES (519367648276549, '我的申请', 485023567261765, 1, 'myApply',
+        'cms/toDoList/myApply/list', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'approve:myApplication:view', '#', 'admin', '2024-02-26 16:12:24',
+        'admin', '2024-02-26 19:05:03', '', 'M');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark, child_type)
+VALUES (519367944937541, '待办事宜', 485023567261765, 2, 'pending',
+        'cms/toDoList/pending/list', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'approve:waitFromApprove:view', '#', 'admin', '2024-02-26 16:13:37',
+        'admin', '2024-02-26 19:05:10', '', 'M');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark, child_type)
+VALUES (519368166518853, '已办事宜', 485023567261765, 3, 'done',
+        'cms/toDoList/done/list', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'approve:finish:view', '#', 'admin', '2024-02-26 16:14:31', 'admin',
+        '2024-02-26 19:05:15', '', 'M');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark, child_type)
+VALUES (519409026707525, '退回事宜', 485023567261765, 4, 'sendBack',
+        'cms/toDoList/sendBack/list', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'approve:return:view', '#', 'admin', '2024-02-26 19:00:46', 'admin',
+        '2024-02-26 19:07:43', '', 'M');
+INSERT INTO sys_menu
+(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
+ is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
+ update_by, update_time, remark, child_type)
+VALUES (522893352706117, '管理事宜', 485023567261765, 5, 'manage',
+        'cms/toDoList/manage/list', NULL, 'N', 'Y', 'C', 'Y', '0',
+        'approve:management:view', '#', 'admin', '2024-03-07 15:18:32', 'admin',
+        '2024-03-07 16:20:49', '', 'M');
 
 -- ----------------------------
 -- Table structure for sys_notice

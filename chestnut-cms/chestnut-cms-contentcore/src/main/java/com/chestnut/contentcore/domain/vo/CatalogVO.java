@@ -161,7 +161,9 @@ public class CatalogVO {
 
     private Long approveId;
 
-    private String approveName;
+    private String approveFlag;
+
+    private ApproveDetailVO approveDetail;
 
     /**
      * 栏目是否开启信息公开，Y-开启、N-关闭

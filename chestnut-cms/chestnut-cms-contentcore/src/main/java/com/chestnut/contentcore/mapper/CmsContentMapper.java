@@ -1,6 +1,7 @@
 package com.chestnut.contentcore.mapper;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 import com.chestnut.common.db.DBConstants;
@@ -39,24 +40,45 @@ public interface CmsContentMapper extends BaseMapper<CmsContent> {
 	 * @param page
 	 * @param siteId
 	 * @param catalogId
-	 * @param contentType
-	 * @param status
 	 * @param title
+	 * @param beginTime
+	 * @param endTime
 	 * @return
 	 */
 	@Select("""
 			<script>
-			SELECT * FROM cms_content WHERE site_id = #{siteId} AND deleted = 1
-			<if test=' catalogId != null and catalogId != 0 '> AND catalog_id = #{catalogId} </if>
-			<if test=' status != null and status != "" '> AND status = #{status} </if>
-			<if test=' contentType != null and contentType != "" '> AND content_type = #{contentType} </if>
-			<if test=' title != null and title != "" '> AND title LIKE #{title} </if>
+			SELECT * FROM cms_content 
+			WHERE site_id = #{siteId} 
+			AND deleted = 1
+			AND catalog_id = #{catalogId}
+			<if test=' title != null and title != "" '>
+				and title = #{title}
+			</if>
+			<if test = 'beginTime != null'>
+			             and create_time &gt;= #{beginTime}
+			        	</if>
+			        	<if test = 'endTime != null'>
+			             and create_time &lt;= #{endTime}
+			        	</if>
 			ORDER BY update_time DESC
 			</script>
 			""")
 	Page<CmsContent> selectPageWithLogicDel(IPage<CmsContent> page, @Param("siteId") Long siteId,
-											@Param("catalogId") Long catalogId, @Param("contentType") String contentType, @Param("status") String status,
-											@Param("title") String title);
+											@Param("catalogId") Long catalogId,
+											@Param("title") String title,
+											@Param("beginTime") Date beginTime,
+											@Param("endTime") Date endTime);
+
+	@Select("""
+			<script>
+			SELECT * FROM cms_content 
+			WHERE site_id = #{siteId} 
+			AND deleted = 1
+			AND catalog_id = #{catalogId}
+			</script>
+			""")
+	List<CmsContent> selectWithLogicDel(@Param("siteId") Long siteId,
+										@Param("catalogId") Long catalogId);
 
 
 	/**
@@ -127,7 +149,8 @@ public interface CmsContentMapper extends BaseMapper<CmsContent> {
 			</script>
 			""")
 	Long deleteContentsByIds(@Param("backIds") List<Long> backIds);
-	@Delete("DELETE FROM cms_content WHERE copy_id = #{contentId}")
+
+	@Delete("DELETE FROM cms_content WHERE content_id = #{contentId}")
 	Long deleteByIdIgnoreLogicDel(@Param("contentId") Long contentId);
 
 	/**

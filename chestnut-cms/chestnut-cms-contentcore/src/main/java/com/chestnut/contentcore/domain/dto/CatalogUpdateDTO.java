@@ -6,7 +6,6 @@ import com.chestnut.system.validator.Dict;
 import com.chestnut.system.validator.LongId;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
 import lombok.Setter;
@@ -101,6 +100,13 @@ public class CatalogUpdateDTO extends BaseDTO {
      * 流程Id
      */
     private Long approveId;
+
+    /**
+     * 流程开关
+     */
+    private String approveFlag;
+
+    private List<ApproveNodeDetailDTO> approveDetail;
 
     /**
      * 栏目是否开启信息公开，Y-开启、N-关闭

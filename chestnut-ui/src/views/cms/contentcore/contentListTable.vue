@@ -3,9 +3,7 @@
     <el-table-column align="center" type="selection" width="50" />
     <el-table-column align="center" width="30">
       <template slot-scope="scope">
-        <div v-if="scope.row.copyType === 3" class="cite">引</div>
-        <div v-else-if="scope.row.copyType === 4" class="link">链</div>
-        <i v-else class="el-icon-document article"></i>
+        <show-icon-by-copy-type :copyType="scope.row.copyType" />
       </template>
     </el-table-column>
     <el-table-column align="center" label="序号" prop="contentId" width="130" v-if="colData[11].istrue" />
@@ -37,24 +35,14 @@
     <el-table-column align="center" label="来源" prop="source" width="110" v-if="colData[2].istrue" />
     <el-table-column align="center" label="审核" prop="approveStatus" width="80">
       <template slot-scope="scope">
-        <el-tag v-if="scope.row.approveStatus === 0" type="primary">审核中 </el-tag>
-        <el-tag v-if="scope.row.approveStatus === 1" type="success">通过 </el-tag>
-        <el-tag v-if="scope.row.approveStatus === 2" type="danger">未通过 </el-tag>
-        <el-tag v-if="scope.row.approveStatus === 3" type="warning">未申请 </el-tag>
+        <dict-tag :options="dict.type.CMSContentApproveStatus" :value="scope.row.approveStatus" />
       </template>
     </el-table-column>
     <el-table-column align="center" label="审核人" prop="approveBy " width="90" />
     <el-table-column align="center" label="审核时间" prop="approveTime" width="140" />
     <el-table-column align="center" label="发布" prop="status" width="80" v-if="colData[4].istrue">
       <template slot-scope="scope">
-        <!--        todo: need component here-->
-        <el-tag v-if="scope.row.status === 0" type="info">未发布</el-tag>
-        <!-- <el-tag v-if="scope.row.status == 20">待发布</el-tag> -->
-        <el-tag v-if="scope.row.status === 30" type="success">已发布</el-tag>
-        <el-tag v-if="scope.row.status === 40" type="danger">已撤稿</el-tag>
-        <el-tag v-if="scope.row.status === 60" type="warning">已修改</el-tag>
-        <!-- <el-tag v-if="scope.row.status == 70">待审批</el-tag>
-        <el-tag v-if="scope.row.status == 90" type="danger">审批驳回</el-tag> -->
+        <dict-tag :options="dict.type.CMSContentStatus" :value="scope.row.status" />
       </template>
     </el-table-column>
     <el-table-column align="center" label="图示" prop="contentType" width="50" v-if="colData[10].istrue" />
@@ -88,8 +76,14 @@
 </template>
 
 <script>
+  import showIconByCopyType from '@/views/cms/contentcore/showIconByCopyType'
+
   export default {
     name: 'contentListTable',
+    dicts: ['CMSContentStatus', 'CMSContentApproveStatus'],
+    components: {
+      showIconByCopyType: showIconByCopyType,
+    },
     props: {
       data: {
         type: Array,

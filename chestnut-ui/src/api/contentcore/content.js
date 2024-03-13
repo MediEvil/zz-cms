@@ -243,3 +243,37 @@ export function getUserList(query) {
     params: query,
   })
 }
+
+// 批量申请
+export function batchApplyFor(data) {
+  return request({
+    url: '/cms/content/approve',
+    method: 'post',
+    data: data,
+  })
+}
+
+// 删除（新）
+export function deleteContent(data) {
+  return request({
+    url: '/cms/content',
+    method: 'delete',
+    data: data,
+  })
+}
+
+// 查询是否有审核
+export function getApproveByCatalogId(catalogId) {
+  return request({
+    url: '/cms/approve/getApproveByCatalogId/' + catalogId,
+    method: 'get',
+  })
+}
+
+// 查看权限
+export function getUserRole(siteId) {
+  return request({
+    url: '/system/role/getUserRole?siteId=' + siteId,
+    method: 'get',
+  })
+}

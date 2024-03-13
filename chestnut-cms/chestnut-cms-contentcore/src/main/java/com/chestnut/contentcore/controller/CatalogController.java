@@ -22,10 +22,10 @@ import com.chestnut.contentcore.core.IContentType;
 import com.chestnut.contentcore.core.IProperty.UseType;
 import com.chestnut.contentcore.core.IPublishPipeProp.PublishPipePropUseType;
 import com.chestnut.contentcore.core.impl.CatalogType_Link;
-import com.chestnut.contentcore.domain.CmsApprove;
 import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.domain.dto.*;
+import com.chestnut.contentcore.domain.vo.ApproveDetailVO;
 import com.chestnut.contentcore.domain.vo.CatalogVO;
 import com.chestnut.contentcore.enums.Status;
 import com.chestnut.contentcore.enums.SynchronousModeType;
@@ -37,6 +37,7 @@ import com.chestnut.contentcore.service.*;
 import com.chestnut.contentcore.util.ConfigPropertyUtils;
 import com.chestnut.contentcore.util.InternalUrlUtils;
 import com.chestnut.contentcore.util.SiteUtils;
+import com.chestnut.system.fixed.dict.YesOrNo;
 import com.chestnut.system.security.AdminUserType;
 import com.chestnut.system.security.StpAdminUtil;
 import com.chestnut.system.validator.LongId;
@@ -49,7 +50,6 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * 栏目管理
@@ -106,10 +106,9 @@ public class CatalogController extends BaseRestController {
         Assert.notNull(catalog, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("catalogId", catalogId));
 
         CatalogVO dto = CatalogVO.newInstance(catalog);
-        CmsApprove catalogApproveInfo = approveService.getCatalogApproveInfo(catalogId);
-        if (Objects.nonNull(catalogApproveInfo)) {
-            dto.setApproveId(catalogApproveInfo.getId());
-            dto.setApproveName(catalogApproveInfo.getApproveName());
+        if (catalog.getApproveFlag().equals(YesOrNo.YES)) {
+            ApproveDetailVO catalogOrSiteApproveDetail = approveService.getCatalogOrSiteApproveDetail(catalog.getCatalogId());
+            dto.setApproveDetail(catalogOrSiteApproveDetail);
         }
 
         CmsSite site = siteService.getById(dto.getSiteId());
