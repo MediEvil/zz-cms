@@ -12,8 +12,8 @@ import com.chestnut.contentcore.domain.vo.WaitForApproveVO;
 import com.chestnut.contentcore.mapper.CmsApproveNodeMapper;
 import com.chestnut.contentcore.service.IApproveNodeDetailService;
 import com.chestnut.contentcore.service.IApproveNodeService;
-import com.chestnut.contentcore.service.IContentApproveHistoryService;
 import com.chestnut.system.domain.SysUserRole;
+import com.chestnut.system.fixed.dict.YesOrNo;
 import com.chestnut.system.mapper.SysUserRoleMapper;
 import com.chestnut.system.service.ISysUserService;
 import jakarta.annotation.Resource;
@@ -85,9 +85,17 @@ public class ApproveNodeServiceImpl extends ServiceImpl<CmsApproveNodeMapper, Cm
         //查询当前用户角色信息
         LambdaQueryWrapper<SysUserRole> q = new LambdaQueryWrapper<>();
         q.eq(SysUserRole::getUserId,userId);
-        SysUserRole sysUserRole = sysUserRoleMapper.selectOne(q);
-        //超级管理员查看全部待审批数据
-        if (sysUserRole.getRoleId() == 1){
+        List<SysUserRole> sysUserRole = sysUserRoleMapper.selectList(q);
+        String adminFlag = null;
+        for (SysUserRole role : sysUserRole) {
+            if (role.getRoleId() == 1) {
+                adminFlag = "Y";
+                break;
+            }
+            adminFlag = "N";
+        }
+        if (adminFlag.equals(YesOrNo.YES)) {
+            //超级管理员查看全部待审批数据
             return this.baseMapper.adminGetAllList(page, contentName, beginTime, endTime);
         }
         return this.baseMapper.getWaitForList(page, contentName, userId, beginTime, endTime);

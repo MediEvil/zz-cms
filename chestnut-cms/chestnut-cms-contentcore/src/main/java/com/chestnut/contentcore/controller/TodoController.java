@@ -10,7 +10,6 @@ import com.chestnut.contentcore.domain.CmsContentApproveHistory;
 import com.chestnut.contentcore.domain.dto.BatchApproveDTO;
 import com.chestnut.contentcore.domain.dto.ContentApproveDTO;
 import com.chestnut.contentcore.domain.vo.ApplicationVO;
-import com.chestnut.contentcore.domain.vo.ApproveTrackDetailVO;
 import com.chestnut.contentcore.domain.vo.ApproveTrackVO;
 import com.chestnut.contentcore.domain.vo.MyContentVO;
 import com.chestnut.contentcore.domain.vo.WaitForApproveVO;
@@ -24,7 +23,6 @@ import com.chestnut.system.security.AdminUserType;
 import com.chestnut.system.security.StpAdminUtil;
 import freemarker.template.TemplateException;
 import jakarta.annotation.Resource;
-import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -174,7 +172,7 @@ public class TodoController extends BaseRestController {
         dtos.forEach(dto -> {
             CmsContentApprove byId = contentApproveService.getById(dto.getContentApproveId());
             CmsContentApproveHistory history = contentApproveHistoryService.getById(byId.getLastHistoryId());
-            if (!byId.getProcessStatus().equals(ApproveProcessStatus.FINISH.getValue()) && history.getApproveLevel() != 0) {
+            if (!byId.getProcessStatus().equals(ApproveProcessStatus.FINISH.getValue()) && !byId.getProcessStatus().equals(ApproveProcessStatus.RETURNAPPLICATION.getValue()) && history.getApproveLevel() != 0) {
                 applyReturnList.add(dto);
             }
         });
