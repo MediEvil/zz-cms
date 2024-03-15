@@ -1,15 +1,13 @@
-
 ALTER TABLE cms_catalog ADD approve_flag char(1) DEFAULT 'N' NULL COMMENT '信息审核开关（Y：打开N：关闭）';
 ALTER TABLE cms_catalog ADD approve_id bigint NULL COMMENT '流程ID';
 
 
 -- ry_cms.cms_approve definition
-
+DROP TABLE IF EXISTS `cms_approve`;
 CREATE TABLE `cms_approve` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '流程主键',
     `approve_name` varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名称',
-    -- todo: 这个要改成varchar(1) '状态（0：启用 1：禁用）'
-    `status` int NOT NULL COMMENT '状态（0：启用 1：冻结）',
+    `status` varchar(1) NOT NULL COMMENT '状态（0：启用 1：冻结）',
     `create_time` datetime DEFAULT NULL COMMENT '创建时间',
     `create_by` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
     `update_time` datetime DEFAULT NULL COMMENT '更新时间',
@@ -62,7 +60,7 @@ CREATE TABLE `cms_approve_node_detail` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='审核节点关联站点或者栏目详情表';
 
 -- ry_cms.cms_content_approve definition
-
+DROP TABLE IF EXISTS `cms_content_approve`;
 CREATE TABLE `cms_content_approve` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
     `content_id` bigint NOT NULL COMMENT '内容ID',
@@ -82,7 +80,7 @@ CREATE TABLE `cms_content_approve` (
 
 
 -- ry_cms.cms_content_approve_history definition
-
+DROP TABLE IF EXISTS `cms_content_approve_history`;
 CREATE TABLE `cms_content_approve_history` (
     `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
     `content_id` bigint NOT NULL COMMENT '内容ID',
@@ -99,6 +97,8 @@ CREATE TABLE `cms_content_approve_history` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=91 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='内容审批历史记录表';
 
+
+ALTER TABLE sys_role ADD COLUMN `site_id` bigint NULL COMMENT '站点ID';
 
 
 INSERT INTO sys_dict_type
@@ -197,7 +197,7 @@ VALUES (387, 0, '开始节点', '0', 'ApproveNodeType', 'nodes-button bg-begin',
 INSERT INTO sys_dict_data
 (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
  is_default, create_by, create_time, update_by, update_time, remark)
-VALUES (388, 1, '{审核节点', '1', 'ApproveNodeType', 'nodes-button', 'default',
+VALUES (388, 1, '审核节点', '1', 'ApproveNodeType', 'nodes-button', 'default',
         'N', 'admin', '2024-02-10 22:24:35', '', '2024-02-21 13:59:23', NULL);
 INSERT INTO sys_dict_data
 (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
@@ -214,13 +214,13 @@ VALUES (390, 1, '审核中', '0', 'CMSContentApproveStatus', NULL, NULL, 'N',
 INSERT INTO sys_dict_data
 (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
  is_default, create_by, create_time, update_by, update_time, remark)
-VALUES (391, 2, '审核通过', '1', 'CMSContentApproveStatus', NULL, success, 'N',
+VALUES (391, 2, '通过', '1', 'CMSContentApproveStatus', NULL, 'success', 'N',
         '_system', '2024-02-22 19:13:15', '_system', '2024-03-01 15:02:15',
         NULL);
 INSERT INTO sys_dict_data
 (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
  is_default, create_by, create_time, update_by, update_time, remark)
-VALUES (392, 3, '审核驳回', '2', 'CMSContentApproveStatus', NULL, danger, 'N',
+VALUES (392, 3, '未通过', '2', 'CMSContentApproveStatus', NULL, 'danger', 'N',
         '_system', '2024-02-22 19:13:15', '_system', '2024-03-01 15:02:19',
         NULL);
 INSERT INTO sys_dict_data
@@ -230,58 +230,13 @@ VALUES (393, 0, '未申请', '3', 'CMSContentApproveStatus', NULL, 'warning', 'N
         'admin', '2024-03-01 15:07:19', '', NULL, NULL);
 
 
-INSERT INTO sys_menu
-(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
- is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
- update_by, update_time, remark, child_type)
-VALUES (485023567261765, '待办事项', 485022642683973, 2, 'todo', '', NULL, 'N',
-        'Y', 'M', 'Y', '0', '', '#', 'admin', '2023-11-21 15:05:59', 'admin',
-        '2024-02-26 16:33:15', '', 'M');
-INSERT INTO sys_menu
-(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
- is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
- update_by, update_time, remark, child_type)
-VALUES (519367177609285, '我的信息', 485023567261765, 0, 'myInfo',
-        'cms/toDoList/myInfo/list', NULL, 'N', 'Y', 'C', 'Y', '0',
-        'approve:myContent:view', '#', 'admin', '2024-02-26 16:10:29', 'admin',
-        '2024-02-26 19:04:58', '', 'M');
-INSERT INTO sys_menu
-(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
- is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
- update_by, update_time, remark, child_type)
-VALUES (519367648276549, '我的申请', 485023567261765, 1, 'myApply',
-        'cms/toDoList/myApply/list', NULL, 'N', 'Y', 'C', 'Y', '0',
-        'approve:myApplication:view', '#', 'admin', '2024-02-26 16:12:24',
-        'admin', '2024-02-26 19:05:03', '', 'M');
-INSERT INTO sys_menu
-(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
- is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
- update_by, update_time, remark, child_type)
-VALUES (519367944937541, '待办事宜', 485023567261765, 2, 'pending',
-        'cms/toDoList/pending/list', NULL, 'N', 'Y', 'C', 'Y', '0',
-        'approve:waitFromApprove:view', '#', 'admin', '2024-02-26 16:13:37',
-        'admin', '2024-02-26 19:05:10', '', 'M');
-INSERT INTO sys_menu
-(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
- is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
- update_by, update_time, remark, child_type)
-VALUES (519368166518853, '已办事宜', 485023567261765, 3, 'done',
-        'cms/toDoList/done/list', NULL, 'N', 'Y', 'C', 'Y', '0',
-        'approve:finish:view', '#', 'admin', '2024-02-26 16:14:31', 'admin',
-        '2024-02-26 19:05:15', '', 'M');
-INSERT INTO sys_menu
-(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
- is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
- update_by, update_time, remark, child_type)
-VALUES (519409026707525, '退回事宜', 485023567261765, 4, 'sendBack',
-        'cms/toDoList/sendBack/list', NULL, 'N', 'Y', 'C', 'Y', '0',
-        'approve:return:view', '#', 'admin', '2024-02-26 19:00:46', 'admin',
-        '2024-02-26 19:07:43', '', 'M');
-INSERT INTO sys_menu
-(menu_id, menu_name, parent_id, order_num, `path`, component, query, is_frame,
- is_cache, menu_type, visible, status, perms, icon, create_by, create_time,
- update_by, update_time, remark, child_type)
-VALUES (522893352706117, '管理事宜', 485023567261765, 5, 'manage',
-        'cms/toDoList/manage/list', NULL, 'N', 'Y', 'C', 'Y', '0',
-        'approve:management:view', '#', 'admin', '2024-03-07 15:18:32', 'admin',
-        '2024-03-07 16:20:49', '', 'M');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (402, '待办事项', 4, 2, 'todo', '', NULL, 'N', 'Y', 'M', 'Y', '0', '', '#', 'admin', '2023-11-21 15:05:59', 'admin', '2024-02-26 16:33:15', '', 'M');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4001, '我的信息', 402, 1, 'myInfo', 'cms/toDoList/myInfo/list', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:myContent:view', '#', 'admin', '2024-02-26 16:10:29', 'admin', '2024-02-26 19:04:58', '', 'M');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4002, '我的申请', 402, 2, 'myApply', 'cms/toDoList/myApply/list', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:myApplication:view', '#', 'admin', '2024-02-26 16:12:24', 'admin', '2024-02-26 19:05:03', '', 'M');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4003, '待办事宜', 402, 3, 'pending', 'cms/toDoList/pending/list', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:waitFromApprove:view', '#', 'admin', '2024-02-26 16:13:37', 'admin', '2024-02-26 19:05:10', '', 'M');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4004, '已办事宜', 402, 4, 'done', 'cms/toDoList/done/list', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:finish:view', '#', 'admin', '2024-02-26 16:14:31', 'admin', '2024-02-26 19:05:15', '', 'M');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4005, '管理事宜', 402, 5, 'manage', 'cms/toDoList/manage/list', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:management:view', '#', 'admin', '2024-03-07 15:18:32', 'admin', '2024-03-07 16:20:49', '', 'M');
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4006, '退回事宜', 402, 6, 'sendBack', 'cms/toDoList/sendBack/list', NULL, 'N', 'Y', 'C', 'Y', '0',  'approve:return:view', '#', 'admin', '2024-02-26 19:00:46', 'admin',  '2024-02-26 19:07:43', '', 'M');
+
+-- todo:所有文章的录入人都用createBy填充，以下为一个例子
+update cms_content set editor = create_by where editor is null;
