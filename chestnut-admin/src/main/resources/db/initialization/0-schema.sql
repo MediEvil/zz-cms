@@ -2268,6 +2268,13 @@ INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, componen
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES (2081, '定时任务', 2, 2, 'task', 'monitor/task/index', NULL, 'N', 'Y', 'C', 'Y', '0', NULL, 'job', 'admin', '2023-05-06 19:11:08', '', NULL, '');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark) VALUES (430649774219333, '自定义表单', 2035, 5, 'customform', 'cms/customform/index', NULL, 'N', 'Y', 'C', 'Y', '0', 'cms:custom:view', 'form', 'admin', '2023-06-20 23:38:27', '', NULL, '');
 -- new menus
+INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path,
+                        component, query, is_frame, is_cache, menu_type,
+                        visible, status, perms, icon, create_by, create_time,
+                        update_by, update_time, remark, child_type)
+VALUES (117, '流程定义', 1, 0, 'approve', 'system/approve/index', NULL, 'N',
+        'Y', 'C', 'Y', '0', NULL, '#', 'admin', '2024-02-21 10:56:05', '', NULL,
+        '', 'M');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4, '信息', 0, 0, 'information', NULL, NULL, 'N', 'Y', 'M', 'Y', '0','information', '#', 'admin', '2023-11-21 15:02:13', 'admin', '2024-01-14 14:16:34', '', 'M');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (401, '信息管理', 4, 1, 'management', 'cms/contentcore/content', NULL, 'N', 'Y', 'C', 'Y', '0', 'information:management:view', '#', 'admin', '2023-11-21 15:04:10', 'admin', '2024-01-14 14:35:27', '', 'C');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (402, '待办事项', 4, 2, 'todo', '', NULL, 'N', 'Y', 'M', 'Y', '0', '', '#', 'admin', '2023-11-21 15:05:59', 'admin', '2024-02-26 16:33:15', '', 'M');
@@ -2705,78 +2712,49 @@ CREATE TABLE `cms_resource_classification`
     `update_by`             varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=482489186385990 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='资源分类表';
-DROP TABLE IF EXISTS `cms_approve_steps`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `cms_approve_steps`
-(
-    `id`           bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `approve_id`   bigint NOT NULL COMMENT '关联流程表主键',
-    `object_type`  int    NOT NULL COMMENT '类型（0：用户1：角色）',
-    `object_id`    bigint NOT NULL COMMENT '对象ID（用户ID或角色ID）',
-    `object_level` int    NOT NULL COMMENT '对象流程级别',
-    `create_time`  datetime                                DEFAULT NULL COMMENT '创建时间',
-    `create_by`    varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
-    `update_time`  datetime                                DEFAULT NULL COMMENT '更新时间',
-    `update_by`    varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
-    PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='流程具体步骤表';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 DROP TABLE IF EXISTS `cms_content_approve_history`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cms_content_approve_history`
 (
-    `id`                 bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `content_id`         bigint NOT NULL COMMENT '内容ID',
+    `id`               bigint NOT NULL COMMENT '主键',
+    `content_id`       bigint NOT NULL COMMENT '内容ID',
     `content_approve_id` bigint NOT NULL COMMENT '内容审批ID',
-    `user_id`            bigint NOT NULL COMMENT '用户ID',
-    `approve_level`      int    NOT NULL COMMENT '审批层级',
-    `approve_operate`    int    NOT NULL COMMENT '用户审批操作（0：审批通过1：审批驳回）',
-    `create_time`        datetime                                                      DEFAULT NULL COMMENT '创建时间',
-    `create_by`          varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '创建人',
-    `update_time`        datetime                                                      DEFAULT NULL COMMENT '更新时间',
-    `update_by`          varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '更新人',
-    `remark`             varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
+    `can_approve_user` varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '允许审核用户ID集（逗号分隔）',
+    `user_id`          bigint                                                        DEFAULT NULL COMMENT '用户ID',
+    `approve_level`    int    NOT NULL COMMENT '审批层级',
+    `approve_operate`  int                                                           DEFAULT NULL COMMENT '用户审批操作（0：申请1：退回2：通过3：终止4：重新申请5：待处理）',
+    `create_time`      datetime                                                      DEFAULT NULL COMMENT '创建时间',
+    `create_by`        varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '创建人',
+    `update_time`      datetime                                                      DEFAULT NULL COMMENT '更新时间',
+    `update_by`        varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '更新人',
+    `remark`           varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=81 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='内容审批历史记录表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='内容审批历史记录表';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
-DROP TABLE IF EXISTS `cms_catalog_approve`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `cms_catalog_approve`
-(
-    `id`          bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `catalog_id`  bigint NOT NULL COMMENT '栏目ID',
-    `approve_id`  bigint NOT NULL COMMENT '流程ID',
-    `create_time` datetime                                DEFAULT NULL COMMENT '创建时间',
-    `create_by`   varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
-    `update_time` datetime                                DEFAULT NULL COMMENT '更新时间',
-    `update_by`   varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
-    PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='栏目审批流程表';
-/*!40101 SET character_set_client = @saved_cs_client */;
 
 DROP TABLE IF EXISTS `cms_content_approve`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cms_content_approve`
 (
-    `id`           bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `content_id`   bigint NOT NULL COMMENT '内容ID',
-    `approve_id`   bigint NOT NULL COMMENT '流程主键',
-    `status`       int    NOT NULL COMMENT '审批状态（0：待审批1：审批通过2：审批驳回）',
-    `remark`       varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '驳回原因',
-    `version`      int                                                           DEFAULT NULL COMMENT '乐观锁',
-    `create_time`  datetime                                                      DEFAULT NULL COMMENT '创建时间',
-    `create_by`    varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '创建人',
-    `update_time`  datetime                                                      DEFAULT NULL COMMENT '更新时间',
-    `update_by`    varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '更新人',
-    `approve_step` int    NOT NULL COMMENT '当前阶段',
+    `id`              bigint  NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `content_id`      bigint  NOT NULL COMMENT '内容ID',
+    `approve_id`      bigint  NOT NULL COMMENT '流程主键',
+    `process_status`  int     NOT NULL COMMENT '处理状态（0：正在处理1：已退回2：申请退回3：处理完毕）',
+    `process_result`  int                                                           DEFAULT NULL COMMENT '处理结果（0：同意1：不同意）',
+    `remark`          varchar(400) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '驳回原因',
+    `version`         int                                                           DEFAULT NULL COMMENT '乐观锁',
+    `create_time`     datetime                                                      DEFAULT NULL COMMENT '创建时间',
+    `create_by`       varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '创建人',
+    `update_time`     datetime                                                      DEFAULT NULL COMMENT '更新时间',
+    `update_by`       varchar(255) COLLATE utf8mb4_general_ci                       DEFAULT NULL COMMENT '更新人',
+    `last_history_id` bigint                                                        DEFAULT NULL COMMENT '当前审批详情ID',
+    `deleted`         tinyint NOT NULL                                              DEFAULT '0',
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=69 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='内容审批流程表';
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='内容审批流程表';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 DROP TABLE IF EXISTS `cms_approve`;
@@ -2784,31 +2762,56 @@ DROP TABLE IF EXISTS `cms_approve`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `cms_approve`
 (
-    `id`            bigint                                  NOT NULL AUTO_INCREMENT COMMENT '流程主键',
-    `approve_name`  varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名称',
-    `approve_level` int                                     NOT NULL COMMENT '流程级别',
-    `status`        int                                     NOT NULL COMMENT '状态（0：启用1：冻结）',
-    `type`          int                                     NOT NULL COMMENT '类型（0：审批后立即发布1：审批后待发布）',
-    `create_time`   datetime                                DEFAULT NULL COMMENT '创建时间',
-    `create_by`     varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
-    `update_time`   datetime                                DEFAULT NULL COMMENT '更新时间',
-    `update_by`     varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+    `id`           bigint                                  NOT NULL COMMENT '流程主键',
+    `approve_name` varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名称',
+    `status`       varchar(100) COLLATE utf8mb4_general_ci NOT NULL COMMENT '状态（0：启用1：冻结）',
+    `create_time`  datetime                                DEFAULT NULL COMMENT '创建时间',
+    `create_by`    varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+    `update_time`  datetime                                DEFAULT NULL COMMENT '更新时间',
+    `update_by`    varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+    `remark`       varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '流程备注',
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='流程信息表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='流程信息表';
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `cms_site_approve`;
+
+
+DROP TABLE IF EXISTS `cms_approve_node`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `cms_site_approve`
+CREATE TABLE `cms_approve_node`
 (
-    `id`          bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
-    `site_id`     bigint NOT NULL COMMENT '站点ID',
-    `approve_id`  bigint NOT NULL COMMENT '流程ID',
-    `create_time` datetime                                DEFAULT NULL COMMENT '创建时间',
-    `create_by`   varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
-    `update_time` datetime                                DEFAULT NULL COMMENT '更新时间',
-    `update_by`   varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+    `id`            bigint                                                        NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `approve_id`    bigint                                                        NOT NULL COMMENT '关联流程表主键',
+    `node_name`     varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点名称',
+    `node_level`    int                                                           NOT NULL COMMENT '对象流程级别',
+    `node_type`     int                                                           NOT NULL COMMENT '节点类型（0：开始节点1：审核节点2：结束节点）',
+    `pass_ope`      char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci      NOT NULL DEFAULT 'Y' COMMENT '节点通过操作（Y：允许N：不允许）',
+    `send_back_ope` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci      NOT NULL DEFAULT 'N' COMMENT '节点退回操作（Y：允许N：不允许）',
+    `terminate_ope` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci      NOT NULL DEFAULT 'N' COMMENT '节点终止操作（Y：允许N：不允许）',
+    `create_time`   datetime                                                               DEFAULT NULL COMMENT '创建时间',
+    `create_by`     varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci          DEFAULT NULL COMMENT '创建人',
+    `update_time`   datetime                                                               DEFAULT NULL COMMENT '更新时间',
+    `update_by`     varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci          DEFAULT NULL COMMENT '更新人',
     PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='站点审批流程表';
+) ENGINE=InnoDB AUTO_INCREMENT=526705621196872 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='流程具体步骤表';
 /*!40101 SET character_set_client = @saved_cs_client */;
-SET FOREIGN_KEY_CHECKS = 1;
+
+DROP TABLE IF EXISTS `cms_approve_node_detail`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `cms_approve_node_detail`
+(
+    `id`             bigint                             NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `node_id`        bigint                             NOT NULL COMMENT '节点ID',
+    `catalog_id`     bigint                             NOT NULL COMMENT '栏目ID',
+    `object_type`    int                                NOT NULL COMMENT '节点关联对象类型（0：用户1：角色）',
+    `object_id`      bigint                             NOT NULL COMMENT '节点关联对象ID',
+    `edit_flag`      char(1) COLLATE utf8mb4_general_ci NOT NULL                   DEFAULT 'N' COMMENT '允许修改（Y：允许N：不允许）',
+    `same_dept_flag` char(1) COLLATE utf8mb4_general_ci NOT NULL                   DEFAULT 'N' COMMENT '同机构（Y：允许N：不允许）',
+    `create_time`    datetime                                                      DEFAULT NULL COMMENT '创建时间',
+    `create_by`      varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建人',
+    `update_time`    datetime                                                      DEFAULT NULL COMMENT '更新时间',
+    `update_by`      varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '更新人',
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='审核节点关联站点或者栏目详情表';
+/*!40101 SET character_set_client = @saved_cs_client */;
