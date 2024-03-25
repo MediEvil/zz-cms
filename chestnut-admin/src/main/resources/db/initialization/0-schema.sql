@@ -1578,7 +1578,7 @@ INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
                              dict_type, css_class, list_class, is_default,
                              create_by, create_time, update_by, update_time,
                              remark)
-VALUES (371, 2, '已发布', '30', 'CMSContentPublishStatus', NULL, success, 'N',
+VALUES (371, 2, '已发布', '30', 'CMSContentPublishStatus', NULL, 'success', 'N',
         '_system',
         '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
 
@@ -1586,7 +1586,7 @@ INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
                              dict_type, css_class, list_class, is_default,
                              create_by, create_time, update_by, update_time,
                              remark)
-VALUES (372, 3, '已撤稿', '40', 'CMSContentPublishStatus', NULL, danger, 'N',
+VALUES (372, 3, '已撤稿', '40', 'CMSContentPublishStatus', NULL, 'danger', 'N',
         '_system',
         '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
 
@@ -1594,7 +1594,7 @@ INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
                              dict_type, css_class, list_class, is_default,
                              create_by, create_time, update_by, update_time,
                              remark)
-VALUES (373, 4, '已修改', '60', 'CMSContentPublishStatus', NULL, warning, 'N',
+VALUES (373, 4, '已修改', '60', 'CMSContentPublishStatus', NULL, 'warning', 'N',
         '_system',
         '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
 INSERT INTO sys_dict_data
@@ -1683,13 +1683,13 @@ VALUES (390, 1, '审核中', '0', 'CMSContentApproveStatus', NULL, NULL, 'N',
 INSERT INTO sys_dict_data
 (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
  is_default, create_by, create_time, update_by, update_time, remark)
-VALUES (391, 2, '通过', '1', 'CMSContentApproveStatus', NULL, success, 'N',
+VALUES (391, 2, '通过', '1', 'CMSContentApproveStatus', NULL, 'success', 'N',
         '_system', '2024-02-22 19:13:15', '_system', '2024-03-01 15:02:15',
         NULL);
 INSERT INTO sys_dict_data
 (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class,
  is_default, create_by, create_time, update_by, update_time, remark)
-VALUES (392, 3, '未通过', '2', 'CMSContentApproveStatus', NULL, danger, 'N',
+VALUES (392, 3, '未通过', '2', 'CMSContentApproveStatus', NULL, 'danger', 'N',
         '_system', '2024-02-22 19:13:15', '_system', '2024-03-01 15:02:19',
         NULL);
 INSERT INTO sys_dict_data
