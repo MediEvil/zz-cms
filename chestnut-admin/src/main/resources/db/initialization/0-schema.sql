@@ -1068,6 +1068,7 @@ CREATE TABLE `cms_resource`(
     `create_time`   datetime(0)  NOT NULL COMMENT '创建时间',
     `update_by`     varchar(50)  NULL DEFAULT NULL COMMENT '最后修改人',
     `update_time`   datetime(0)  NULL DEFAULT NULL COMMENT '最后修改时间',
+    `class_path` varchar(255) DEFAULT '/' NOT NULL COMMENT '分类路径',
     `remark`        varchar(255) NULL DEFAULT NULL COMMENT '备注',
     PRIMARY KEY (`resource_id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
