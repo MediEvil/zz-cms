@@ -654,7 +654,6 @@ public class ContentController extends BaseRestController {
         // 获取初始化数据
         ContentVO vo = ct.initEditor(catalogId, contentId);
         vo.setShowSubTitle(ShowContentSubTitlePreference.getValue(StpAdminUtil.getLoginUser()));
-
         // 事件扩展
         this.applicationContext.publishEvent(new AfterContentEditorInitEvent(this, vo));
 

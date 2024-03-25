@@ -556,12 +556,13 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
                         longs.add(newcontent.getContentId());
                     }
                     if (newcontent.getApproveStatus() != null && newcontent.getApproveStatus() == ContentApproveStatus.WAITAPPROVED.getValue()) {
-                        //查询所属栏目是否绑定流程
-                        Long approveId = getCatalogOrSiteApprove(newcontent.getCatalogId());
-                        //绑定审核流程
-                        if (approveId != null) {
-                            contentApproveService.addContentApprove(newcontent.getContentId(), approveId, newcontent.getCreateBy());
-                        }
+                        ContentDTO contentDTO = new ContentDTO();
+                        contentDTO.setContentId(newcontent.getContentId());
+                        contentDTO.setCreateBy(dto.getOperator());
+                        ArrayList<ContentDTO> contentDTOS = new ArrayList<>();
+                        contentDTOS.add(contentDTO);
+                        this.addContentApprove(contentDTOS);
+
 
                     }
 

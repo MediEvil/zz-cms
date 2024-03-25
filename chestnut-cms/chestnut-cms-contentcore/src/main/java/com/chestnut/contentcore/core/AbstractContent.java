@@ -267,8 +267,8 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		newContent.setStatus(content.getStatus());//设置内容状态
 		newContent.setCopyType(copyType); // 设置复制类型
 		//查看目标栏目是否绑定审核流程
-		Long catalogOrSiteApprove = this.getContentService().getCatalogOrSiteApprove(toCatalog.getCatalogId());
-		if(catalogOrSiteApprove != null){
+		CmsCatalog cmsCatalogById = this.getCatalogService().getById(toCatalog.getCatalogId());
+		if (!cmsCatalogById.getApproveFlag().equals("N")) {
 			String auditType;
 			//获取文章审核状态是根据目标站点的同步属性走
 			if(content.getApproveStatus() == null){

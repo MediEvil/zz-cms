@@ -11,7 +11,7 @@
 	<description>中昭内容管理系统</description>
 
 	<properties>
-		<revision>2.7.8</revision>
+		<revision>2.7.9</revision>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<maven.compiler.source>17</maven.compiler.source>
