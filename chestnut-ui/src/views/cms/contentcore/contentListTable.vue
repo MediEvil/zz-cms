@@ -50,7 +50,13 @@
         </el-link>
       </template>
     </el-table-column>
-
+    <el-table-column :key="19" align="center" label="所属栏目" prop="source" width="110" v-if="catalogId <= 0">
+      <template slot-scope="scope">
+        <el-link class="link-type" @click="toClounm(scope.row)">
+          {{ scope.row.catalogName }}
+        </el-link>
+      </template>
+    </el-table-column>
     <el-table-column :key="7" align="center" label="显示时间" prop="displayTime" width="160" v-if="colData[1].istrue">
       <template slot-scope="scope">
         <span>{{ parseTime(scope.row.displayTime) }}</span>
@@ -166,13 +172,6 @@
         <el-popover v-if="scope.row.remark" placement="bottom" width="100" trigger="hover" :content="scope.row.remark">
           <span slot="reference" style="cursor: pointer">[查看]</span>
         </el-popover>
-      </template>
-    </el-table-column>
-    <el-table-column :key="19" align="center" label="所属栏目" prop="source" width="110" v-if="catalogId <= 0">
-      <template slot-scope="scope">
-        <el-link class="link-type" @click="toClounm(scope.row)">
-          {{ scope.row.catalogName }}
-        </el-link>
       </template>
     </el-table-column>
   </el-table>

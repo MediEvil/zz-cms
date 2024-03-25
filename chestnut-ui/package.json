@@ -1,6 +1,6 @@
 {
   "name": "ZZCMS",
-  "version": "2.7.11",
+  "version": "2.7.12",
   "description": "ZZCMS[中昭内容管理系统]",
   "author": "",
   "license": "Apache-2.0",
@@ -41,6 +41,7 @@
     "axios": "0.24.0",
     "clipboard": "2.0.8",
     "core-js": "3.25.3",
+    "diff": "^5.2.0",
     "echarts": "4.9.0",
     "element-ui": "2.15.13",
     "file-saver": "2.0.5",

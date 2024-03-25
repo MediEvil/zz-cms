@@ -60,6 +60,7 @@
         <span style="display: inline-block; margin-right: 15px">已处理环节</span>
         <span style="display: inline-block; width: 20px; height: 10px; background-color: #ffa538"></span>
         <span style="display: inline-block; margin-right: 15px">正在处理环节</span>
+        <span style="display: inline-block; width: 20px; height: 10px"></span>
         下一环节
       </div>
     </div>
@@ -107,8 +108,15 @@
       // 设置单元格颜色
       cellStyle({ row, column, rowIndex, columnIndex }) {
         if (column.label == '办理环节名称' && row.nodeName !== '↓') {
+          // approveOperate = 5 待处理环节
           if (row.approveOperate !== 5) {
-            return `background-color:#DADADA`
+            // 下一环节(最后一条无受理时间) 白底
+            if (row.acceptanceTime == null && rowIndex == this.form.detailVOList.length - 1) {
+              return `background-color:#FFFFFF`
+            } else {
+              return `background-color:#DADADA`
+            }
+            console.log(row, 'row')
           } else {
             return `background-color:#FFA538`
           }

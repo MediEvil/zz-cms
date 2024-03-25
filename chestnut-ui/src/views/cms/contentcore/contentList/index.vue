@@ -2,6 +2,7 @@
   <div class="cms-content-list">
     <div>
       <content-list-search
+        ref="contentListSearch"
         :query-params="queryParams"
         :search-ranges="dict.label.CMSContentSearchRange"
         :show-approve-status="showApproveStatus"
@@ -393,6 +394,10 @@
           if (newVal && (newVal > 0 || newVal === '0')) {
             this.catalogId = newVal
             this.showApproveStatus = this.catalogNeedApprove()
+            this.$nextTick(() => {
+              this.$refs.contentListSearch.handleBack()
+              this.showSearch = false
+            })
             this.loadContentList()
           }
         },

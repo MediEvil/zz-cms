@@ -56,20 +56,8 @@
       <div class="list-container">
         <div v-for="(name, key) in listProperties" :key="key" class="trace-list">
           <div class="list-name">{{ name }}</div>
-          <div class="list-text" v-if="dataList.length > 0">
-            <span v-if="dataList.length == 1" v-html="dataList[0][key]"></span>
-
-            <template v-if="dataList.length == 2">
-              <span
-                v-html="dataList[0][key]"
-                :style="handleStyle(dataList[0], dataList[1], dataList[0][key] != dataList[1][key])"
-              ></span>
-              <span
-                v-html="dataList[1][key]"
-                v-if="dataList[0][key] != dataList[1][key]"
-                :style="handleStyle(dataList[1], dataList[0], dataList[0][key] != dataList[1][key])"
-              ></span>
-            </template>
+          <div class="list-text">
+            <span v-html="resultMap[key]"></span>
           </div>
         </div>
       </div>
@@ -82,8 +70,25 @@
 
 <script>
   import { getTraceList } from '@/api/contentcore/content'
+  import { diffChars } from 'diff'
+
   export default {
     name: 'contentListTraceDialog',
+    mounted() {
+      const style = document.createElement('style')
+      style.type = 'text/css'
+      style.innerHTML = `
+        .addition {
+        color: red;
+      }
+
+      .deletion {
+        color: grey;
+        text-decoration: line-through;
+      }
+      `
+      document.head.appendChild(style)
+    },
     props: {
       catalogId: {
         type: [String, Number],
@@ -143,9 +148,28 @@
           l: '信息顺序号', // 占位
           m: '发布机构', // 占位
         },
+        resultMap: [],
       }
     },
     methods: {
+      setResultList(text1, text2, key) {
+        text1 = text1 ? text1 : ''
+        text2 = text2 ? text2 : ''
+        const diff = diffChars(text1, text2)
+        const diffOutput = diff
+          .map(part => {
+            let className = ''
+            if (part.added) {
+              className = 'addition'
+            } else if (part.removed) {
+              className = 'deletion'
+            }
+            return `<span class="${className}">${part.value}</span>`
+          })
+          .join('')
+        this.resultMap[key] = diffOutput
+      },
+
       open(contentId) {
         this.traceDialogVisible = true
         this.queryParams.contentId = contentId
@@ -210,6 +234,12 @@
           return
         }
         this.dataList = this.compareList
+        let mapA = new Map(Object.entries(this.dataList[0]))
+        let mapB = new Map(Object.entries(this.dataList[1]))
+        let mapBase = new Map(Object.entries(this.listProperties))
+        mapBase.forEach((val, key) => {
+          this.setResultList(mapA.get(key), mapB.get(key), key)
+        })
         this.contrastListDialog = true
       },
       handleStyle(current, compare, show) {

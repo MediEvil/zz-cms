@@ -25,7 +25,7 @@
       />
     </el-form-item>
     <el-form-item label="定时发布">
-      <el-switch v-model="form.timed_tasks" />
+      <el-switch v-model="form.timedTasks" active-value="1" inactive-value="0" @change="showPublishTimeShow" />
     </el-form-item>
     <el-form-item label="发布时间" prop="onlineDate" v-if="publishTimeShow">
       <el-date-picker
@@ -93,8 +93,8 @@
           this.tipShow = true
         }
       },
-      'form.timed_tasks'(val) {
-        this.publishTimeShow = val
+      'form.timedTasks'(val) {
+        this.publishTimeShow = val == 1 ? true : false
       },
       onType(val) {
         if (val == 'Add') {
@@ -116,6 +116,9 @@
       },
     },
     methods: {
+      showPublishTimeShow() {
+        this.publishTimeShow = !this.publishTimeShow
+      },
       // 自定义时间
       displayTimeChange(val) {
         this.form.displayTime = val

@@ -16,7 +16,7 @@
           <el-form-item>
             <el-button-group>
               <el-button type="primary" @click="handleQuery">检索</el-button>
-              <el-button @click="moreQueryVisible = false">返回</el-button>
+              <el-button @click="goBack()">返回</el-button>
             </el-button-group>
           </el-form-item>
         </el-row>
@@ -150,6 +150,12 @@
       this.getList()
     },
     methods: {
+      goBack() {
+        this.moreQueryVisible = false
+        this.resetForm('queryForm')
+        this.queryParams.begin = undefined
+        this.queryParams.end = undefined
+      },
       handleEdit(row) {
         this.openEditor(
           row.catalogId,

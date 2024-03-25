@@ -1,6 +1,7 @@
 <template>
   <div>
     <div class="mb12">
+      <!--      todo 按钮改buttonList 第二个按钮为primary-->
       <el-button plain size="mini" type="default" @click="handleGoBack"> 返回 </el-button>
       <template v-if="editButtonShow">
         <el-button class="dropdown-btn" type="primary" size="mini" @click="beforeErrorCorrection">事前纠错</el-button>
@@ -37,11 +38,14 @@
       </template>
       <el-button plain type="default" size="mini" v-if="justUpdateBtnShow" @click="handleSave">仅修改</el-button>
       <el-button plain type="primary" size="mini" v-if="processHandleBtnShow" @click="processHandle">处理</el-button>
-      <el-button plain type="default" size="mini" v-if="trackBtnShow" @click="processTrack">流程跟踪</el-button>
+      <el-button plain type="primary" size="mini" v-if="trackBtnShow" @click="processTrack">流程跟踪</el-button>
       <el-button plain type="default" size="mini" v-if="errorCorrectionBtnShow" @click="errorCorrection"
         >纠错</el-button
       >
       <el-button plain type="default" size="mini" v-if="sendBtnShow" @click="handleShare">呈送关系</el-button>
+      <el-button plain size="mini" type="default" v-if="previewBtnShow" @click="handlePreview">
+        {{ $t('CMS.ContentCore.Preview') }}
+      </el-button>
     </div>
     <div style="margin: 6px 0" v-if="textShow">
       <span>{{ prefixTitle }}{{ form.title }}({{ siteName }},{{ form.catalogName }})</span>
@@ -240,6 +244,7 @@
         sendBtnShow: false,
         errorCorrectionBtnShow: false,
         justUpdateBtnShow: false,
+        previewBtnShow: false,
         textShow: false,
         contentApproveId: '', //流程跟踪ID
         siteName: '', //站点名
@@ -318,6 +323,7 @@
         this.processHandleBtnShow = true
         this.trackBtnShow = true
         this.errorCorrectionBtnShow = true
+        this.previewBtnShow = true
         this.textShow = true
         this.contentApproveId = contentApproveId
         this.siteName = siteName
@@ -354,6 +360,7 @@
         this.processHandleBtnShow = true
         this.trackBtnShow = true
         this.errorCorrectionBtnShow = true
+        this.previewBtnShow = true
         this.textShow = true
         this.contentApproveId = contentApproveId
         this.siteName = siteName
@@ -436,7 +443,8 @@
               this.showTemplate = true
             }
           })
-          this.form.timed_tasks = response.data.timed_tasks == '0' ? false : true
+          // this.form.timed_tasks = response.data.timed_tasks == '0' ? false : true
+          this.form.timedTasks = response.data.timedTasks ? response.data.timedTasks : 0
           //新增的时候默认创建时间
           if (!response.data.createTime) {
             this.$set(this.form, 'createTime', this.parseTime(new Date().getTime()))

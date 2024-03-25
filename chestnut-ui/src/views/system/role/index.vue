@@ -218,7 +218,7 @@
 </template>
 
 <script>
-  import { listRole, getRole, delRole, addRole, updateRole, changeRoleStatus } from '@/api/system/role'
+  import { listRole, getRole, delRole, addRole, updateRole, changeRoleStatus, setRoleSite } from '@/api/system/role'
   import { listSite } from '@/api/contentcore/site'
   import RolePermission from '@/views/system/permission/permsTab'
 
@@ -390,9 +390,17 @@
               })
             } else {
               addRole(this.form).then(response => {
-                this.$modal.msgSuccess(this.$t('Common.Success'))
-                this.open = false
-                this.getList()
+                console.log(response)
+                const obj = {
+                  owner: response.data.roleId,
+                  ownerType: 'Role',
+                  siteId: response.data.siteId,
+                }
+                setRoleSite(obj).then(res => {
+                  this.$modal.msgSuccess(this.$t('Common.Success'))
+                  this.open = false
+                  this.getList()
+                })
               })
             }
           }

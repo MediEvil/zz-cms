@@ -121,6 +121,8 @@
         this.queryParams.fieldOfSearch = undefined
         this.queryParams.approveStatus = undefined
         this.queryParams.status = undefined
+        this.dateRange = undefined
+        this.queryParams.title = undefined
         this.$emit('back')
       },
       dataChange(val) {

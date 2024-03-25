@@ -4,16 +4,16 @@
       <span>同步属性</span>
     </div>
 
-    <el-form-item label="接收未审核信息" prop="approvedItemAuditType" v-show="approveFlag === 'Y'">
-      <el-radio-group v-model="form_info.approvedItemAuditType">
+    <el-form-item label="接收未审核信息" prop="unapprovedItemAuditType" v-show="approveFlag === 'Y'">
+      <el-radio-group v-model="form_info.unapprovedItemAuditType">
         <el-radio label="0">不申请</el-radio>
         <el-radio label="1">申请审核</el-radio>
         <el-radio label="2">直接通过</el-radio>
       </el-radio-group>
     </el-form-item>
 
-    <el-form-item label="接收已审核信息" prop="unapprovedItemAuditType" v-show="approveFlag === 'Y'">
-      <el-radio-group v-model="form_info.unapprovedItemAuditType">
+    <el-form-item label="接收已审核信息" prop="approvedItemAuditType" v-show="approveFlag === 'Y'">
+      <el-radio-group v-model="form_info.approvedItemAuditType">
         <el-radio label="0">不申请</el-radio>
         <el-radio label="1">申请审核</el-radio>
         <el-radio label="2">直接通过</el-radio>

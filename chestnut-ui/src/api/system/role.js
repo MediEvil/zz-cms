@@ -93,3 +93,11 @@ export function authUserAdd(data) {
     data: data.userIds,
   })
 }
+
+export function setRoleSite(data) {
+  return request({
+    url: '/cms/perms/setRoleSite',
+    method: 'put',
+    data: data,
+  })
+}
