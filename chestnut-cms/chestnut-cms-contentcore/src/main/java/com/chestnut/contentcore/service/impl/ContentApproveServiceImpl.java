@@ -524,6 +524,8 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
         } catch (Exception e) {
             log.error("信息发布失败", e);
         }
+        //同步审核通过的信息
+        contentService.synchronousApproved(content.getContentId(), content.getCatalogId(), user);
     }
 
     /**
@@ -601,6 +603,8 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
             } catch (Exception e) {
                 log.error("信息发布失败", e);
             }
+            //同步审核通过的信息
+            contentService.synchronousApproved(content.getContentId(), content.getCatalogId(), user);
         }
     }
 

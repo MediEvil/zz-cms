@@ -388,7 +388,25 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         }
 
     }
-
+    /**
+     * 审核通过后同步
+     *
+     * @param contentId 内容ID
+     * @param catalogId 当前栏目Id
+     * @param loginUser 当前登录对象
+     */
+    @Override
+    public void synchronousApproved(Long contentId, Long catalogId, LoginUser loginUser) {
+        ArrayList<Long> contIds = new ArrayList<>();
+        contIds.add(contentId);
+        try {
+            // 并且录入后 同步先同步呈送的再同步接收的 新增排除链接
+            handleSynchronous(catalogId, SynchronousModeType.FORWARD_OR_SEND.getValue(), contIds, loginUser, CatalogSyncType.DURING_REVIEW.getValue());
+            handleSynchronous(catalogId, SynchronousModeType.OBTAIN.getValue(), contIds, loginUser, CatalogSyncType.DURING_REVIEW.getValue());
+        } catch (TemplateException | IOException e) {
+            logger.error(e.getMessage(), e);
+        }
+    }
     public void handleSynchronous(Long catalogId, String synchronousType, List<Long> contIds, LoginUser loginUser, String isAdd) throws TemplateException, IOException {
         //查询有没有当前站点的同步属性记录
         List<CmsSynchronous> targetSynchronous = targetIds(catalogId, synchronousType, isAdd);
@@ -398,14 +416,31 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             for (CmsSynchronous synchronous : targetSynchronous) {
                 ArrayList<Long> catalogIds = new ArrayList<>();
                 CopyContentCatalogDTO copyContentCatalogDTO = new CopyContentCatalogDTO();
+                Long catalogID = 0L;
                 if (synchronousType.equals(SynchronousModeType.FORWARD_OR_SEND.getValue())) {
                     catalogIds.add(synchronous.getTargetCatalogId());
+                    catalogID = synchronous.getTargetCatalogId();
                 } else {
                     catalogIds.add(synchronous.getSourceCatalogId());
+                    catalogID = synchronous.getSourceCatalogId();
                 }
                 copyContentCatalogDTO.setCatalogIds(catalogIds);
                 copyContentCatalogDTO.setCopyType(Integer.valueOf(synchronous.getSynchronousType()));
                 copyContentCatalogDTOS.add(copyContentCatalogDTO);
+                if (isAdd.equals(CatalogSyncType.DURING_REVIEW.getValue())) {
+                    //审核时发布要判断当前信息是不是第二次审核（只有第一次审核的时候才同步）
+                    List<CmsContent> list = this.lambdaQuery()
+                            .eq(CmsContent::getCopyId, contIds.get(0))
+                            .eq(CmsContent::getCatalogId, catalogID)
+                            .list();
+                    if (list.isEmpty()) {
+                        //说明之前没有呈送过
+                        copyContentCatalogDTOS.add(copyContentCatalogDTO);
+                    }
+                }
+                else {
+                    copyContentCatalogDTOS.add(copyContentCatalogDTO);
+                }
             }
             copyContentDTO.setOperator(loginUser);
             copyContentDTO.setCatalogIdList(copyContentCatalogDTOS);

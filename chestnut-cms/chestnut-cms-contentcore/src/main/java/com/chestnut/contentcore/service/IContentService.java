@@ -34,6 +34,8 @@ public interface IContentService extends IService<CmsContent> {
 	 * @return
 	 */
 	public void synchronousAddition(Long contentId,Long catalogId,LoginUser loginUser);
+	public void synchronousApproved(Long contentId, Long catalogId, LoginUser loginUser);
+
 	/**
 	 * 添加内容
 	 * 
