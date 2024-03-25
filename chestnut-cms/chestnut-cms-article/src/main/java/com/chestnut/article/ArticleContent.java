@@ -233,6 +233,9 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 		content.setCatalogAncestors(cmsContent.getCatalogAncestors());
 		content.setTopCatalog(cmsContent.getTopCatalog());
 		content.setStatus(cmsContent.getStatus());
+		if (cmsContent.getApproveStatus() != null) {
+			content.setApproveStatus(cmsContent.getApproveStatus());
+		}
 		content.setSortFlag(cmsContent.getSortFlag());
 		content.setCopyId(cmsContent.getCopyId());
 		content.setCopyType(cmsContent.getCopyType());
