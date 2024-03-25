@@ -240,3 +240,8 @@ INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, componen
 
 -- todo:所有文章的录入人都用createBy填充，以下为一个例子
 update cms_content set editor = create_by where editor is null;
+
+-- todo:所有文章的显示时间都用createTime填充
+update cms_content
+set display_time = create_time
+where display_time is null;

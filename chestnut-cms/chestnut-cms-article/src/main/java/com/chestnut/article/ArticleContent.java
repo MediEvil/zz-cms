@@ -21,6 +21,7 @@ import com.chestnut.contentcore.enums.ApproveProcessStatus;
 import com.chestnut.contentcore.enums.ContentApproveStatus;
 import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.enums.ContentDisplayTimeType;
+import com.chestnut.contentcore.enums.ContentTimedTasks;
 import com.chestnut.contentcore.enums.SaveOpe;
 import com.chestnut.contentcore.service.IApproveService;
 import com.chestnut.contentcore.service.IContentApproveHistoryService;
@@ -141,7 +142,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 				}
 			}
 		}else{
-			if (Objects.isNull(content.getOnlineDate())){
+			if (content.getTimedTasks().equals(ContentTimedTasks.CLOSE)) {
 				List<Long> contentIds = new ArrayList<>();
 				contentIds.add(content.getContentId());
 				try{
