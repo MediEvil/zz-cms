@@ -389,6 +389,9 @@ public class ContentApproveServiceImpl extends ServiceImpl<CmsContentApproveMapp
         CmsContent content = contentService.getById(contentApprove.getContentId());
         Set<Long> canApproveUserIds = contentApproveHistoryService.getCanApproveUserIds(contentApprove.getApproveId(), nodeLevel, content.getCatalogId());
         List<Long> idList = new ArrayList<>(canApproveUserIds);
+        if (idList.isEmpty()) {
+            return new ArrayList<>();
+        }
         return userService.listByIds(idList);
     }
 
