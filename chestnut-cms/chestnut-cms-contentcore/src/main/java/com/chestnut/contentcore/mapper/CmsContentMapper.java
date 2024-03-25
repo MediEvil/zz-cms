@@ -1,21 +1,20 @@
 package com.chestnut.contentcore.mapper;
 
-import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.List;
-
-import com.chestnut.common.db.DBConstants;
-import com.chestnut.contentcore.enums.ContentCopyType;
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
-
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.chestnut.common.db.DBConstants;
 import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.service.impl.SiteStatServiceImpl.SiteStatData;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
 
 public interface CmsContentMapper extends BaseMapper<CmsContent> {
 	
@@ -188,4 +187,7 @@ public interface CmsContentMapper extends BaseMapper<CmsContent> {
 	 */
 	@Update("UPDATE cms_content SET deleted = " + DBConstants.DELETED_NO + " WHERE content_id = #{contentId}")
 	Long recoverById(@Param("contentId") Long contentId);
+
+	@Select("select * from cms_content where copy_id = #{contentId} and copy_type = 3")
+	List<CmsContent> getQuoteContent(@Param("contentId") Long contentId);
 }

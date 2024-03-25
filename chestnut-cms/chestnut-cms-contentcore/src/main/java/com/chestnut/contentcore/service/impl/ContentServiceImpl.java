@@ -53,7 +53,6 @@ import com.chestnut.contentcore.listener.event.BeforeContentSaveEvent;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 import com.chestnut.contentcore.perms.CatalogPermissionType.CatalogPrivItem;
 import com.chestnut.contentcore.properties.RepeatTitleCheckProperty;
-import com.chestnut.contentcore.service.IApproveNodeDetailService;
 import com.chestnut.contentcore.service.ICatalogApproveService;
 import com.chestnut.contentcore.service.ICatalogService;
 import com.chestnut.contentcore.service.ICmsSynchronousService;
@@ -71,7 +70,6 @@ import com.chestnut.system.fixed.config.BackendContext;
 import com.chestnut.system.fixed.dict.YesOrNo;
 import com.chestnut.system.permission.PermissionUtils;
 import com.chestnut.system.security.StpAdminUtil;
-import com.chestnut.system.service.ISysRoleService;
 import freemarker.template.TemplateException;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
@@ -121,10 +119,6 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
     private final ISiteApproveService siteApproveService;
 
-    private final IApproveNodeDetailService approveNodeDetailService;
-
-    private final ISysRoleService roleService;
-
     @Lazy
     @Resource
     private IContentApproveService contentApproveService;
@@ -140,6 +134,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteContents(ContentDeleteDTO dto) {
+        //删除子体则直接删除
         for (Long contentId : dto.getContentIds()) {
             CmsContent xContent = this.getById(contentId);
             Assert.notNull(xContent, () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", contentId));
@@ -168,33 +163,42 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
                 contentApproveHistoryService.remove(ch);
             });
 
-            //根据传入的ope参数，去判断进行逻辑删除，还是物理删除
-            if (dto.getOpe().equals(ContentDeleteOpe.LOGICAL.getValue())) {
-                //逻辑删除
-                content.setOperator(dto.getOperator());
-                content.delete();
-                //查看有没有被引用或者链接
-                if (!listQuote.isEmpty()) {
-                    //过滤出引用的内容
-                    for (CmsContent cmsContent : listQuote) {
-                        //统一删除引用
-                        IContent<?> iContent = contentType.loadContent(cmsContent);
-                        iContent.setOperator(dto.getOperator());
-                        iContent.delete();
+            //判断要删除的信息是否是实体或被呈送的信息
+            //被呈送的信息无论进行什么删除操作，都是直接物理删除
+            if (xContent.getCopyType().equals(ContentCopyType.Entity) || xContent.getCopyType().equals(ContentCopyType.Independency)) {
+                //根据传入的ope参数，去判断进行逻辑删除，还是物理删除
+                if (dto.getOpe().equals(ContentDeleteOpe.LOGICAL.getValue())) {
+                    //逻辑删除
+                    content.setOperator(dto.getOperator());
+                    content.delete();
+                    //查看有没有被引用或者链接
+                    if (!listQuote.isEmpty()) {
+                        //过滤出引用的内容
+                        for (CmsContent cmsContent : listQuote) {
+                            //统一删除引用
+                            IContent<?> iContent = contentType.loadContent(cmsContent);
+                            iContent.setOperator(dto.getOperator());
+                            iContent.delete();
+                        }
                     }
                 }
-            } else {
-                //物理删除
-                contentType.deleteBackups(contentId);
-                this.contentMapper.deleteByIdIgnoreLogicDel(contentId);
-                if (!listQuote.isEmpty()) {
-                    for (CmsContent cmsContent : listQuote) {
-                        //统一删除引用
-                        contentType.deleteBackups(cmsContent.getContentId());
-                        this.contentMapper.deleteByIdIgnoreLogicDel(cmsContent.getContentId());
+                else {
+                    //物理删除
+                    contentType.deleteBackups(contentId);
+                    this.contentMapper.deleteByIdIgnoreLogicDel(contentId);
+                    if (!listQuote.isEmpty()) {
+                        for (CmsContent cmsContent : listQuote) {
+                            //统一删除引用
+                            contentType.deleteBackups(cmsContent.getContentId());
+                            this.contentMapper.deleteByIdIgnoreLogicDel(cmsContent.getContentId());
+                        }
                     }
                 }
             }
+            else {
+                this.contentMapper.deleteByIdIgnoreLogicDel(contentId);
+            }
+
             applicationContext.publishEvent(new AfterContentDeleteEvent(this, content));
         }
     }
@@ -216,26 +220,24 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
     @Transactional(rollbackFor = Exception.class)
     public void recoverAllContents(Long catalogId, Long siteId, LoginUser operator) {
         List<CmsContent> backupContents = this.baseMapper.selectWithLogicDel(siteId, catalogId);
-        List<CmsContent> contents = backupContents.stream().filter(cmsContent -> !cmsContent.getCopyType().equals(ContentCopyType.Quote)).toList();
-        recover(contents);
-
+        recover(backupContents);
     }
 
     private void recover(List<CmsContent> backupContents) {
-        for (CmsContent backupContent : backupContents) {
-            IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
-            contentType.recover(backupContent.getContentId());
+        List<CmsContent> contents = backupContents.stream().filter(cmsContent -> !cmsContent.getCopyType().equals(ContentCopyType.Quote)).toList();
+        if (!contents.isEmpty()) {
+            for (CmsContent backupContent : contents) {
+                IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
+                contentType.recover(backupContent.getContentId());
 
-            this.contentMapper.recoverById(backupContent.getContentId());
-            //如果被呈送，也还原呈送的信息
-            List<CmsContent> list = this.lambdaQuery()
-                    .eq(CmsContent::getCopyId, backupContent.getContentId())
-                    .in(CmsContent::getCopyType, ContentCopyType.Quote)
-                    .list();
-            if (!list.isEmpty()) {
-                list.forEach(cmsContent -> {
-                    this.baseMapper.recoverById(cmsContent.getContentId());
-                });
+                this.contentMapper.recoverById(backupContent.getContentId());
+                //如果被呈送，也还原呈送的信息
+                List<CmsContent> list = this.baseMapper.getQuoteContent(backupContent.getContentId());
+                if (!list.isEmpty()) {
+                    list.forEach(cmsContent -> {
+                        this.baseMapper.recoverById(cmsContent.getContentId());
+                    });
+                }
             }
         }
     }
@@ -247,7 +249,6 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         List<CmsContent> backupContents = this.contentMapper.selectByIdsWithLogicDel(backupIds);
         deleteContent(backupContents);
         this.contentMapper.deleteByIdsIgnoreLogicDel(backupIds);
-        this.removeByIds(backupIds);
     }
 
     @Override
@@ -256,7 +257,6 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         deleteContent(backupContents);
         List<Long> backupIds = backupContents.stream().map(CmsContent::getContentId).toList();
         this.contentMapper.deleteByIdsIgnoreLogicDel(backupIds);
-        this.removeByIds(backupIds);
     }
 
     private void deleteContent(List<CmsContent> backupContents) {
@@ -264,10 +264,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
             contentType.deleteBackups(backupContent.getContentId());
             //如果被呈送，也删除呈送的信息
-            List<CmsContent> list = this.lambdaQuery()
-                    .eq(CmsContent::getCopyId, backupContent.getContentId())
-                    .in(CmsContent::getCopyType, ContentCopyType.Quote)
-                    .list();
+            List<CmsContent> list = this.baseMapper.getQuoteContent(backupContent.getContentId());
             if (!list.isEmpty()) {
                 list.forEach(cmsContent -> {
                     this.baseMapper.deleteByIdIgnoreLogicDel(cmsContent.getContentId());

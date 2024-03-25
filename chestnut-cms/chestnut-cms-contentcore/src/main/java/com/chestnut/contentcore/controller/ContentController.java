@@ -707,30 +707,32 @@ public class ContentController extends BaseRestController {
     @Log(title = "删除内容", businessType = BusinessType.DELETE)
     @DeleteMapping
     public R<?> deleteContent(@RequestBody @Validated ContentDeleteDTO dto) {
-        //判断是否删除审核信息，如不删除，则不进行删除操作，直接return
-        if (Objects.nonNull(dto.getApproveInfoFlag()) && dto.getApproveInfoFlag().equals(ContentDeleteApproveFlag.NOTDELETE.getValue())) {
-            return R.ok();
-        }
         List<CmsContent> cmsContents = this.contentService.listByIds(dto.getContentIds());
-        List<Long> idList = cmsContents.stream().filter(cmsContent -> cmsContent.getStatus().equals(ContentStatus.PUBLISHED)).map(CmsContent::getContentId).toList();
-        //删除之前先下线被引用和链接的内容
-        ArrayList<Long> offlineContentIds = new ArrayList<>();
-        offlineContentIds.addAll(idList);
-        if (!offlineContentIds.isEmpty()) {
-            List<CmsContent> list = this.contentService.lambdaQuery()
-                    .in(CmsContent::getCopyId, offlineContentIds)
-                    .in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
-                    .list();
-            List<Long> offlineList = list.stream().map(CmsContent::getContentId).toList();
-            if (!offlineList.isEmpty()) {
-                offlineContentIds.addAll(offlineList);
-            }
-            //同步下线所有的子体
-            this.contentService.offline(offlineContentIds, StpAdminUtil.getLoginUser());
+        //判断是否删除审核信息
+        if (dto.getApproveInfoFlag().equals(ContentDeleteApproveFlag.NOTDELETE.getValue())) {
+            cmsContents.removeIf(cmsContent -> Objects.nonNull(cmsContent.getApproveStatus()) && !cmsContent.getApproveStatus().equals(ContentApproveStatus.NOTAPPROVE.getValue()));
         }
-        dto.setOperator(StpAdminUtil.getLoginUser());
-        this.contentService.deleteContents(dto);
+        if (!cmsContents.isEmpty()) {
+            List<Long> idList = cmsContents.stream().filter(cmsContent -> cmsContent.getStatus().equals(ContentStatus.PUBLISHED)).map(CmsContent::getContentId).toList();
+            //删除之前先下线被引用和链接的内容
+            ArrayList<Long> offlineContentIds = new ArrayList<>(idList);
+            if (!offlineContentIds.isEmpty()) {
+                List<CmsContent> list = this.contentService.lambdaQuery()
+                        .in(CmsContent::getCopyId, offlineContentIds)
+                        .in(CmsContent::getCopyType, ContentCopyType.Quote, ContentCopyType.Linkd)
+                        .list();
+                List<Long> offlineList = list.stream().map(CmsContent::getContentId).toList();
+                if (!offlineList.isEmpty()) {
+                    offlineContentIds.addAll(offlineList);
+                }
+                //同步下线所有的子体
+                this.contentService.offline(offlineContentIds, StpAdminUtil.getLoginUser());
+            }
+            dto.setOperator(StpAdminUtil.getLoginUser());
+            dto.setContentIds(cmsContents.stream().map(CmsContent::getContentId).toList());
+            this.contentService.deleteContents(dto);
 
+        }
         return R.ok();
     }
 
