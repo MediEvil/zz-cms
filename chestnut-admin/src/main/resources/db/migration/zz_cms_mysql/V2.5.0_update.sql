@@ -156,7 +156,7 @@ INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
                              dict_type, css_class, list_class, is_default,
                              create_by, create_time, update_by, update_time,
                              remark)
-VALUES (371, 2, '已发布', '30', 'CMSContentPublishStatus', NULL, NULL, 'N',
+VALUES (371, 2, '已发布', '30', 'CMSContentPublishStatus', NULL, success, 'N',
         '_system',
         '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
 
@@ -164,7 +164,7 @@ INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
                              dict_type, css_class, list_class, is_default,
                              create_by, create_time, update_by, update_time,
                              remark)
-VALUES (372, 3, '已撤稿', '40', 'CMSContentPublishStatus', NULL, NULL, 'N',
+VALUES (372, 3, '已撤稿', '40', 'CMSContentPublishStatus', NULL, danger, 'N',
         '_system',
         '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
 
@@ -172,7 +172,7 @@ INSERT INTO `sys_dict_data` (dict_code, dict_sort, dict_label, dict_value,
                              dict_type, css_class, list_class, is_default,
                              create_by, create_time, update_by, update_time,
                              remark)
-VALUES (373, 4, '已修改', '60', 'CMSContentPublishStatus', NULL, NULL, 'N',
+VALUES (373, 4, '已修改', '60', 'CMSContentPublishStatus', NULL, warning, 'N',
         '_system',
         '2024-02-22 19:13:15', '_system', '2024-02-22 19:13:15', NULL);
 
