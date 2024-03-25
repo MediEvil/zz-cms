@@ -56,7 +56,23 @@ public class SysLogHandler implements ILogHandler {
 		try {
 			SysOperLog operLog = new SysOperLog();
 			if (logDetail.getContentId() != null) {
-				operLog.setContentId(logDetail.getContentId());
+				if (logDetail.getLogTitle().equals("查看")) {
+					if (operLogService.lambdaQuery().eq(SysOperLog::getContentId, logDetail.getContentId()).count() > 0) {
+						operLog.setContentId(logDetail.getContentId());
+					}
+				}
+				else {
+					if (logDetail.getLogTitle().equals("新增内容")) {
+						if (operLogService.lambdaQuery().eq(SysOperLog::getTitle, "新增内容").eq(SysOperLog::getContentId, logDetail.getContentId()).count() == 0) {
+							operLog.setContentId(logDetail.getContentId());
+						}
+					}
+					else {
+						operLog.setContentId(logDetail.getContentId());
+					}
+
+				}
+
 			}
 			if (result != null && result.containsKey("content")) {
 				//如果有内容信息
