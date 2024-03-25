@@ -33,8 +33,8 @@
       return {
         editorInfoDialogVisible: false,
         listType: {
-          userName: '姓名',
-          nickName: '登录名',
+          nickName: '姓名',
+          userName: '登录名',
           organization: '机构',
           job: '职务',
           tel: '电话',

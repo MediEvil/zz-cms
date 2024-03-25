@@ -98,6 +98,10 @@
       :row-download="handleRowDownlaod"
       :row-trace="handleRowTrace"
       :look-editor="handleLookEditor"
+      :row-notpass="handleNotPassDialog"
+      :catalogId="catalogId"
+      :show-approve-status="showApproveStatus"
+      :toClounm="toClounm"
     />
 
     <pagination
@@ -171,7 +175,9 @@
     />
 
     <!-- 删除信息-->
-    <content-delete-dialog ref="contentDeleteDialog"></content-delete-dialog>
+    <content-list-delete-dialog ref="contentDeleteDialog"></content-list-delete-dialog>
+    <!-- 审核未通过弹窗-->
+    <content-list-not-pass-dialog ref="contentNotPassDialog"></content-list-not-pass-dialog>
 
     <div class="preview-audio" v-if="previewShow">
       <div class="close-preview" @click="previewShow = false">
@@ -212,6 +218,7 @@
     <!-- 内容编辑 -->
     <el-dialog :show-close="false" :visible="editorDialogShow" class="editor-dialog" :modal="false" fullscreen>
       <content-editor
+        ref="editorDialog"
         :editorParams="editorParams"
         @close="editorDialogClose"
         @ok="editorDialogOk"
@@ -220,7 +227,6 @@
         v-if="editorDialogShow"
       />
     </el-dialog>
-
   </div>
 </template>
 <script>
@@ -254,7 +260,8 @@
   import { saveAs } from 'file-saver'
   import { blobValidate } from '@/utils/chestnut'
   import { listData } from '@/api/system/dict/data'
-  import contentDeleteDialog from './contentDeleteDialog'
+  import contentListDeleteDialog from './contentDeleteDialog'
+  import contentListNotPassDialog from './contentNotPassDialog'
 
   export default {
     name: 'CMSContentList',
@@ -274,7 +281,8 @@
       contentListMergeDialog,
       contentListTransferDialog,
       contentListEditorInfoDialog,
-      contentDeleteDialog,
+      contentListDeleteDialog,
+      contentListNotPassDialog,
     },
     dicts: ['CMSContentApproveStatus', 'CMSContentPublishStatus', 'CMSContentSearchRange'],
     props: {
@@ -285,13 +293,9 @@
       },
     },
     computed: {
-      showApproveStatus() {
-        return this.catalogNeedApprove
-      },
-      catalogNeedApprove() {
-        //todo: 这里要判断这个栏目需不需要审核
-        return true
-      },
+      // showApproveStatus() {
+      //   return this.catalogNeedApprove()
+      // },
     },
     data() {
       return {
@@ -333,11 +337,14 @@
           '发布',
           '预览',
           '痕迹',
-          '分类',
+          // '分类',
           '备注',
           '置顶',
           '图示',
           '序号',
+          '审核',
+          '审核人',
+          '审核时间',
         ],
         checkBoxGroup: [
           '信息标题',
@@ -347,12 +354,13 @@
           '发布',
           '预览',
           '痕迹',
-          '分类',
+          // '分类',
           '备注',
           '置顶',
           '图示',
           '序号',
         ],
+        appendCheckBoxGroup: ['审核', '审核人', '审核时间'],
         colData: [
           { title: '信息标题', istrue: true },
           { title: '显示时间', istrue: true },
@@ -366,20 +374,31 @@
           { title: '置顶', istrue: true },
           { title: '图示', istrue: true },
           { title: '序号', istrue: true },
+          { title: '审核', istrue: true },
+          { title: '审核人', istrue: true },
+          { title: '审核时间', istrue: true },
         ],
         previewShow: false,
         imagePath: undefined,
+        showApproveStatus: false,
       }
     },
     watch: {
       cid(newVal) {
         this.catalogId = newVal
       },
-      '$store.getters.catalog.id'(newVal) {
-        if (newVal && (newVal > 0 || newVal === '0')) {
-          this.catalogId = newVal
-          this.loadContentList()
-        }
+      '$store.getters.catalog.id': {
+        immediate: true,
+        handler(newVal) {
+          if (newVal && (newVal > 0 || newVal === '0')) {
+            this.catalogId = newVal
+            this.showApproveStatus = this.catalogNeedApprove()
+            this.loadContentList()
+          }
+        },
+      },
+      showApproveStatus(newVal) {
+        this.appendColunms()
       },
     },
     created() {
@@ -510,7 +529,7 @@
           this.shareDialogVisible = true
         })
       },
-      openEditor(catalogId, contentId, contentType, approveId = 0, copyType = 0,approveStatus, contentHtml = null) {
+      openEditor(catalogId, contentId, contentType, approveId = 0, copyType = 0, approveStatus, contentHtml = null) {
         this.editorDialogShow = true
         this.editorParams = {
           catalogId,
@@ -521,6 +540,9 @@
           contentHtml,
           approveStatus,
         }
+        this.$nextTick(() => {
+          this.$refs.editorDialog.setInfoListBtn()
+        })
       },
       handleDelete() {
         getApproveByCatalogId(this.selectedRows[0].catalogId).then(res => {
@@ -597,9 +619,39 @@
         })
         this.columnOpen = false
       },
+      // 可见栏根据是否有审核补充选项
+      appendColunms() {
+        if (this.showApproveStatus || this.catalogId == 0) {
+          this.checkBoxGroup = this.checkBoxGroup.concat(this.appendCheckBoxGroup)
+          this.checkBoxGroup = [...new Set(this.checkBoxGroup)]
+        } else {
+          this.checkBoxGroup = this.checkBoxGroup.filter(item => !this.appendCheckBoxGroup.includes(item))
+        }
+      },
       // 点击回收站
       handleClickRecycle() {
         this.$parent.showRecycleList('recycle')
+      },
+      // 审核不通过弹窗
+      handleNotPassDialog(row) {
+        if (row.approveStatus === 2) {
+          this.$refs.contentNotPassDialog.show(row)
+        }
+      },
+      // 这里要判断这个栏目需不需要审核
+      catalogNeedApprove() {
+        if (this.catalogId > 0) {
+          getApproveByCatalogId(this.catalogId).then(res => {
+            this.showApproveStatus = res.data === 'Y' ? true : false
+            return res.data === 'Y' ? true : false
+          })
+        } else {
+          return false
+        }
+      },
+      // 转到栏目
+      toClounm(row) {
+        this.$store.dispatch('dynamicMenu/setCatalog', { id: row.catalogId })
       },
     },
   }

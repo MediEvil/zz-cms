@@ -1,8 +1,15 @@
 <template>
-  <el-dialog :title="title" :visible.sync="open" width="800px" @close="close" append-to-body style="margin-top: 10vh">
+  <el-dialog
+    :title="title"
+    :visible.sync="open"
+    width="800px"
+    @close="open = false"
+    append-to-body
+    style="margin-top: 10vh"
+  >
     <el-form ref="form" :model="form" label-width="80px">
       <div v-if="!returnApplyBoxShow">
-        <div v-if="form.remark" class="reson-box">
+        <div v-if="form.processStatus === 2" class="reson-box">
           <span class="reson-title">申请人请求退回</span>
           <el-input type="textarea" v-model="form.remark" disabled></el-input>
         </div>
@@ -50,7 +57,7 @@
       <div style="text-align: center">
         <el-button v-if="!returnApplyBoxShow" @click="submit" type="primary">提交</el-button>
         <el-button v-if="returnApplyBoxShow" @click="reApprove" type="primary">重新申请</el-button>
-        <el-button @click="close()">返回</el-button>
+        <el-button @click="open = false">返回</el-button>
       </div>
     </div>
     <!-- 节点处理人-->
@@ -106,7 +113,7 @@
             })
         } else if (this.form.approveOperate === 1 && this.form.returnTo == 0) {
           // 【退回】选择开始节点提示【流程将退回给申请人重新申请！确定继续？】
-          this.$confirm('确认通过该流程？', '提示', {
+          this.$confirm('流程将退回给申请人重新申请！确定继续？', '提示', {
             confirmButtonText: '确定',
             cancelButtonText: '取消',
             type: 'warning',
@@ -155,6 +162,10 @@
             this.form = res.data
             // 设置仅修改按钮可见性
             this.$parent.setJustUpdateVisible(res.data.editFlag === 'Y' ? true : false)
+            if (processStatus == 2) {
+              this.form.approveOperate = 1
+            }
+            this.form.returnTo = this.form.canReturnNodeList[this.form.canReturnNodeList.length - 1].nodeLevel
           })
         }
       },

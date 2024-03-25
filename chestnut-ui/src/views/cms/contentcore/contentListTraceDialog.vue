@@ -13,7 +13,7 @@
       <el-button type="primary" @click="handleContrast">对比</el-button>
     </div>
 
-    <el-table v-loading="loading" ref="traceTable" :data="traceList" size="mini" style="margin-top: 20px" height="500">
+    <el-table v-loading="loading" ref="traceTable" :data="traceList" size="mini" style="margin-top: 20px" height="400">
       <el-table-column label="操作人" prop="operName" align="left" />
       <el-table-column label="操作时间" prop="operTime" align="center" />
       <el-table-column label="操作" prop="title" align="center" />
@@ -21,7 +21,7 @@
       <el-table-column label="查看备份" width="100" align="center">
         <template slot-scope="scope">
           <div class="svg-style" v-if="scope.row.content" @click="handleLook(scope.row)">
-            <i class="el-icon-view"></i>
+            <i class="el-icon-document"></i>
           </div>
         </template>
       </el-table-column>
@@ -29,7 +29,7 @@
       <el-table-column label="加入对比" width="100" align="center">
         <template slot-scope="scope">
           <div class="svg-style" v-if="scope.row.content" @click="handleJoin(scope.row, scope.$index)">
-            <i class="el-icon-circle-plus"></i>
+            <i class="el-icon-s-promotion"></i>
           </div>
         </template>
       </el-table-column>

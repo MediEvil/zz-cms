@@ -216,6 +216,7 @@
         :form_info="form_info"
         :cid="catalogId"
         :approveName="form_info.approveName"
+        :approveFlag="form_info.approveFlag"
       />
       <el-card shadow="hover">
         <div slot="header" class="clearfix">

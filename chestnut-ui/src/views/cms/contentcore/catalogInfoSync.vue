@@ -4,7 +4,7 @@
       <span>同步属性</span>
     </div>
 
-    <el-form-item label="接收未审核信息" prop="approvedItemAuditType" v-show="approveName">
+    <el-form-item label="接收未审核信息" prop="approvedItemAuditType" v-show="approveFlag === 'Y'">
       <el-radio-group v-model="form_info.approvedItemAuditType">
         <el-radio label="0">不申请</el-radio>
         <el-radio label="1">申请审核</el-radio>
@@ -12,7 +12,7 @@
       </el-radio-group>
     </el-form-item>
 
-    <el-form-item label="接收已审核信息" prop="unapprovedItemAuditType" v-show="approveName">
+    <el-form-item label="接收已审核信息" prop="unapprovedItemAuditType" v-show="approveFlag === 'Y'">
       <el-radio-group v-model="form_info.unapprovedItemAuditType">
         <el-radio label="0">不申请</el-radio>
         <el-radio label="1">申请审核</el-radio>
@@ -20,7 +20,7 @@
       </el-radio-group>
     </el-form-item>
 
-    <el-form-item label="呈送条件" prop="syncType" v-show="approveName">
+    <el-form-item label="呈送条件" prop="syncType" v-show="approveFlag === 'Y'">
       <el-radio-group v-model="form_info.syncType">
         <el-radio label="0">录入后星送</el-radio>
         <el-radio label="1">通过后呈送</el-radio>
@@ -112,6 +112,11 @@
         required: false,
       },
       approveName: {
+        type: String,
+        default: undefined,
+        required: false,
+      },
+      approveFlag: {
         type: String,
         default: undefined,
         required: false,

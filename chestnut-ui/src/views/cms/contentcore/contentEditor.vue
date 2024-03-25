@@ -1,10 +1,18 @@
 <template>
   <div>
     <div class="mb12">
-      <el-button plain size="mini" type="warning" @click="handleGoBack"> 返回 </el-button>
+      <el-button plain size="mini" type="default" @click="handleGoBack"> 返回 </el-button>
       <template v-if="editButtonShow">
-        <el-button type="primary" size="mini" disabled>事前纠错</el-button>
-        <el-dropdown class="dropdown-btn" split-button type="primary" size="mini" @click="handleSave">
+        <el-button class="dropdown-btn" type="primary" size="mini" @click="beforeErrorCorrection">事前纠错</el-button>
+        <i class="el-icon-right"></i>
+        <el-dropdown
+          class="dropdown-btn"
+          split-button
+          type="primary"
+          size="mini"
+          @click="handleSave"
+          :disabled="!saveBtnVisible"
+        >
           保存
           <el-dropdown-menu slot="dropdown">
             <el-dropdown-item @click.native="handleSave('continueAdd')" v-if="opType === 'ADD'"
@@ -13,30 +21,27 @@
             <el-dropdown-item
               @click.native="handleSave('applyFor')"
               v-if="isApprove === 'Y' && (opType === 'ADD' || approveStatus === 3)"
-              >保存并申请审批</el-dropdown-item
+              >保存并申请审核</el-dropdown-item
             >
             <el-dropdown-item @click.native="handleSave('pass')" v-if="isApprove === 'Y' && userRole === 'Y'"
-              >保存并审批通过</el-dropdown-item
+              >保存并审核通过</el-dropdown-item
             >
             <el-dropdown-item @click.native="handleSaveAndSend">保存并呈送</el-dropdown-item>
             <el-dropdown-item @click.native="handleSaveAndPreview">保存并预览</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
 
-        <el-button plain size="mini" type="primary" @click="handlePreview">
-          <svg-icon class="mr5" icon-class="eye-open"></svg-icon>
+        <el-button plain size="mini" type="default" @click="handlePreview">
           {{ $t('CMS.ContentCore.Preview') }}
         </el-button>
       </template>
-      <el-button plain type="success" size="mini" v-if="justUpdateBtnShow" icon="el-icon-edit" @click="handleSave"
-        >仅修改</el-button
-      >
+      <el-button plain type="default" size="mini" v-if="justUpdateBtnShow" @click="handleSave">仅修改</el-button>
       <el-button plain type="primary" size="mini" v-if="processHandleBtnShow" @click="processHandle">处理</el-button>
-      <el-button plain type="primary" size="mini" v-if="trackBtnShow" @click="processTrack">流程跟踪</el-button>
-      <el-button plain type="primary" size="mini" v-if="sendBtnShow" @click="handleShare">呈送关系</el-button>
-      <el-button plain type="primary" size="mini" v-if="errorCorrectionBtnShow" @click="errorCorrection"
+      <el-button plain type="default" size="mini" v-if="trackBtnShow" @click="processTrack">流程跟踪</el-button>
+      <el-button plain type="default" size="mini" v-if="errorCorrectionBtnShow" @click="errorCorrection"
         >纠错</el-button
       >
+      <el-button plain type="default" size="mini" v-if="sendBtnShow" @click="handleShare">呈送关系</el-button>
     </div>
     <div style="margin: 6px 0" v-if="textShow">
       <span>{{ prefixTitle }}{{ form.title }}({{ siteName }},{{ form.catalogName }})</span>
@@ -242,10 +247,11 @@
         isErrorCorrection: false, //标识是否已纠错
         nodeLevel: 0, // 当前nodeLevel
         processStatus: 0, // 审核状态(退回用)
-        judgeBtn: false, // 退回事宜、待办事宜列表需判断仅修改按钮是否显示
+        judgeBtn: false, // 判断是否需提前调用接口获取仅修改按钮显示标识
         approveStatus: '', // 审核状态
         userRole: 'N',
         isApprove: 'N',
+        saveBtnVisible: false,
       }
     },
     created() {
@@ -284,6 +290,11 @@
       },
     },
     methods: {
+      // 设置信息列表入口的按钮
+      setInfoListBtn() {
+        this.sendBtnShow = true
+        this.errorCorrectionBtnShow = true
+      },
       finishedMethod() {},
       // 查看保存下拉按钮显示状态
       getSaveBtnListVisible() {
@@ -300,7 +311,7 @@
         this.justUpdateBtnShow = visible
       },
       // 控制待办事宜按钮显示
-      showPendingButton(contentApproveId, siteName, judgeBtn) {
+      showPendingButton(contentApproveId, siteName, processStatus, judgeBtn) {
         this.judgeBtn = judgeBtn
         this.sendBtnShow = true
         this.editButtonShow = false
@@ -311,6 +322,7 @@
         this.contentApproveId = contentApproveId
         this.siteName = siteName
         this.prefixTitle = '待办申请: '
+        this.processStatus = processStatus
       },
       // 控制我的申请按钮显示
       showMyApplyButton(contentApproveId, siteName) {
@@ -364,9 +376,15 @@
           confirmButtonText: '确定',
         })
       },
+      beforeErrorCorrection() {
+        this.saveBtnVisible = true
+        this.$alert('纠错检查已完成，未发现信息错误', '消息', {
+          confirmButtonText: '确定',
+        })
+      },
       processHandle() {
         if (this.isErrorCorrection) {
-          this.$refs.processHandle.openDialog()
+          this.$refs.processHandle.openDialog(this.processStatus)
         } else {
           this.$message.warning('处理信息，请点击纠错按钮进行纠错')
         }
@@ -515,69 +533,73 @@
       },
       //提交
       handleSave(sign) {
-        this.$refs['form'].validate(async valid => {
-          if (valid) {
-            // 截取首张图（未完成）
-            // if (this.form.firstImage) {
-            //   this.form.internalUrl = this.getImge(this.form.contentHtml)
-            // }
-            this.form.contentHtml = this.form.contentHtml ? this.form.contentHtml : ''
-            this.$set(this.form, 'saveOpe', 0)
-            if (sign === 'applyFor') {
-              this.form.saveOpe = 1
-            } else if (sign === 'pass') {
-              this.form.saveOpe = 2
-            }
-            // 录入人为空时传当前用户
-            if (!this.form.editor) {
-              await getUserProfile().then(response => {
-                this.$set(this.form, 'editor', response.data.user.nickName)
+        if (!this.isErrorCorrection) {
+          return this.$message.warning('处理信息，请点击纠错按钮进行纠错')
+        } else {
+          this.$refs['form'].validate(async valid => {
+            if (valid) {
+              // 截取首张图（未完成）
+              // if (this.form.firstImage) {
+              //   this.form.internalUrl = this.getImge(this.form.contentHtml)
+              // }
+              this.form.contentHtml = this.form.contentHtml ? this.form.contentHtml : ''
+              this.$set(this.form, 'saveOpe', 0)
+              if (sign === 'applyFor') {
+                this.form.saveOpe = 1
+              } else if (sign === 'pass') {
+                this.form.saveOpe = 2
+              }
+              // 录入人为空时传当前用户
+              if (!this.form.editor) {
+                await getUserProfile().then(response => {
+                  this.$set(this.form, 'editor', response.data.user.nickName)
+                })
+              }
+              this.form.template = {}
+              this.publishPipeProps.map(item => {
+                this.form.template[item.pipeCode] = item.props.template
               })
-            }
-            this.form.template = {}
-            this.publishPipeProps.map(item => {
-              this.form.template[item.pipeCode] = item.props.template
-            })
-            if (this.xmodelVisible) {
-              this.form.params = this.$refs.EXModelEditor.getDatas()
-            }
-            this.form.opType = this.opType
-            //选择创建时间，displayTime=创建时间
-            if (this.form.displayTimeType == 0) {
-              this.form.displayTime = this.form.createTime
-            }
-            //选择发布时间，displayTime=创建时间
-            if (this.form.displayTimeType == 2) {
-              this.form.displayTime = this.form.onlineDate
-            }
-            //选择发布时间，并且发布时间改动过，就以改动的时间为准
-            if (this.form.displayTimeType == 2 && this.form.tempTime) {
-              this.form.displayTime = this.form.tempTime
-            }
+              if (this.xmodelVisible) {
+                this.form.params = this.$refs.EXModelEditor.getDatas()
+              }
+              this.form.opType = this.opType
+              //选择创建时间，displayTime=创建时间
+              if (this.form.displayTimeType == 0) {
+                this.form.displayTime = this.form.createTime
+              }
+              //选择发布时间，displayTime=创建时间
+              if (this.form.displayTimeType == 2) {
+                this.form.displayTime = this.form.onlineDate
+              }
+              //选择发布时间，并且发布时间改动过，就以改动的时间为准
+              if (this.form.displayTimeType == 2 && this.form.tempTime) {
+                this.form.displayTime = this.form.tempTime
+              }
 
-            if (this.opType == 'UPDATE') {
-              await saveContent(this.form).then(response => {
-                this.taskId = response.data.taskId
-                this.openProgress = true
-                this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
-              })
-            } else {
-              this.form.catalogId = this.catalogId
-              this.form.contentType = this.contentType
-              await addContent(this.form).then(response => {
-                this.taskId = response.data.taskId
-                if (sign === 'continueAdd') {
-                  // 保存并新增
-                  this.$message.success('保存成功')
-                  this.$emit('refresh')
-                } else {
+              if (this.opType == 'UPDATE') {
+                await saveContent(this.form).then(response => {
+                  this.taskId = response.data.taskId
                   this.openProgress = true
                   this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
-                }
-              })
+                })
+              } else {
+                this.form.catalogId = this.catalogId
+                this.form.contentType = this.contentType
+                await addContent(this.form).then(response => {
+                  this.taskId = response.data.taskId
+                  if (sign === 'continueAdd') {
+                    // 保存并新增
+                    this.$message.success('保存成功')
+                    this.$emit('refresh')
+                  } else {
+                    this.openProgress = true
+                    this.progressTitle = this.$t('CMS.Content.SaveProgressTitle')
+                  }
+                })
+              }
             }
-          }
-        })
+          })
+        }
       },
       // 子组件处理时调用保存
       handleSaveForChild(callback) {
@@ -717,13 +739,21 @@
       },
       // 保存并预览
       handleSaveAndPreview() {
-        this.handleSave()
-        this.handlePreview()
+        if (!this.isErrorCorrection) {
+          return this.$message.warning('处理信息，请点击纠错按钮进行纠错')
+        } else {
+          this.handleSave()
+          this.handlePreview()
+        }
       },
       // 保存并呈送
       handleSaveAndSend() {
-        this.handleSave()
-        this.$emit('handleShare')
+        if (!this.isErrorCorrection) {
+          return this.$message.warning('处理信息，请点击纠错按钮进行纠错')
+        } else {
+          this.handleSave()
+          this.$emit('handleShare')
+        }
       },
     },
   }
@@ -762,9 +792,9 @@
     margin: 0 10px;
   }
   /deep/.dropdown-btn .el-button--primary {
-    color: #1890ff;
-    background-color: #e8f4ff;
-    border-color: #a3d3ff;
+    color: #606266;
+    background-color: #ffffff;
+    border-color: #dcdfe6;
   }
   /deep/.dropdown-btn .el-dropdown__caret-button::before {
     content: '';
@@ -774,6 +804,6 @@
     top: 5px;
     bottom: 5px;
     left: 0;
-    background: #a3d3ff;
+    background: #dcdfe6;
   }
 </style>

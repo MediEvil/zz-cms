@@ -62,7 +62,13 @@
           <dict-tag :options="dict.type.processStatus" :value="scope.row.processStatus" />
         </template>
       </el-table-column>
-      <el-table-column label="当前环节" align="center" width="180" prop="nodeName" />
+      <el-table-column label="当前环节" align="center" width="180" prop="nodeName">
+        <template slot-scope="scope">
+          <el-link @click="processTrack(scope.row)" class="link-type">
+            {{ scope.row.nodeName }}
+          </el-link>
+        </template>
+      </el-table-column>
       <!--      <el-table-column v-if="colData[0].istrue" label="转阅回复" align="center" width="180" prop="catalogName" />-->
       <!--      <el-table-column v-if="colData[1].istrue" label="催办意见" align="center" width="180" prop="catalogName" />-->
       <el-table-column v-if="colData[0].istrue" label="预览" align="center" width="120" prop="catalogName">
@@ -99,12 +105,16 @@
       </div>
     </el-dialog>
     <!-- 转到栏目弹窗-->
-    <el-dialog :visible.sync="cmsContentListVisible" width="1450px" append-to-body @close="closeDialog">
-      <cms-content-list ref="contentList" :cid="selectedCatalogId" v-if="selectedCatalogId != ''"></cms-content-list>
+    <el-dialog :visible.sync="cmsContentListVisible" width="1500px" append-to-body @close="closeDialog">
+      <div style="height: 700px; overflow-y: auto">
+        <cms-content-list ref="contentList" :cid="selectedCatalogId" v-if="selectedCatalogId != ''"></cms-content-list>
+      </div>
       <div slot="footer" class="dialog-footer">
         <el-button @click="closeDialog">关闭</el-button>
       </div>
     </el-dialog>
+    <!--    流程跟踪-->
+    <process-track ref="processTrack"></process-track>
     <!-- 内容编辑 -->
     <el-dialog title="" :visible.sync="editorDialogShow" v-if="editorDialogShow" :fullscreen="true" :showClose="false">
       <cms-content-editor
@@ -120,12 +130,15 @@
   import * as toDoApi from '@/api/toDo/toDo'
   import CMSContentList from '@/views/cms/contentcore/contentList'
   import CMSContentEditor from '@/views/cms/contentcore/contentEditor'
+  import processTrack from '@/views/cms/toDoList/components/processTrack'
+
   export default {
     dicts: ['processStatus'],
     name: 'list',
     components: {
       'cms-content-list': CMSContentList,
       'cms-content-editor': CMSContentEditor,
+      processTrack: processTrack,
     },
     data() {
       return {
@@ -184,9 +197,19 @@
           row.copyType,
           row.contentApproveId,
           row.siteName,
+          row.processStatus,
         )
       },
-      openEditor(catalogId, contentId, contentType, approveId = 0, copyType = 0, contentApproveId, siteName) {
+      openEditor(
+        catalogId,
+        contentId,
+        contentType,
+        approveId = 0,
+        copyType = 0,
+        contentApproveId,
+        siteName,
+        processStatus,
+      ) {
         this.editorDialogShow = true
         this.editorParams = {
           catalogId,
@@ -196,7 +219,7 @@
           copyType,
         }
         this.$nextTick(() => {
-          this.$refs.editor.showPendingButton(contentApproveId, siteName, true)
+          this.$refs.editor.showPendingButton(contentApproveId, siteName, processStatus, true)
         })
       },
       editorDialogClose() {
@@ -317,12 +340,15 @@
         } else {
           this.selectedCatalogId = row.catalogId
           this.cmsContentListVisible = true
+          this.$store.dispatch('dynamicMenu/setCatalog', { id: this.selectedCatalogId })
         }
       },
       closeDialog() {
         this.cmsContentListVisible = false
-        this.$router.push({ path: '/information/information/management' })
-        this.$store.commit('SET_DATA', this.selectedCatalogId)
+        this.$router.push({ path: '/information/management' })
+      },
+      processTrack(row) {
+        this.$refs.processTrack.show(row.contentApproveId)
       },
     },
   }

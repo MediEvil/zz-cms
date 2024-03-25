@@ -78,7 +78,13 @@
       <!--          <i class="el-icon-refresh" @click=""></i>-->
       <!--        </template>-->
       <!--      </el-table-column>-->
-      <el-table-column label="当前环节" align="center" width="150" prop="nodeName" />
+      <el-table-column label="当前环节" align="center" width="150" prop="nodeName">
+        <template slot-scope="scope">
+          <el-link @click="processTrack(scope.row)" class="link-type">
+            {{ scope.row.nodeName }}
+          </el-link>
+        </template>
+      </el-table-column>
     </el-table>
     <pagination
       v-show="total > 0"
@@ -87,6 +93,8 @@
       :limit.sync="queryParams.pageSize"
       @pagination="getList"
     />
+    <!--    流程跟踪-->
+    <process-track ref="processTrack"></process-track>
     <!-- 内容编辑 -->
     <el-dialog title="" :visible.sync="editorDialogShow" v-if="editorDialogShow" :fullscreen="true" :showClose="false">
       <cms-content-editor
@@ -102,12 +110,15 @@
   import * as toDoApi from '@/api/toDo/toDo'
   import CMSContentList from '@/views/cms/contentcore/contentList'
   import CMSContentEditor from '@/views/cms/contentcore/contentEditor'
+  import processTrack from '@/views/cms/toDoList/components/processTrack'
+
   export default {
     dicts: ['processStatus'],
     name: 'list',
     components: {
       'cms-content-list': CMSContentList,
       'cms-content-editor': CMSContentEditor,
+      processTrack: processTrack,
     },
     data() {
       return {
@@ -209,7 +220,9 @@
       closeDialog() {
         this.cmsContentListVisible = false
         this.$router.push({ path: '/information/information/management' })
-        this.$store.commit('SET_DATA', this.selectedCatalogId)
+      },
+      processTrack(row) {
+        this.$refs.processTrack.show(row.contentApproveId)
       },
     },
   }

@@ -13,7 +13,6 @@
         >
         </el-input>
       </div>
-
       <el-scrollbar :style="(menuSideStyle, treeSideStyle)">
         <el-tree
           :style="backgroundColor"
@@ -87,6 +86,9 @@
     watch: {
       filterCatalogName(val) {
         this.$refs.tree.filter(val)
+      },
+      '$store.getters.catalog.id'(val) {
+        this.$refs['tree'].setCurrentKey(this.$store.getters.catalog.id)
       },
     },
     created() {

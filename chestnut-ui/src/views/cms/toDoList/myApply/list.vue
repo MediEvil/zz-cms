@@ -75,7 +75,13 @@
           <dict-tag :options="dict.type.processResult" :value="scope.row.processResult" />
         </template>
       </el-table-column>
-      <el-table-column label="当前环节" align="center" width="180" prop="nodeName" />
+      <el-table-column label="当前环节" align="center" width="180" prop="nodeName">
+        <template slot-scope="scope">
+          <el-link @click="processTrack(scope.row)" class="link-type">
+            {{ scope.row.nodeName }}
+          </el-link>
+        </template>
+      </el-table-column>
     </el-table>
     <pagination
       v-show="total > 0"
@@ -96,6 +102,8 @@
         <el-button @click="open = false">取消</el-button>
       </div>
     </el-dialog>
+    <!--    流程跟踪-->
+    <process-track ref="processTrack"></process-track>
     <!-- 内容编辑 -->
     <el-dialog title="" :visible="editorDialogShow" :fullscreen="true" :showClose="false">
       <cms-content-editor
@@ -110,12 +118,14 @@
 <script>
   import * as toDoApi from '@/api/toDo/toDo'
   import CMSContentEditor from '@/views/cms/contentcore/contentEditor'
+  import processTrack from '@/views/cms/toDoList/components/processTrack'
 
   export default {
     dicts: ['processStatus', 'processResult'],
     name: 'list',
     components: {
       'cms-content-editor': CMSContentEditor,
+      processTrack: processTrack,
     },
     data() {
       return {
@@ -223,6 +233,9 @@
       },
       handleSelectionChange(val) {
         this.multipleSelection = val
+      },
+      processTrack(row) {
+        this.$refs.processTrack.show(row.contentApproveId)
       },
     },
   }

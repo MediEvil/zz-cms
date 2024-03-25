@@ -1,29 +1,49 @@
 <template>
   <el-table :data="data" :height="height" :max-height="maxHeight" size="small" @selection-change="selectionChange">
-    <el-table-column align="center" type="selection" width="50" />
-    <el-table-column align="center" width="32">
+    <el-table-column :key="1" align="center" type="selection" width="50" />
+    <el-table-column :key="2" align="center" width="32">
       <template slot-scope="scope">
         <show-icon-by-copy-type :copyType="scope.row.copyType" />
       </template>
     </el-table-column>
-    <el-table-column align="center" label="序号" prop="contentId" width="130" v-if="colData[11].istrue" />
-    <el-table-column align="center" label="预览" prop="contentType" width="50" v-if="colData[5].istrue">
+    <el-table-column
+      :key="3"
+      align="center"
+      label="序号"
+      prop="contentId"
+      width="130"
+      v-if="colData[11].istrue && catalogId > 0"
+    />
+    <el-table-column :key="4" align="center" label="预览" prop="contentType" width="50" v-if="colData[5].istrue">
       <template slot-scope="scope">
-        <i class="el-icon-view" style="font-size: 14px; color: #409eff" @click="preview(scope.row)"></i>
+        <!--        <i class="el-icon-view" style="font-size: 14px; color: #409eff" @click="preview(scope.row)"></i>-->
+        <img
+          src="@/assets/images/preview.png"
+          style="width: 14px; cursor: pointer; padding-top: 6px"
+          class="behind-img"
+          @click="preview(scope.row)"
+        />
       </template>
     </el-table-column>
-    <el-table-column align="center" label="置顶" prop="topFlag" width="80" v-if="colData[9].istrue">
+    <el-table-column
+      :key="5"
+      align="center"
+      label="置顶"
+      prop="topFlag"
+      width="80"
+      v-if="colData[9].istrue && catalogId > 0"
+    >
       <template slot-scope="scope">
         <i
           v-if="scope.row.topFlag == '0'"
           class="el-icon-upload2"
-          style="font-size: 14px; color: #409eff"
+          style="font-size: 14px"
           @click="setTop(scope.row)"
         ></i>
         <span v-else style="color: red" @click="setTop(scope.row)"> [置顶]</span>
       </template>
     </el-table-column>
-    <el-table-column :label="$t('CMS.Content.Title')" :show-overflow-tooltip="true" v-if="colData[0].istrue">
+    <el-table-column :key="6" :label="$t('CMS.Content.Title')" :show-overflow-tooltip="true" v-if="colData[0].istrue">
       <template slot-scope="scope">
         <el-link :title="scope.row.title" class="link-type" @click="edit(scope.row)">
           {{ scope.row.title }}
@@ -31,37 +51,80 @@
       </template>
     </el-table-column>
 
-    <el-table-column align="center" label="显示时间" prop="displayTime" width="160" v-if="colData[1].istrue">
+    <el-table-column :key="7" align="center" label="显示时间" prop="displayTime" width="160" v-if="colData[1].istrue">
       <template slot-scope="scope">
-        <span>{{ parseTime(scope.row.publishDate) }}</span>
+        <span>{{ parseTime(scope.row.displayTime) }}</span>
       </template>
     </el-table-column>
-    <el-table-column align="center" label="录入人" prop="editor" width="90" v-if="colData[3].istrue">
+    <el-table-column :key="8" align="center" label="录入人" prop="editor" width="90" v-if="colData[3].istrue">
       <template slot-scope="scope">
-        <span @click="lookEditor(scope.row)">
+        <el-link @click="lookEditor(scope.row)">
           {{ scope.row.editor }}
+        </el-link>
+      </template>
+    </el-table-column>
+    <el-table-column
+      :key="9"
+      align="center"
+      label="来源"
+      prop="source"
+      width="110"
+      v-if="colData[2].istrue && catalogId > 0"
+    />
+    <el-table-column
+      :key="10"
+      align="center"
+      label="审核"
+      prop="approveStatus"
+      width="80"
+      v-if="catalogId == 0 || (showApproveStatus && colData[12].istrue)"
+    >
+      <template slot-scope="scope">
+        <span @click="rowNotpass(scope.row)" v-if="scope.row.approveStatus == 0">
+          <dict-tag :options="dict.type.CMSContentApproveStatus" :value="scope.row.approveStatus" />
+        </span>
+        <span @click="rowNotpass(scope.row)" v-else>
+          <dict-tag
+            :options="dict.type.CMSContentApproveStatus"
+            :value="scope.row.approveStatus ? scope.row.approveStatus : 3"
+          />
         </span>
       </template>
     </el-table-column>
-    <el-table-column align="center" label="来源" prop="source" width="110" v-if="colData[2].istrue" />
-    <el-table-column align="center" label="审核" prop="approveStatus" width="80">
+    <el-table-column
+      :key="11"
+      align="center"
+      label="审核人"
+      prop="approveBy"
+      width="90"
+      v-if="catalogId == 0 || (showApproveStatus && colData[13].istrue)"
+    />
+    <el-table-column
+      :key="12"
+      align="center"
+      label="审核时间"
+      prop="approveTime"
+      width="140"
+      v-if="catalogId == 0 || (showApproveStatus && colData[14].istrue)"
+    />
+    <el-table-column :key="13" align="center" label="发布" prop="status" width="80" v-if="colData[4].istrue">
       <template slot-scope="scope">
-        <dict-tag :options="dict.type.CMSContentApproveStatus" :value="scope.row.approveStatus" />
+        <dict-tag :options="dict.type.CMSContentPublishStatus" :value="scope.row.status" />
       </template>
     </el-table-column>
-    <el-table-column align="center" label="审核人" prop="approveBy " width="90" />
-    <el-table-column align="center" label="审核时间" prop="approveTime" width="140" />
-    <el-table-column align="center" label="发布" prop="status" width="80" v-if="colData[4].istrue">
-      <template slot-scope="scope">
-        <dict-tag :options="dict.type.CMSContentStatus" :value="scope.row.status" />
-      </template>
-    </el-table-column>
-    <el-table-column align="center" label="图示" prop="contentType" width="50" v-if="colData[10].istrue">
+    <el-table-column
+      :key="14"
+      align="center"
+      label="图示"
+      prop="contentType"
+      width="50"
+      v-if="colData[10].istrue && catalogId > 0"
+    >
       <template slot-scope="scope">
         <i class="el-icon-picture" v-if="scope.row.logoSrc" style="font-size: 20px" @click="rowShow(scope.row)"> </i>
       </template>
     </el-table-column>
-    <el-table-column align="center" label="附件" width="50">
+    <el-table-column :key="15" align="center" label="附件" width="50" v-if="catalogId > 0">
       <template slot-scope="scope">
         <i
           class="el-icon-paperclip"
@@ -71,12 +134,12 @@
         ></i>
       </template>
     </el-table-column>
-    <el-table-column align="center" label="痕迹" prop="contentType" width="50" v-if="colData[6].istrue">
+    <el-table-column :key="16" align="center" label="痕迹" prop="contentType" width="50" v-if="colData[6].istrue">
       <template slot-scope="scope">
         <i class="el-icon-printer" style="font-size: 20px" @click="rowTrace(scope.row)"></i>
       </template>
     </el-table-column>
-    <el-table-column align="center" label="呈送" prop="contentType" width="50">
+    <el-table-column :key="17" align="center" label="呈送" prop="contentType" width="50">
       <template slot-scope="scope">
         <div v-if="scope.row.submissionTrace" class="svg-style" @click="rowShare(scope.row)">
           <svg
@@ -98,7 +161,20 @@
         </div>
       </template>
     </el-table-column>
-    <el-table-column align="center" label="备注" prop="remark" width="50" v-if="colData[8].istrue" />
+    <el-table-column :key="18" align="center" label="备注" prop="remark" width="80" v-if="colData[8].istrue">
+      <template slot-scope="scope">
+        <el-popover v-if="scope.row.remark" placement="bottom" width="100" trigger="hover" :content="scope.row.remark">
+          <span slot="reference" style="cursor: pointer">[查看]</span>
+        </el-popover>
+      </template>
+    </el-table-column>
+    <el-table-column :key="19" align="center" label="所属栏目" prop="source" width="110" v-if="catalogId <= 0">
+      <template slot-scope="scope">
+        <el-link class="link-type" @click="toClounm(scope.row)">
+          {{ scope.row.catalogName }}
+        </el-link>
+      </template>
+    </el-table-column>
   </el-table>
 </template>
 
@@ -107,7 +183,7 @@
 
   export default {
     name: 'contentListTable',
-    dicts: ['CMSContentStatus', 'CMSContentApproveStatus'],
+    dicts: ['CMSContentPublishStatus', 'CMSContentApproveStatus'],
     components: {
       showIconByCopyType: showIconByCopyType,
     },
@@ -162,6 +238,24 @@
         required: false,
       },
       rowTrace: {
+        type: Function,
+        required: false,
+      },
+      rowNotpass: {
+        type: Function,
+        required: false,
+      },
+      catalogId: {
+        type: String,
+        required: false,
+        default: '',
+      },
+      showApproveStatus: {
+        type: Boolean,
+        required: false,
+        default: false,
+      },
+      toClounm: {
         type: Function,
         required: false,
       },

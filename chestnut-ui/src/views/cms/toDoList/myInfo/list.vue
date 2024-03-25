@@ -44,8 +44,14 @@
       <el-table-column label="录入人" width="120" align="center" prop="editor" />
       <el-table-column label="审核" align="center" width="180" prop="approveStatus">
         <template slot-scope="scope">
-          <span @click="openNotPassPage(scope.row)">
+          <span @click="openNotPassPage(scope.row)" v-if="scope.row.approveStatus == 0">
             <dict-tag :options="dict.type.CMSContentApproveStatus" :value="scope.row.approveStatus" />
+          </span>
+          <span @click="openNotPassPage(scope.row)" v-else>
+            <dict-tag
+              :options="dict.type.CMSContentApproveStatus"
+              :value="scope.row.approveStatus ? scope.row.approveStatus : 3"
+            />
           </span>
         </template>
       </el-table-column>
@@ -66,8 +72,24 @@
           />
         </template>
       </el-table-column>
-      <!--      <el-table-column label="痕迹" align="center" width="60" prop="catalogName" />-->
-      <el-table-column label="备注" align="center" width="100" prop="remark" />
+      <el-table-column label="痕迹" align="center" width="60" prop="catalogName">
+        <template slot-scope="scope">
+          <i class="el-icon-printer" style="font-size: 20px" @click="handleRowTrace(scope.row)"></i>
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" align="center" width="100" prop="remark">
+        <template slot-scope="scope">
+          <el-popover
+            v-if="scope.row.remark"
+            placement="bottom"
+            width="100"
+            trigger="hover"
+            :content="scope.row.remark"
+          >
+            <span slot="reference" style="cursor: pointer">[查看]</span>
+          </el-popover>
+        </template>
+      </el-table-column>
     </el-table>
     <pagination
       v-show="total > 0"
@@ -77,22 +99,9 @@
       @pagination="getList"
     />
     <!-- 不通过理由-->
-    <el-dialog title="不通过理由" :visible.sync="open" width="500px" append-to-body style="margin-top: 30vh">
-      <div style="width: 400px; margin: 0 auto; line-height: 28px">
-        <div>
-          <span class="reasonTitle">审核人</span><span class="reasonInfo">{{ dialogForm.approveBy }}</span>
-        </div>
-        <div>
-          <span class="reasonTitle">时间</span><span class="reasonInfo">{{ dialogForm.approveTime }}</span>
-        </div>
-        <div>
-          <span class="reasonTitle">理由</span><span class="reasonInfo">{{ dialogForm.approveRejectRemark }}</span>
-        </div>
-      </div>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="open = false">关闭</el-button>
-      </div>
-    </el-dialog>
+    <contentNotPassDialog ref="notPassPage"></contentNotPassDialog>
+    <!-- 痕迹弹出框 -->
+    <content-list-trace-dialog ref="traceDialog" :catalog-id="catalogId" @close="getList" :selected-contents="[]" />
     <!-- 内容编辑 -->
     <el-dialog title="" :visible="editorDialogShow" :fullscreen="true" :showClose="false">
       <cms-content-editor
@@ -110,6 +119,8 @@
   import contentListSearch from '@/views/cms/contentcore/contentListSearch'
   import Dict from '../../../system/dict/index'
   import showIconByCopyType from '@/views/cms/contentcore/showIconByCopyType'
+  import contentNotPassDialog from '@/views/cms/contentcore/contentList/contentNotPassDialog'
+  import contentListTraceDialog from '@/views/cms/contentcore/contentListTraceDialog'
 
   export default {
     dicts: ['CMSContentApproveStatus', 'CMSContentPublishStatus', 'CMSContentSearchRange'],
@@ -119,6 +130,8 @@
       'cms-content-editor': CMSContentEditor,
       'content-list-search': contentListSearch,
       showIconByCopyType: showIconByCopyType,
+      contentNotPassDialog: contentNotPassDialog,
+      contentListTraceDialog: contentListTraceDialog,
     },
     data() {
       return {
@@ -142,8 +155,7 @@
           pageNum: 1,
           pageSize: 10,
         },
-        // 表单参数
-        dialogForm: {},
+        catalogId: '',
       }
     },
     created() {
@@ -193,10 +205,8 @@
         this.getList()
       },
       openNotPassPage(row) {
-        console.log(row)
         if (row.approveStatus === 2) {
-          this.dialogForm = row
-          this.open = true
+          this.$refs.notPassPage.show(row)
         }
       },
       handlePreview(contentId) {
@@ -205,6 +215,11 @@
           query: { type: 'content', dataId: contentId },
         })
         window.open(routeData.href, '_blank')
+      },
+      // 点击痕迹
+      handleRowTrace(row) {
+        this.catalogId = row.catalogId
+        this.$refs.traceDialog.open(row.contentId)
       },
     },
   }
@@ -215,10 +230,12 @@
     width: 45%;
     text-align: right;
     margin-right: 10px;
-    padding-right: 3px;
+    padding-right: 20px;
+    line-height: 40px;
   }
   .reasonInfo {
     display: inline-block;
+    line-height: 40px;
     width: calc(55% - 10px);
   }
 </style>
