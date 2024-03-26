@@ -112,7 +112,7 @@ public class ArticleContentType implements IContentType {
                     contentEntity = this.contentMapper.selectById(contentEntity.getCopyId());
                     Assert.notNull(contentEntity,
                             () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", dto.getContentId()));
-                    contentEntity.setStatus(ContentStatus.EDITING);
+                    dto.setStatus(contentEntity.getStatus());
                     dto.setContentId(contentEntity.getContentId());
                     dto.setCatalogId(contentEntity.getCatalogId());
 
