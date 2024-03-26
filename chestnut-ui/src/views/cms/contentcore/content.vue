@@ -18,8 +18,16 @@
       return {
         loading: false,
         activeName: 'contentList',
-        selectedCatalogId: '',
+        selectedCatalogId: 'contentList',
       }
+    },
+    watch: {
+      '$store.getters.catalog.id': {
+        immediate: true,
+        handler(newVal) {
+          this.activeName = 'contentList'
+        },
+      },
     },
     methods: {
       showRecycleList(activeName) {

@@ -56,6 +56,7 @@
     },
     methods: {
       submit() {
+        this.form.approveInfoFlag = this.form.approveInfoFlag ? this.form.approveInfoFlag : '1'
         deleteContent(this.form).then(res => {
           this.close()
           this.$parent.loadContentList()

@@ -51,21 +51,27 @@
       open(row) {
         getInfoByName({
           userName: row.editor,
-        }).then(res => {
-          this.editorInfoList = {
-            userName: res.data.user.userName,
-            nickName: res.data.user.nickName,
-            organization: res.data.user.organization,
-            job: res.data.posts[0].postName,
-            tel: res.data.user.tel,
-            fax: res.data.user.fax,
-            phone: res.data.user.phoneNumber,
-            email: res.data.user.email,
-            qq: res.data.user.qqNumebr,
-            idCard: res.data.user.idCard,
-          }
-          this.editorInfoDialogVisible = true
         })
+          .then(res => {
+            this.editorInfoList = {
+              userName: res.data.user.userName,
+              nickName: res.data.user.nickName,
+              organization: res.data.user.organization,
+              job: res.data.posts[0].postName,
+              tel: res.data.user.tel,
+              fax: res.data.user.fax,
+              phone: res.data.user.phoneNumber,
+              email: res.data.user.email,
+              qq: res.data.user.qqNumebr,
+              idCard: res.data.user.idCard,
+            }
+            this.editorInfoDialogVisible = true
+          })
+          .catch(() => {
+            this.$message.error({
+              message: '未查询到录入人的信息',
+            })
+          })
       },
       close() {
         this.editorInfoDialogVisible = false

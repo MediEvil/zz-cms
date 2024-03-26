@@ -1,6 +1,6 @@
 <template>
   <div class="catalog-info-container">
-    <el-row :gutter="10" class="mb12 btn-row">
+    <el-row :gutter="10" class="mb12 btn-row ceiling">
       <el-col :span="1.5">
         <el-button
           plain
@@ -10,13 +10,14 @@
           :disabled="!this.catalogId"
           v-hasPermi="[$p('Catalog:Edit:{0}', [catalogId])]"
           @click="handleUpdate"
-          >{{ $t('Common.Save') }}</el-button
-        >
+          >{{ $t('Common.Save') }}
+        </el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button plain type="primary" size="mini" :disabled="!this.catalogId" @click="handlePreview"
-          ><svg-icon icon-class="eye-open" class="mr5"></svg-icon>{{ $t('CMS.ContentCore.Preview') }}</el-button
-        >
+        <el-button plain type="primary" size="mini" :disabled="!this.catalogId" @click="handlePreview">
+          <svg-icon icon-class="eye-open" class="mr5"></svg-icon>
+          {{ $t('CMS.ContentCore.Preview') }}
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-dropdown>
@@ -41,8 +42,8 @@
               :key="dict.value"
               icon="el-icon-s-promotion"
               @click.native="handlePublish(dict.value)"
-              >{{ dict.label }}{{ $t('CMS.Catalog.Content') }}</el-dropdown-item
-            >
+              >{{ dict.label }}{{ $t('CMS.Catalog.Content') }}
+            </el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
       </el-col>
@@ -55,8 +56,8 @@
           :disabled="!this.catalogId"
           v-hasPermi="[$p('Catalog:ShowHide:{0}', [catalogId])]"
           @click="handleChangeVisible"
-          >{{ catalogVisible ? $t('Common.Hide') : $t('Common.Show') }}</el-button
-        >
+          >{{ catalogVisible ? $t('Common.Hide') : $t('Common.Show') }}
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
@@ -67,8 +68,8 @@
           :disabled="!this.catalogId"
           v-hasPermi="[$p('Catalog:Move:{0}', [catalogId])]"
           @click="handleMoveCatalog"
-          >{{ $t('Common.Move') }}</el-button
-        >
+          >{{ $t('Common.Move') }}
+        </el-button>
       </el-col>
       <el-col :span="1.5">
         <el-popover
@@ -85,9 +86,9 @@
             <el-button size="mini" type="text" @click="handleSortCatalogCancel">{{ $t('Common.Cancel') }}</el-button>
             <el-button type="primary" size="mini" @click="handleSortCatalog">{{ $t('Common.Confirm') }}</el-button>
           </div>
-          <el-button slot="reference" size="mini" plain type="primary" icon="el-icon-sort">{{
-            $t('Common.Sort')
-          }}</el-button>
+          <el-button slot="reference" size="mini" plain type="primary" icon="el-icon-sort"
+            >{{ $t('Common.Sort') }}
+          </el-button>
         </el-popover>
       </el-col>
       <el-col :span="1.5">
@@ -100,8 +101,8 @@
             :disabled="!this.catalogId"
             v-hasPermi="[$p('Catalog:Delete:{0}', [catalogId])]"
             slot="reference"
-            >{{ $t('Common.Delete') }}</el-button
-          >
+            >{{ $t('Common.Delete') }}
+          </el-button>
         </el-popconfirm>
       </el-col>
 
@@ -114,7 +115,14 @@
       </el-col>
     </el-row>
     <!-- :disabled="!this.catalogId" -->
-    <el-form ref="form_info" v-loading="loading" :model="form_info" :rules="rules" label-width="165px">
+    <el-form
+      ref="form_info"
+      v-loading="loading"
+      :model="form_info"
+      :rules="rules"
+      label-width="165px"
+      style="margin-top: 42px"
+    >
       <el-card shadow="hover">
         <div slot="header" class="clearfix">
           <span>{{ $t('CMS.Catalog.Basic') }}</span>
@@ -232,16 +240,16 @@
           >
             <el-form-item :label="$t('CMS.Catalog.IndexTemplate')" prop="indexTemplate">
               <el-input v-model="pp.props.indexTemplate" style="width: 360px">
-                <el-button slot="append" type="primary" @click="handleSelectTemplate('indexTemplate')">{{
-                  $t('Common.Select')
-                }}</el-button>
+                <el-button slot="append" type="primary" @click="handleSelectTemplate('indexTemplate')"
+                  >{{ $t('Common.Select') }}
+                </el-button>
               </el-input>
             </el-form-item>
             <el-form-item :label="$t('CMS.Catalog.ListTemplate')" prop="listTemplate">
               <el-input v-model="pp.props.listTemplate" style="width: 360px">
-                <el-button slot="append" type="primary" @click="handleSelectTemplate('listTemplate')">{{
-                  $t('Common.Select')
-                }}</el-button>
+                <el-button slot="append" type="primary" @click="handleSelectTemplate('listTemplate')"
+                  >{{ $t('Common.Select') }}
+                </el-button>
               </el-input>
               <el-button
                 plain
@@ -249,8 +257,8 @@
                 icon="el-icon-bottom-right"
                 type="primary"
                 @click="handleApplyToChildren('listTemplate')"
-                >{{ $t('CMS.Catalog.ApplyToChildren') }}</el-button
-              >
+                >{{ $t('CMS.Catalog.ApplyToChildren') }}
+              </el-button>
             </el-form-item>
             <el-form-item
               v-for="ct of contentTypes"
@@ -260,9 +268,9 @@
               :prop="`detailTemplate_${ct.id}`"
             >
               <el-input v-model="pp.props[`detailTemplate_${ct.id}`]" style="width: 360px">
-                <el-button slot="append" type="primary" @click="handleSelectTemplate(`detailTemplate_${ct.id}`)">{{
-                  $t('Common.Select')
-                }}</el-button>
+                <el-button slot="append" type="primary" @click="handleSelectTemplate(`detailTemplate_${ct.id}`)"
+                  >{{ $t('Common.Select') }}
+                </el-button>
               </el-input>
               <el-button
                 class="ml5"
@@ -270,14 +278,14 @@
                 type="primary"
                 plain
                 @click="handleApplyToChildren(`detailTemplate_${ct.id}`)"
-                >{{ $t('CMS.Catalog.ApplyToChildren') }}</el-button
-              >
+                >{{ $t('CMS.Catalog.ApplyToChildren') }}
+              </el-button>
             </el-form-item>
             <el-form-item :label="$t('CMS.Catalog.ContentExTemplate')" prop="contentExTemplate">
               <el-input v-model="pp.props.contentExTemplate" style="width: 360px">
-                <el-button slot="append" type="primary" @click="handleSelectTemplate('contentExTemplate')">{{
-                  $t('Common.Select')
-                }}</el-button>
+                <el-button slot="append" type="primary" @click="handleSelectTemplate('contentExTemplate')"
+                  >{{ $t('Common.Select') }}
+                </el-button>
               </el-input>
               <el-button
                 plain
@@ -285,8 +293,8 @@
                 icon="el-icon-bottom-right"
                 type="primary"
                 @click="handleApplyToChildren('contentExTemplate')"
-                >{{ $t('CMS.Catalog.ApplyToChildren') }}</el-button
-              >
+                >{{ $t('CMS.Catalog.ApplyToChildren') }}
+              </el-button>
             </el-form-item>
           </el-tab-pane>
         </el-tabs>
@@ -807,5 +815,13 @@
     .el-dialog__body {
       padding: 10px;
     }
+  }
+
+  .ceiling {
+    z-index: 999;
+    position: fixed;
+    top: 128px;
+    background-color: #ffffff;
+    height: 35px;
   }
 </style>

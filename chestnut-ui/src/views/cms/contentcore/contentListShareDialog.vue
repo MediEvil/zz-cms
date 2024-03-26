@@ -178,6 +178,7 @@
           submitShare(params).then(res => {
             this.$modal.msgSuccess(res.msg)
             this.$emit('ok')
+            this.close()
           })
         }
       },

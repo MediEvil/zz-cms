@@ -181,6 +181,7 @@
         this.traceList = []
         this.compareList = []
         this.dataList = []
+        this.resultMap = {}
         this.queryParams = {
           pageNum: 1,
           pageSize: 10,
@@ -206,8 +207,8 @@
       },
       handleLook(row) {
         this.contrastListDialog = true
-        this.dataList = []
-        this.dataList[0] = JSON.parse(row.content)
+        this.resultMap = {}
+        this.resultMap = JSON.parse(row.content)
       },
       handleJoin(row, index) {
         if (row.operTime == this.startTrace || row.operTime == this.endTrace) {
@@ -238,20 +239,9 @@
         let mapB = new Map(Object.entries(this.dataList[1]))
         let mapBase = new Map(Object.entries(this.listProperties))
         mapBase.forEach((val, key) => {
-          this.setResultList(mapA.get(key), mapB.get(key), key)
+          this.setResultList(mapB.get(key), mapA.get(key), key)
         })
         this.contrastListDialog = true
-      },
-      handleStyle(current, compare, show) {
-        if (this.dataList.length == 2) {
-          if (show) {
-            if (current.index < compare.index) {
-              return 'color:red;'
-            } else {
-              return 'text-decoration: line-through;'
-            }
-          }
-        }
       },
     },
   }

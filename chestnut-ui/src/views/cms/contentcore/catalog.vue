@@ -10,6 +10,7 @@
         <el-tabs v-model="activeName" @tab-click="handleTabClick">
           <el-tab-pane :label="$t('CMS.Catalog.Tab.Basic')" name="basicInfo">
             <cms-catalog-info
+              class="child-tabs"
               v-if="this.activeName == 'basicInfo'"
               :cid="selectedCatalogId"
               @update="handleCatalogUpdate"
@@ -71,5 +72,9 @@
 <style scoped>
   .catalog-container .el-tabs__header {
     margin-bottom: 10px;
+  }
+  .el-tab-pane {
+    height: calc(100vh - 150px);
+    overflow-y: auto;
   }
 </style>

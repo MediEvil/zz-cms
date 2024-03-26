@@ -22,7 +22,7 @@
 
     <el-form-item label="呈送条件" prop="syncType" v-show="approveFlag === 'Y'">
       <el-radio-group v-model="form_info.syncType">
-        <el-radio label="0">录入后星送</el-radio>
+        <el-radio label="0">录入后呈送</el-radio>
         <el-radio label="1">通过后呈送</el-radio>
       </el-radio-group>
     </el-form-item>
@@ -155,13 +155,13 @@
           this.load()
         }
       },
-      approveName: {
+      approveFlag: {
         handler(newVal) {
           if (newVal != '' || newVal != undefined) {
             this.radioShow = true
             if (!this.form_info.approvedItemAuditType) {
-              this.$set(this.form_info, 'approvedItemAuditType', '0')
-              this.$set(this.form_info, 'unapprovedItemAuditType', '0')
+              this.$set(this.form_info, 'approvedItemAuditType', '1')
+              this.$set(this.form_info, 'unapprovedItemAuditType', '1')
               this.$set(this.form_info, 'syncType', '0')
             }
           } else {

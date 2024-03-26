@@ -1,5 +1,5 @@
 <template>
-  <div class="catalog-tree">
+  <div class="catalog-tree" style="overflow: auto; height: calc(100vh - 100px)">
     <div class="head-container">
       <el-button v-if="showNewBtn" type="text" icon="el-icon-plus" @click="handleAdd" style="margin-top: 2px">{{
         $t('CMS.Catalog.AddCatalog')

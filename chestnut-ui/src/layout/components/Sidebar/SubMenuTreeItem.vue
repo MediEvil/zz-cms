@@ -134,7 +134,6 @@
       handleNodeClick(data) {
         // 需要通过this.childType 区分传递的ID
         if (this.childType === 'C') {
-          console.log(data)
           this.$store.dispatch('dynamicMenu/setCatalog', data)
         }
         if (this.childType === 'R') {
