@@ -439,7 +439,7 @@ public class ContentController extends BaseRestController {
                     last.like(CmsContent::getSource, title);
                     break;
                 case CmsContentFieldOfSearch.ENTERED_BY:
-                    last.like(CmsContent::getCreateBy, title);
+                    last.like(CmsContent::getEditor, title);
                     break;
                 case CmsContentFieldOfSearch.REVIEWED_BY:
                     last.like(CmsContent::getApproveBy, title);
@@ -473,7 +473,7 @@ public class ContentController extends BaseRestController {
             }
 
         }
-
+        SysUser user = userService.getById(loginUser.getUserId());
         PageRequest pr = getPageRequest();
         CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
         boolean includeChild = IncludeChildContentPreference.getValue(StpAdminUtil.getLoginUser());
@@ -511,7 +511,7 @@ public class ContentController extends BaseRestController {
                     q.like(CmsContent::getSource, title);
                     break;
                 case CmsContentFieldOfSearch.ENTERED_BY:
-                    q.like(CmsContent::getCreateBy, title);
+                    q.like(CmsContent::getEditor, title);
                     break;
                 case CmsContentFieldOfSearch.REVIEWED_BY:
                     q.like(CmsContent::getApproveBy, title);
@@ -521,7 +521,7 @@ public class ContentController extends BaseRestController {
         }
 
         if (Objects.nonNull(myContentFlag) && myContentFlag.equals(YesOrNo.YES)) {
-            q.like(CmsContent::getCreateBy, loginUser.getUsername());
+            q.like(CmsContent::getEditor, user.getNickName());
         }
 
 

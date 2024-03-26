@@ -165,7 +165,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
             //判断要删除的信息是否是实体或被呈送的信息
             //被呈送的信息无论进行什么删除操作，都是直接物理删除
-            if (xContent.getCopyType().equals(ContentCopyType.Entity) || xContent.getCopyType().equals(ContentCopyType.Independency)) {
+            if (!xContent.getCopyType().equals(ContentCopyType.Quote)) {
                 //根据传入的ope参数，去判断进行逻辑删除，还是物理删除
                 if (dto.getOpe().equals(ContentDeleteOpe.LOGICAL.getValue())) {
                     //逻辑删除
