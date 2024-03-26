@@ -296,6 +296,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		}else {
 			//没有审核流程的就直接发布将文章状态为已发布
 			newContent.setStatus(ContentStatus.PUBLISHED);
+			newContent.setApproveStatus(null);
 
 		}
 		if (content.getCopyId() > 0 && content.getCopyType()>2) {
