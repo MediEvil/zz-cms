@@ -194,24 +194,11 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 			if (!cmsContents.isEmpty()) {
 				//同步信息
 				for (CmsContent cmsContent : cmsContents) {
-					if (cmsContent.getCopyType() == ContentCopyType.Quote) {
 						//是被引用的就同步所有信息
 						IContent<?> iContent = readContent(articleDetail,this.getContentEntity(), cmsContent);
 						iContent.setOperator(this.getOperator());
 						this.contentService.saveContent(iContent);
-					} else {
-						//是被连接的只需要同步标题
-						cmsContent.setTitle(this.getContentEntity().getTitle());
-						this.contentService.updateById(cmsContent);
-						//重新发布链接
-							ArrayList<Long> contentIds = new ArrayList<>();
-							contentIds.add(cmsContent.getContentId());
-							try{
-								this.getPublishService().publishContent(contentIds,this.getOperator());
-							}catch (Exception e){
-								log.error("信息发布失败:"+e.getMessage());
-							}
-					}
+
 				}
 			}
 		}
