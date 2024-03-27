@@ -36,6 +36,7 @@
           {{ $t('CMS.ContentCore.Preview') }}
         </el-button>
       </template>
+
       <el-button plain type="default" size="mini" v-if="justUpdateBtnShow" @click="handleSave">仅修改</el-button>
       <el-button plain type="primary" size="mini" v-if="processHandleBtnShow" @click="processHandle">处理</el-button>
       <el-button plain type="primary" size="mini" v-if="trackBtnShow" @click="processTrack">流程跟踪</el-button>
@@ -64,12 +65,8 @@
             >
             </cms-exmodel-editor>
           </el-card>
-
-          <el-card
-            shadow="always"
-            v-if="this.form.linkFlag !== 'Y' && this.contentType === 'article'"
-            style="height: 100%"
-          >
+          <!--          this.form.linkFlag !== 'Y' &&-->
+          <el-card shadow="always" v-if="this.contentType === 'article'" style="height: 100%">
             <ueditor v-model="form.contentHtml"></ueditor>
           </el-card>
         </div>
@@ -282,11 +279,6 @@
           this.openEditorW = newVal.path == '/cms/content/editorW'
           this.contentType = newVal.contentType
           this.opType = !newVal.contentId || newVal.contentId == '0' ? 'ADD' : 'UPDATE'
-          if (newVal.copyType == 4) {
-            this.htmlContentShow = true
-          } else {
-            this.htmlContentShow = false
-          }
           this.approveStatus = newVal.approveStatus
           this.initData()
         },
@@ -450,9 +442,6 @@
             this.$set(this.form, 'createTime', this.parseTime(new Date().getTime()))
             this.$set(this.form, 'onlineDate', this.parseTime(new Date().getTime()))
             this.$set(this.form, 'displayTimeType', 0)
-          }
-          if (this.form.copyType == 4) {
-            this.editButtonShow = false
           }
           this.initDataStr = JSON.stringify(this.form)
         })
@@ -760,7 +749,7 @@
           return this.$message.warning('处理信息，请点击纠错按钮进行纠错')
         } else {
           this.handleSave()
-          this.$emit('handleShare')
+          this.$emit('handleShare', [{ contentId: this.contentId }])
         }
       },
     },

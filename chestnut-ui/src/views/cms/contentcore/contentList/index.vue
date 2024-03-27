@@ -461,7 +461,10 @@
         this.$refs.exportDialog.open()
       },
       // 呈送
-      handleShare() {
+      handleShare(arr) {
+        if (arr.constructor === Array) {
+          this.selectedRows = arr
+        }
         this.$refs.shareDialog.open()
       },
       // 接收
@@ -525,6 +528,7 @@
         this.loadContentList()
       },
       handleRowShare(row) {
+        // type 根据呈送还是获取 赋值
         let type = row.copyType == 0 ? 1 : 0
         submissionTrace({
           contentId: row.contentId,
