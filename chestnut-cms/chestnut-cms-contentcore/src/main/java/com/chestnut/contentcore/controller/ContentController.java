@@ -742,14 +742,11 @@ public class ContentController extends BaseRestController {
     @Log(title = "发布内容", businessType = BusinessType.OTHER)
     @PostMapping("/publish")
     public R<String> publish(@RequestBody @Validated PublishContentDTO publishContentDTO) throws TemplateException, IOException {
-        if (Objects.nonNull(publishContentDTO.getApproveId())) {
-            publishContentDTO.getContentIds().forEach(contentId -> {
-                CmsContent byId = contentService.getById(contentId);
-                if (!byId.getStatus().equals("20")) {
-                    throw new RuntimeException("内容只可在待发布状态下,进行发布");
-                }
-            });
-        }
+        //如果当前信息需要审核，则只有在通过的状态下才可发布
+        publishContentDTO.getContentIds().removeIf(contentId -> {
+            CmsContent content = contentService.getById(contentId);
+            return Objects.nonNull(content.getApproveStatus()) && !content.getApproveStatus().equals(ContentApproveStatus.PASS.getValue());
+        });
         this.publishService.publishContent(publishContentDTO.getContentIds(), StpAdminUtil.getLoginUser());
         return R.ok();
     }

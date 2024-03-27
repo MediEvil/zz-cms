@@ -541,6 +541,9 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
     @Override
     public void publishContent(List<Long> contentIds, LoginUser operator) {
         // 根据ID获取待发布的所有内容
+        if (contentIds.isEmpty()){
+            return;
+        }
         List<CmsContent> list = this.contentService.listByIds(contentIds);
         if (list.isEmpty()) {
             return;

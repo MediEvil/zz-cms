@@ -16,6 +16,3 @@ alter table cms_content add display_time datetime null comment '显示时间';
 alter table cms_content add information_disclosure_flag char null comment '是否是政府信息公开类型信息，Y-是、N-否';
 alter table cms_content add display_time_type tinyint null comment '显示时间类型，0-创建时间、1-审核时间、2-发布时间、3-自定义';
 alter table cms_site add identification_code varchar(255) null comment '站点标识码';
-
--- todo: delete below 缺少了以下字段，不知道在哪个版本加入的，等找到后挪到正确的位置
-alter table cms_content add `timed_tasks` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT '0' COMMENT '定时上线开关';

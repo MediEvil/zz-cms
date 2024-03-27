@@ -237,11 +237,3 @@ INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, componen
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4004, '已办事宜', 402, 4, 'done', 'cms/toDoList/done/list', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:finish:view', '#', 'admin', '2024-02-26 16:14:31', 'admin', '2024-02-26 19:05:15', '', 'M');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4005, '管理事宜', 402, 5, 'manage', 'cms/toDoList/manage/list', NULL, 'N', 'Y', 'C', 'Y', '0', 'approve:management:view', '#', 'admin', '2024-03-07 15:18:32', 'admin', '2024-03-07 16:20:49', '', 'M');
 INSERT INTO `sys_menu` (menu_id, menu_name, parent_id, order_num, path, component, query, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark, child_type) VALUES (4006, '退回事宜', 402, 6, 'sendBack', 'cms/toDoList/sendBack/list', NULL, 'N', 'Y', 'C', 'Y', '0',  'approve:return:view', '#', 'admin', '2024-02-26 19:00:46', 'admin',  '2024-02-26 19:07:43', '', 'M');
-
--- todo:所有文章的录入人都用createBy填充，以下为一个例子
-update cms_content set editor = create_by where editor is null;
-
--- todo:所有文章的显示时间都用createTime填充
-update cms_content
-set display_time = create_time
-where display_time is null;

@@ -20,7 +20,6 @@ import com.chestnut.contentcore.core.IInternalDataType;
 import com.chestnut.contentcore.core.impl.CatalogType_Common;
 import com.chestnut.contentcore.core.impl.InternalDataType_Content;
 import com.chestnut.contentcore.domain.CmsCatalog;
-import com.chestnut.contentcore.domain.CmsCatalogApprove;
 import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsContentApprove;
 import com.chestnut.contentcore.domain.CmsContentApproveHistory;
@@ -213,30 +212,45 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
     public void recoverContents(List<Long> backupIds, LoginUser operator) {
         //还原本体
         List<CmsContent> backupContents = this.contentMapper.selectByIdsWithLogicDel(backupIds);
-        recover(backupContents);
+        recover(backupContents,operator);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void recoverAllContents(Long catalogId, Long siteId, LoginUser operator) {
         List<CmsContent> backupContents = this.baseMapper.selectWithLogicDel(siteId, catalogId);
-        recover(backupContents);
+        recover(backupContents,operator);
     }
 
-    private void recover(List<CmsContent> backupContents) {
+    private void recover(List<CmsContent> backupContents,LoginUser user) {
         List<CmsContent> contents = backupContents.stream().filter(cmsContent -> !cmsContent.getCopyType().equals(ContentCopyType.Quote)).toList();
+        List<Long> contentIdList = new ArrayList<>();
         if (!contents.isEmpty()) {
             for (CmsContent backupContent : contents) {
                 IContentType contentType = ContentCoreUtils.getContentType(backupContent.getContentType());
                 contentType.recover(backupContent.getContentId());
 
                 this.contentMapper.recoverById(backupContent.getContentId());
+                //若当前信息不需要审核，则直接发布
+                if(Objects.isNull(backupContent.getApproveStatus())){
+                    contentIdList.add(backupContent.getContentId());
+                }
                 //如果被呈送，也还原呈送的信息
                 List<CmsContent> list = this.baseMapper.getQuoteContent(backupContent.getContentId());
                 if (!list.isEmpty()) {
                     list.forEach(cmsContent -> {
-                        this.baseMapper.recoverById(cmsContent.getContentId());
+                        this.contentMapper.recoverById(cmsContent.getContentId());
+                        if(Objects.isNull(cmsContent.getApproveStatus())){
+                            contentIdList.add(cmsContent.getContentId());
+                        }
                     });
+                }
+            }
+            if (!contentIdList.isEmpty()){
+                try {
+                    publishService.publishContent(contentIdList, user);
+                } catch (Exception e) {
+                    log.error("信息发布失败", e);
                 }
             }
         }

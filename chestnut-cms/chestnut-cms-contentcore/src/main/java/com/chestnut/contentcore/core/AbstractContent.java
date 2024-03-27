@@ -197,7 +197,9 @@ public abstract class AbstractContent<T> implements IContent<T> {
 	public void delete() {
 		this.checkLock();
 		//将审核状态
-		this.getContentEntity().setApproveStatus(ContentApproveStatus.NOTAPPROVE.getValue());
+		if (Objects.nonNull(this.getContentEntity().getApproveStatus())){
+			this.getContentEntity().setApproveStatus(ContentApproveStatus.NOTAPPROVE.getValue());
+		}
 		this.getContentService().updateById(this.getContentEntity());
 		this.getContentService().removeById(this.getContentEntity());
 		// 直接删除站内链接内容
