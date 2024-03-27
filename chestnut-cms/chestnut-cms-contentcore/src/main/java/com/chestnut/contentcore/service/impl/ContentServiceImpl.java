@@ -151,17 +151,10 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             //过滤出引用的内容
             List<CmsContent> listQuote = list.stream().filter(c -> c.getCopyType().equals(ContentCopyType.Quote)).toList();
             this.deleteContentsByIds(listLinkd);
+            //删除链接的审批流程
+            listLinkd.forEach(this::delContentApproveRecord);
             //删除该文章相关审核信息
-            LambdaQueryWrapper<CmsContentApprove> cc = new LambdaQueryWrapper<>();
-            cc.eq(CmsContentApprove::getContentId, contentId);
-            List<CmsContentApprove> approveList = contentApproveService.list(cc);
-            contentApproveService.remove(cc);
-            approveList.forEach(contentApprove -> {
-                LambdaQueryWrapper<CmsContentApproveHistory> ch = new LambdaQueryWrapper<>();
-                ch.eq(CmsContentApproveHistory::getContentApproveId, contentApprove.getId());
-                contentApproveHistoryService.remove(ch);
-            });
-
+            this.delContentApproveRecord(contentId);
             //判断要删除的信息是否是实体或被呈送的信息
             //被呈送的信息无论进行什么删除操作，都是直接物理删除
             if (!xContent.getCopyType().equals(ContentCopyType.Quote)) {
@@ -170,6 +163,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
                     //逻辑删除
                     content.setOperator(dto.getOperator());
                     content.delete();
+                    //删除引用的审批流程
                     //查看有没有被引用或者链接
                     if (!listQuote.isEmpty()) {
                         //过滤出引用的内容
@@ -178,6 +172,8 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
                             IContent<?> iContent = contentType.loadContent(cmsContent);
                             iContent.setOperator(dto.getOperator());
                             iContent.delete();
+                            //删除字体的审批流程
+                            this.delContentApproveRecord(cmsContent.getContentId());
                         }
                     }
                 }
@@ -190,6 +186,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
                             //统一删除引用
                             contentType.deleteBackups(cmsContent.getContentId());
                             this.contentMapper.deleteByIdIgnoreLogicDel(cmsContent.getContentId());
+                            this.delContentApproveRecord(cmsContent.getContentId());
                         }
                     }
                 }
@@ -200,6 +197,18 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
             applicationContext.publishEvent(new AfterContentDeleteEvent(this, content));
         }
+    }
+
+    public void delContentApproveRecord(Long contentId){
+        LambdaQueryWrapper<CmsContentApprove> cc = new LambdaQueryWrapper<>();
+        cc.eq(CmsContentApprove::getContentId, contentId);
+        List<CmsContentApprove> approveList = contentApproveService.list(cc);
+        contentApproveService.remove(cc);
+        approveList.forEach(contentApprove -> {
+            LambdaQueryWrapper<CmsContentApproveHistory> ch = new LambdaQueryWrapper<>();
+            ch.eq(CmsContentApproveHistory::getContentApproveId, contentApprove.getId());
+            contentApproveHistoryService.remove(ch);
+        });
     }
 
     @Transactional(rollbackFor = Exception.class)
