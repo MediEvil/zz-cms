@@ -142,7 +142,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 				}
 			}
 		}else{
-			if (content.getTimedTasks().equals(ContentTimedTasks.CLOSE)) {
+
 				List<Long> contentIds = new ArrayList<>();
 				contentIds.add(content.getContentId());
 				try{
@@ -151,7 +151,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 					log.error("信息发布失败:"+e);
 					e.printStackTrace();
 				}
-			}
+
 		}
 	}
 

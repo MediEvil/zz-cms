@@ -15,6 +15,7 @@ import com.chestnut.contentcore.enums.CatalogIndexCode;
 import com.chestnut.contentcore.enums.CatalogSyncExamineType;
 import com.chestnut.contentcore.enums.ContentApproveStatus;
 import com.chestnut.contentcore.enums.ContentCopyType;
+import com.chestnut.contentcore.enums.ContentTimedTasks;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.properties.PublishedContentEditProperty;
@@ -297,7 +298,10 @@ public abstract class AbstractContent<T> implements IContent<T> {
 			}
 		}else {
 			//没有审核流程的就直接发布将文章状态为已发布
-			newContent.setStatus(ContentStatus.PUBLISHED);
+			if(!(ContentStatus.DRAFT.equals(content.getStatus())&& ContentTimedTasks.OPEN.equals(content.getTimedTasks()))){
+				//如果是已发布且拥有定时发布就不更改状态
+				newContent.setStatus(ContentStatus.PUBLISHED);
+			}
 			newContent.setApproveStatus(null);
 
 		}

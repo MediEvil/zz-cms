@@ -40,6 +40,7 @@ import com.chestnut.contentcore.enums.CatalogSyncType;
 import com.chestnut.contentcore.enums.ContentApproveStatus;
 import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.enums.ContentDeleteOpe;
+import com.chestnut.contentcore.enums.ContentTimedTasks;
 import com.chestnut.contentcore.enums.Status;
 import com.chestnut.contentcore.enums.SynchronousModeType;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
@@ -572,7 +573,7 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
                     }
                     CmsContent newcontent = content.pullTo(catalog, copyContentCatalogDTO.getCopyType());
                     //查询已经拉取的内容是否是已发布如果是就走发布流程
-                    if (newcontent.getStatus().equals(ContentStatus.PUBLISHED)) {
+                    if (newcontent.getStatus().equals(ContentStatus.PUBLISHED) || (ContentStatus.DRAFT.equals(newcontent.getStatus())&& ContentTimedTasks.OPEN.equals(newcontent.getTimedTasks()))) {
                         longs.add(newcontent.getContentId());
                     }
                     if (newcontent.getApproveStatus() != null && newcontent.getApproveStatus() == ContentApproveStatus.WAITAPPROVED.getValue()) {
