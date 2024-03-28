@@ -13,6 +13,7 @@ import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 import com.chestnut.contentcore.perms.ContentCorePriv;
+import com.chestnut.contentcore.service.ICatalogService;
 import com.chestnut.contentcore.service.IContentService;
 import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.CmsPrivUtils;
@@ -48,6 +49,8 @@ public class RecycleContentController extends BaseRestController {
 
 	private final IContentService contentService;
 
+	private final ICatalogService catalogService;
+
 	@GetMapping
 	public R<?> getRecycleContentList(@RequestParam(name = "catalogId") Long catalogId,
 									  @RequestParam(name = "title", required = false) String title,
@@ -59,7 +62,12 @@ public class RecycleContentController extends BaseRestController {
 
 		Page<CmsContent> page = this.contentMapper.selectPageWithLogicDel(new Page<>(pr.getPageNumber(), pr.getPageSize(), true),
 				site.getSiteId(), catalogId, title, beginTime, endTime);
-		return this.bindDataTable(page);
+		List<CmsContent> records = page.getRecords();
+		records.forEach(cmsContent -> {
+			CmsCatalog catalog = catalogService.getById(cmsContent.getCatalogId());
+			cmsContent.setCatalogName(catalog.getName());
+		});
+		return this.bindDataTable(records, page.getTotal());
 	}
 
 	@Log(title = "恢复回收站内容", businessType = BusinessType.INSERT)
@@ -90,7 +98,6 @@ public class RecycleContentController extends BaseRestController {
 		CmsSite site = this.siteService.getCurrentSite(ServletUtils.getRequest());
 		this.contentService.deleteAllRecycleContents(catalogId, site.getSiteId());
 		return R.ok();
-
 	}
 
 }

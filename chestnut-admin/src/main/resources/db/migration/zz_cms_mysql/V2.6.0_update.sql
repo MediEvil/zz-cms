@@ -35,12 +35,6 @@ CREATE TABLE `cms_approve_node` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='流程具体步骤表';
 
--- todo:需要添加dict sql 包括但不限于修改id，是否系统固定，回显样式等
--- 513796762189893,0,开始节点,0,ApproveNodeType,,default,N,admin,2024-02-10 22:24:25,"",,
--- 513796806352965,1,审核节点,1,ApproveNodeType,,default,N,admin,2024-02-10 22:24:35,"",,
--- 513796890763333,2,结束节点,2,ApproveNodeType,,default,N,admin,2024-02-10 22:24:56,"",,
--- 513791994732613,工作流节点类型,ApproveNodeType,admin,2024-02-10 22:05:01,"",,
-
 
 -- ry_cms.cms_approve_node_detail definition
 

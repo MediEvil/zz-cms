@@ -427,6 +427,8 @@ public class CmsContent extends BaseEntityWithLogicDelete {
     private String[] publishPipe;
 
 
+    @TableField(exist = false)
+    private String catalogName;
 
     /**
      * 发布通道属性
