@@ -231,6 +231,7 @@ public class ContentController extends BaseRestController {
         String result = magsJoiner.toString();
         return R.ok(result);
     }
+
     /**
      * 返回呈送来源
      *
@@ -607,6 +608,7 @@ public class ContentController extends BaseRestController {
         boolean includeChild = IncludeChildContentPreference.getValue(StpAdminUtil.getLoginUser());
         LambdaQueryChainWrapper<CmsContent> q = this.contentService.lambdaQuery()
                 .eq(CmsContent::getSiteId, site.getSiteId())
+                .notIn(CmsContent::getStatus, ContentStatus.OFFLINE)
                 .eq(StringUtils.isNotEmpty(contentType), CmsContent::getContentType, contentType)
                 .like(StringUtils.isNotEmpty(title), CmsContent::getTitle, title)
                 .eq(StringUtils.isNotEmpty(status), CmsContent::getStatus, status);
@@ -1005,6 +1007,7 @@ public class ContentController extends BaseRestController {
         // 返回操作成功信息
         return R.ok();
     }
+
     /**
      * 下线
      */
