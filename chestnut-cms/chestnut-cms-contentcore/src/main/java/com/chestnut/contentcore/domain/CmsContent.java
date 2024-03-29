@@ -430,6 +430,9 @@ public class CmsContent extends BaseEntityWithLogicDelete {
     @TableField(exist = false)
     private String catalogName;
 
+    @TableField(exist = false)
+    private Boolean isUpdateQuote;
+
     /**
      * 发布通道属性
      */

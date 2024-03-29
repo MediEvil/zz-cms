@@ -8,7 +8,7 @@ public enum SaveOpe {
 
     PASSAPPROVE(2), //保存并审批通过
 
-    SUBMIT(3); //todo 保存并呈送
+    PASSOFFINE(3); //通过并撤稿(子体用)
 
     private int value;
 

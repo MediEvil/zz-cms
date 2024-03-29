@@ -17,12 +17,15 @@ import com.chestnut.contentcore.domain.CmsContent;
 import com.chestnut.contentcore.domain.CmsContentApprove;
 import com.chestnut.contentcore.domain.CmsContentApproveHistory;
 import com.chestnut.contentcore.domain.dto.ContentDTO;
+import com.chestnut.contentcore.domain.dto.ContentDeleteDTO;
 import com.chestnut.contentcore.enums.ApproveProcessStatus;
 import com.chestnut.contentcore.enums.ContentApproveStatus;
 import com.chestnut.contentcore.enums.ContentCopyType;
+import com.chestnut.contentcore.enums.ContentDeleteApproveFlag;
+import com.chestnut.contentcore.enums.ContentDeleteOpe;
 import com.chestnut.contentcore.enums.ContentDisplayTimeType;
-import com.chestnut.contentcore.enums.ContentTimedTasks;
 import com.chestnut.contentcore.enums.SaveOpe;
+import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.service.IApproveService;
 import com.chestnut.contentcore.service.IContentApproveHistoryService;
 import com.chestnut.contentcore.service.IContentApproveService;
@@ -98,6 +101,46 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
                 content.setSaveOpe(SaveOpe.ADDAPPROVE.getValue());
             }
         }
+		if (!content.getIsUpdateQuote()){
+			if (Objects.nonNull(content.getCopyType()) && content.getCopyType().equals(ContentCopyType.Quote)){
+				CmsContent father = this.contentService.getById(content.getCopyId());
+				CmsCatalog fatherCatalog = this.getCatalogService().getById(father.getCatalogId());
+				if (fatherCatalog.getApproveFlag().equals(YesOrNo.NO) && father.getStatus().equals(ContentStatus.PUBLISHED)){
+					if (catalog.getApproveFlag().equals(YesOrNo.YES) && (content.getApproveStatus().equals(ContentApproveStatus.PASS.getValue()) && content.getStatus().equals(ContentStatus.OFFLINE)) ){
+						content.setSaveOpe(SaveOpe.PASSAPPROVE.getValue());
+					}
+				} else if (fatherCatalog.getApproveFlag().equals(YesOrNo.YES) && (father.getApproveStatus().equals(ContentApproveStatus.WAITAPPROVED.getValue()) && father.getStatus().equals(ContentStatus.OFFLINE))) {
+					if (catalog.getApproveFlag().equals(YesOrNo.YES) && (content.getApproveStatus().equals(ContentApproveStatus.PASS.getValue()) && content.getStatus().equals(ContentStatus.OFFLINE))){
+						content.setSaveOpe(SaveOpe.PASSOFFINE.getValue());
+					}
+				} else if (fatherCatalog.getApproveFlag().equals(YesOrNo.YES) && (father.getApproveStatus().equals(ContentApproveStatus.NOTAPPROVE.getValue()) && father.getStatus().equals(ContentStatus.EDITING))) {
+					if (catalog.getApproveFlag().equals(YesOrNo.YES) && (content.getApproveStatus().equals(ContentApproveStatus.PASS.getValue()) && content.getStatus().equals(ContentStatus.OFFLINE))){
+						content.setSaveOpe(SaveOpe.PASSAPPROVE.getValue());
+					}
+				}
+			}
+		}else {
+			if (content.getCopyType().equals(ContentCopyType.Quote)){
+				CmsContent father = this.contentService.getById(content.getCopyId());
+				CmsCatalog fatherCatalog = this.getCatalogService().getById(father.getCatalogId());
+				if (fatherCatalog.getApproveFlag().equals(YesOrNo.YES) && (father.getApproveStatus().equals(ContentApproveStatus.WAITAPPROVED.getValue()) && father.getStatus().equals(ContentStatus.OFFLINE))){
+					if (catalog.getApproveFlag().equals(YesOrNo.YES) && (content.getApproveStatus().equals(ContentApproveStatus.NOTAPPROVE.getValue()) && content.getStatus().equals(ContentStatus.EDITING))){
+						//修改父级
+						this.delContentApproveRecord(father,this.getOperator());
+						//修改子级
+						content.setSaveOpe(SaveOpe.SAVE.getValue());
+					}
+					else if (catalog.getApproveFlag().equals(YesOrNo.YES) && (content.getApproveStatus().equals(ContentApproveStatus.PASS.getValue()) && content.getStatus().equals(ContentStatus.OFFLINE))) {
+						//修改父级
+						this.delContentApproveRecord(father,this.getOperator());
+						//修改子级
+						content.setStatus(ContentStatus.EDITING);
+						content.setSaveOpe(SaveOpe.ADDAPPROVE.getValue());
+						this.contentService.updateById(content);
+					}
+				}
+			}
+		}
 		//判断文章所属栏目审批状态
 		if (catalog.getApproveFlag().equals(YesOrNo.YES) && Objects.nonNull(catalog.getApproveId())) {
 			if (content.getSaveOpe().equals(SaveOpe.ADDAPPROVE.getValue())){
@@ -110,28 +153,7 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 			} else if (content.getSaveOpe().equals(SaveOpe.PASSAPPROVE.getValue())) {
 				//保存并审核通过
 				//如果当前有正在审批的流程，则删除当前流程，直接修改信息状态
-				LambdaQueryWrapper<CmsContentApprove> cs = new LambdaQueryWrapper<>();
-				cs.eq(CmsContentApprove::getContentId, content.getContentId());
-				cs.orderByDesc(CmsContentApprove::getCreateTime).last("limit 1");
-				CmsContentApprove contentApprove = this.getContentApproveService().getOne(cs);
-                if (Objects.nonNull(contentApprove) && contentApprove.getProcessStatus().equals(ApproveProcessStatus.PROCESSING.getValue())) {
-					//删除流程跟踪节点信息
-					LambdaQueryWrapper<CmsContentApproveHistory> ccs = new LambdaQueryWrapper<>();
-					ccs.eq(CmsContentApproveHistory::getContentApproveId, contentApprove.getId());
-					this.getContentApproveHistoryService().remove(ccs);
-					//删除该正在审批的流程信息
-					this.getContentApproveService().removeById(contentApprove);
-				}
-				//修改content表中信息
-				content.setApproveStatus(ContentApproveStatus.PASS.getValue());
-				content.setApproveBy(user.getUsername());
-				content.setApproveTime(LocalDateTime.now());
-				content.updateBy(user.getUsername());
-				//判断内容显示时间类型，更新内容显示时间
-				if (content.getDisplayTimeType().equals(ContentDisplayTimeType.APPROVETIME.getValue())) {
-					content.setDisplayTime(LocalDateTime.now());
-				}
-				this.contentService.updateById(content);
+				this.delContentApproveRecord(content,this.getOperator());
 				//发布文章
 				List<Long> contentIdList = new ArrayList<>();
                 contentIdList.add(content.getContentId());
@@ -153,6 +175,31 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 				}
 
 		}
+	}
+
+	public void delContentApproveRecord(CmsContent content,LoginUser user){
+		LambdaQueryWrapper<CmsContentApprove> cs = new LambdaQueryWrapper<>();
+		cs.eq(CmsContentApprove::getContentId, content.getContentId());
+		cs.orderByDesc(CmsContentApprove::getCreateTime).last("limit 1");
+		CmsContentApprove contentApprove = this.getContentApproveService().getOne(cs);
+		if (Objects.nonNull(contentApprove) && contentApprove.getProcessStatus().equals(ApproveProcessStatus.PROCESSING.getValue())) {
+			//删除流程跟踪节点信息
+			LambdaQueryWrapper<CmsContentApproveHistory> ccs = new LambdaQueryWrapper<>();
+			ccs.eq(CmsContentApproveHistory::getContentApproveId, contentApprove.getId());
+			this.getContentApproveHistoryService().remove(ccs);
+			//删除该正在审批的流程信息
+			this.getContentApproveService().removeById(contentApprove);
+		}
+		//修改content表中信息
+		content.setApproveStatus(ContentApproveStatus.PASS.getValue());
+		content.setApproveBy(user.getUsername());
+		content.setApproveTime(LocalDateTime.now());
+		content.updateBy(user.getUsername());
+		//判断内容显示时间类型，更新内容显示时间
+		if (content.getDisplayTimeType().equals(ContentDisplayTimeType.APPROVETIME.getValue())) {
+			content.setDisplayTime(LocalDateTime.now());
+		}
+		this.contentService.updateById(content);
 	}
 
 	@Override
@@ -192,13 +239,33 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 					.eq(CmsContent::getCopyId, this.getContentEntity().getContentId())
 					.list();
 			if (!cmsContents.isEmpty()) {
+				List<Long> idList = new ArrayList<>();
 				//同步信息
 				for (CmsContent cmsContent : cmsContents) {
+					if (cmsContent.getCopyType().equals(ContentCopyType.Quote)){
 						//是被引用的就同步所有信息
 						IContent<?> iContent = readContent(articleDetail,this.getContentEntity(), cmsContent);
 						iContent.setOperator(this.getOperator());
 						this.contentService.saveContent(iContent);
 
+					}else {
+						//删除链接呈送信息
+						if (this.getCatalogService().getById(this.getContentEntity().getCatalogId()).getApproveFlag().equals(YesOrNo.YES) && this.getCatalogService().getById(cmsContent.getCatalogId()).getApproveFlag().equals(YesOrNo.YES)){
+							idList.add(cmsContent.getContentId());
+						}else {
+							IContent<?> iContent = readContent(articleDetail,this.getContentEntity(), cmsContent);
+							iContent.setOperator(this.getOperator());
+							this.contentService.saveContent(iContent);
+						}
+					}
+				}
+				if (!idList.isEmpty()){
+					ContentDeleteDTO dto = new ContentDeleteDTO();
+					dto.setContentIds(idList);
+					dto.setOpe(ContentDeleteOpe.PHYSICAL.getValue());
+					dto.setApproveInfoFlag(ContentDeleteApproveFlag.DELETE.getValue());
+					dto.setOperator(this.getOperator());
+					this.contentService.deleteContents(dto);
 				}
 			}
 		}
@@ -223,6 +290,8 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 		if (cmsContent.getApproveStatus() != null) {
 			content.setApproveStatus(cmsContent.getApproveStatus());
 		}
+		content.setIsUpdateQuote(contentEntity.getIsUpdateQuote());
+		content.setSaveOpe(SaveOpe.SAVE.getValue());
 		content.setSortFlag(cmsContent.getSortFlag());
 		content.setCopyId(cmsContent.getCopyId());
 		content.setCopyType(cmsContent.getCopyType());

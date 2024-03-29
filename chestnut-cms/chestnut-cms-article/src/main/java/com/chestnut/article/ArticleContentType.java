@@ -105,21 +105,26 @@ public class ArticleContentType implements IContentType {
         CmsContent contentEntity;
         if (dto.getOpType() == ContentOpType.UPDATE) {
             contentEntity = this.contentMapper.selectById(dto.getContentId());
+
             Assert.notNull(contentEntity,
                     () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", dto.getContentId()));
                 if (ContentCopyType.IsQuote(Integer.valueOf(contentEntity.getCopyType()))) {
                     //如果是引用的信息
                     contentEntity = this.contentMapper.selectById(contentEntity.getCopyId());
+                    contentEntity.setIsUpdateQuote(true);
                     Assert.notNull(contentEntity,
                             () -> CommonErrorCode.DATA_NOT_FOUND_BY_ID.exception("contentId", dto.getContentId()));
                     dto.setStatus(contentEntity.getStatus());
                     dto.setContentId(contentEntity.getContentId());
                     dto.setCatalogId(contentEntity.getCatalogId());
 
+                }else {
+                    contentEntity.setIsUpdateQuote(false);
                 }
 
         } else {
             contentEntity = new CmsContent();
+            contentEntity.setIsUpdateQuote(false);
 
         }
         BeanUtils.copyProperties(dto, contentEntity);
