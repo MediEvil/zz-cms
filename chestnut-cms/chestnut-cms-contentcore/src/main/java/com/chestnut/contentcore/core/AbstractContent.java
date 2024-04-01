@@ -186,8 +186,18 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		if (ContentStatus.isDraft(content.getStatus())) {
 			content.setStatus(ContentStatus.EDITING);
 		}
-		if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
-			this.offline();
+		if (content.getIsUpdateQuote()){
+			if (ContentStatus.isToPublishOrPublished(content.getStatus()) && content.getCopyType() == 0) {
+				content.setStatus(ContentStatus.EDITING);
+			}else {
+				if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
+					this.offline();
+				}
+			}
+		}else{
+			if (ContentStatus.isToPublishOrPublished(content.getStatus())) {
+				this.offline();
+			}
 		}
 
 		content.updateBy(this.getOperator().getUsername());

@@ -1697,6 +1697,11 @@ INSERT INTO sys_dict_data
  is_default, create_by, create_time, update_by, update_time, remark)
 VALUES (393, 0, '未申请', '3', 'CMSContentApproveStatus', NULL, 'warning', 'N',
         'admin', '2024-03-01 15:07:19', '', NULL, NULL);
+
+INSERT INTO sys_dict_data (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, create_by, create_time, update_by, update_time, remark) VALUES(394, 1, '未发布', '0', 'CMSContentPublishStatusBlack', NULL, 'default', 'N', 'admin', '2024-04-01 09:33:04', '', NULL, NULL);
+INSERT INTO sys_dict_data (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, create_by, create_time, update_by, update_time, remark) VALUES(395, 2, '已发布', '30', 'CMSContentPublishStatusBlack', NULL, 'default', 'N', 'admin', '2024-04-01 09:34:19', '', NULL, NULL);
+INSERT INTO sys_dict_data (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, create_by, create_time, update_by, update_time, remark) VALUES(396, 3, '已撤稿', '40', 'CMSContentPublishStatusBlack', NULL, 'default', 'N', 'admin', '2024-04-01 09:34:32', '', NULL, NULL);
+INSERT INTO sys_dict_data (dict_code, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, create_by, create_time, update_by, update_time, remark) VALUES(397, 4, '已修改', '60', 'CMSContentPublishStatusBlack', NULL, 'default', 'N', 'admin', '2024-04-01 09:34:48', '', NULL, NULL);
 -- ----------------------------
 -- Table structure for sys_dict_type
 -- ----------------------------
@@ -1857,6 +1862,7 @@ INSERT INTO sys_dict_type
  remark)
 VALUES (181, '节点操作', 'approveOperate', 'admin', '2024-02-28 17:57:01', '',
         NULL, NULL);
+INSERT INTO sys_dict_type (dict_id, dict_name, dict_type, create_by, create_time, update_by, update_time, remark) VALUES(182, '内容发布状态（黑色文字）', 'CMSContentPublishStatusBlack', 'admin', '2024-04-01 09:32:39', '', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for sys_i18n_dict

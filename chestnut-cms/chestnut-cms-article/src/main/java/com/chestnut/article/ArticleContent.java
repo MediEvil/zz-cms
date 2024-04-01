@@ -119,11 +119,19 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 					}
 				}
 			}
+			else if (Objects.nonNull(content.getCopyType()) && content.getCopyType().equals(ContentCopyType.Linkd)){
+				CmsContent father = this.contentService.getById(content.getCopyId());
+				if (ContentStatus.isPublished(father.getStatus())){
+					if (catalog.getApproveFlag().equals(YesOrNo.YES) && (content.getApproveStatus().equals(ContentApproveStatus.PASS.getValue()) && content.getStatus().equals(ContentStatus.OFFLINE))){
+						content.setSaveOpe(SaveOpe.PASSAPPROVE.getValue());
+					}
+				}
+			}
 		}else {
 			if (content.getCopyType().equals(ContentCopyType.Quote)){
 				CmsContent father = this.contentService.getById(content.getCopyId());
 				CmsCatalog fatherCatalog = this.getCatalogService().getById(father.getCatalogId());
-				if (fatherCatalog.getApproveFlag().equals(YesOrNo.YES) && (father.getApproveStatus().equals(ContentApproveStatus.WAITAPPROVED.getValue()) && father.getStatus().equals(ContentStatus.OFFLINE))){
+				if (fatherCatalog.getApproveFlag().equals(YesOrNo.YES) && (father.getApproveStatus().equals(ContentApproveStatus.WAITAPPROVED.getValue()) && father.getStatus().equals(ContentStatus.EDITING))){
 					if (catalog.getApproveFlag().equals(YesOrNo.YES) && (content.getApproveStatus().equals(ContentApproveStatus.NOTAPPROVE.getValue()) && content.getStatus().equals(ContentStatus.EDITING))){
 						//修改父级
 						this.delContentApproveRecord(father,this.getOperator());
@@ -134,11 +142,18 @@ public class ArticleContent extends AbstractContent<CmsArticleDetail> {
 						//修改父级
 						this.delContentApproveRecord(father,this.getOperator());
 						//修改子级
-						content.setStatus(ContentStatus.EDITING);
+						content.setSaveOpe(SaveOpe.ADDAPPROVE.getValue());
+						this.contentService.updateById(content);
+					}
+					else if (catalog.getApproveFlag().equals(YesOrNo.YES) && (content.getApproveStatus().equals(ContentApproveStatus.WAITAPPROVED.getValue()) && content.getStatus().equals(ContentStatus.EDITING))) {
+						//修改子级
 						content.setSaveOpe(SaveOpe.ADDAPPROVE.getValue());
 						this.contentService.updateById(content);
 					}
 				}
+			}
+			else if (catalog.getApproveFlag().equals(YesOrNo.YES) && (content.getApproveStatus().equals(ContentApproveStatus.PASS.getValue()) && content.getStatus().equals(ContentStatus.EDITING))) {
+				content.setSaveOpe(SaveOpe.SAVE.getValue());
 			}
 		}
 		//判断文章所属栏目审批状态
