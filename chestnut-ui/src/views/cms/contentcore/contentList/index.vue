@@ -559,6 +559,8 @@
             contentIds: this.selectedRows.map(row => row.contentId),
             contentTitles: this.selectedRows.map(row => row.title),
             visible: res.data === 'Y' ? true : false,
+            // 站点删除只保留回收站
+            catalogId: this.catalogId,
           }
           this.$refs.contentDeleteDialog.show(parmas)
         })

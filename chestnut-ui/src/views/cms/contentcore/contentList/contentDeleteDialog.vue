@@ -3,12 +3,12 @@
     <div class="box-style">
       <el-form ref="form" :model="form" label-width="20px">
         <el-form-item>
-          <span class="prompt-info-title" v-if="showInfo">
+          <span class="prompt-info-title" v-if="showInfo && catalogId > 0">
             您正在进行删除信息操作，其中已申请的信息将不会被删除，如果需要删除，请选择“强制删除已申请的信息”
           </span>
           <p class="prompt-info">您确认删除“{{ contentTitles }}”吗？</p>
         </el-form-item>
-        <el-form-item prop="approveInfoFlag" v-if="showInfo">
+        <el-form-item prop="approveInfoFlag" v-if="showInfo && catalogId > 0">
           <el-switch
             v-model="form.approveInfoFlag"
             active-color="#13ce66"
@@ -52,6 +52,7 @@
         },
         showInfo: false,
         contentTitles: '',
+        catalogId: '',
       }
     },
     methods: {
@@ -67,6 +68,7 @@
         this.form.contentIds = parmas.contentIds
         this.contentTitles = parmas.contentTitles.join(',')
         this.showInfo = parmas.visible
+        this.catalogId = parmas.catalogId
       },
       close() {
         this.open = false

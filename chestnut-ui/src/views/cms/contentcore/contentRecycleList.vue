@@ -78,10 +78,10 @@
       :max-height="tableMaxHeight"
       @selection-change="handleSelectionChange"
     >
-      <el-table-column type="selection" width="50" align="center" />
+      <el-table-column type="selection" width="50" align="center" :selectable="checkSelectable" />
       <el-table-column label="信息标题" :show-overflow-tooltip="true" prop="title" />
-      <el-table-column label="创建时间" width="210" align="center" prop="contentType" />
-      <el-table-column label="所属栏目" width="310" align="center"></el-table-column>
+      <el-table-column label="创建时间" width="210" align="center" prop="createTime" />
+      <el-table-column label="所属栏目" width="310" align="center" prop="catalogName" />
     </el-table>
     <pagination
       v-show="total > 0"
@@ -137,6 +137,9 @@
       this.loadRecyclecontentRecycleList()
     },
     methods: {
+      checkSelectable(row, index) {
+        return row.copyType != 3
+      },
       loadRecyclecontentRecycleList() {
         this.loading = true
         this.queryParams.catalogId = this.catalogId

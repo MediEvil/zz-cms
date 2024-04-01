@@ -19,82 +19,81 @@
         :tree-loading="treeLoading"
         @node-click="handleNodeClick"
       />
-      <el-scrollbar style="height: 400px; width: 70%; margin-left: 20px">
-        <div>
-          <content-list-search
-            :query-params="queryParams"
-            :show-search="showSearch"
-            @back="showSearch = !showSearch"
-            @search="handleQuery"
-            :search-ranges="dict.label.CMSContentSearchRange"
-          />
+      <div style="height: 100%; width: 70%; margin-left: 20px">
+        <content-list-search
+          :query-params="queryParams"
+          :show-search="showSearch"
+          @back="showSearch = !showSearch"
+          @search="handleQuery"
+          :search-ranges="dict.label.CMSContentSearchRange"
+        />
 
-          <el-button
-            :disabled="!multiple"
-            class="mb12"
-            icon="el-icon-check"
+        <el-button
+          :disabled="!multiple"
+          class="mb12"
+          icon="el-icon-check"
+          size="mini"
+          type="primary"
+          @click="handleSubmit"
+          >选择
+        </el-button>
+        <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery" v-show="!showSearch"
+          >检索
+        </el-button>
+
+        <div v-show="!showSearch" class="mb12">
+          <el-input
+            v-model="queryParams.title"
+            class="mr10"
+            clearable
+            placeholder="请输入关键字"
             size="mini"
-            type="primary"
-            @click="handleSubmit"
-            >选择
-          </el-button>
-          <el-button icon="el-icon-search" size="mini" type="primary" @click="handleQuery">检索 </el-button>
-
-          <div v-show="!showSearch" class="mb12">
-            <el-input
-              v-model="queryParams.title"
-              class="mr10"
-              clearable
-              placeholder="请输入关键字"
-              size="mini"
-              style="width: 200px"
-              @keyup.enter.native="handleQuery"
-            />
-            <el-button size="mini" @click="showSearch = !showSearch">高级检索 </el-button>
-          </div>
-
-          <el-table
-            ref="shareContentList"
-            v-loading="loading"
-            :data="contentList"
-            :height="tableHeight"
-            :max-height="tableMaxHeight"
-            size="small"
-            @selection-change="handleSelectionChange"
-          >
-            <el-table-column align="center" type="selection" width="50" />
-            <el-table-column align="center" width="40">
-              <template slot-scope="scope">
-                <div v-if="scope.row.copyType === 3" class="cite">引</div>
-                <div v-else-if="scope.row.copyType === 4" class="link">链</div>
-                <i v-else class="el-icon-document article"></i>
-              </template>
-            </el-table-column>
-            <el-table-column label="信息标题" prop="title" show-overflow-tooltip />
-            <el-table-column align="center" label="显示时间" prop="displayTime" width="160">
-              <template slot-scope="scope">
-                <span>{{ parseTime(scope.row.publishDate) }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column align="center" label="发布" prop="status" width="80">
-              <template slot-scope="scope">
-                <div v-for="item in dict.type.CMSContentPublishStatus" :key="item.label">
-                  <el-tag v-if="scope.row.status == item.value" :type="item.type">
-                    {{ item.label }}
-                  </el-tag>
-                </div>
-              </template>
-            </el-table-column>
-          </el-table>
-          <pagination
-            v-show="total > 0"
-            :limit.sync="queryParams.pageSize"
-            :page.sync="queryParams.pageNum"
-            :total="total"
-            @pagination="loadContentList"
+            style="width: 200px"
+            @keyup.enter.native="handleQuery"
           />
+          <el-button size="mini" @click="showSearch = !showSearch">高级检索 </el-button>
         </div>
-      </el-scrollbar>
+
+        <el-table
+          ref="shareContentList"
+          v-loading="loading"
+          :data="contentList"
+          :height="tableHeight"
+          :max-height="tableMaxHeight"
+          size="small"
+          @selection-change="handleSelectionChange"
+        >
+          <el-table-column align="center" type="selection" width="50" />
+          <el-table-column align="center" width="40">
+            <template slot-scope="scope">
+              <show-icon-by-copy-type :copyType="scope.row.copyType" />
+            </template>
+          </el-table-column>
+          <el-table-column label="信息标题" prop="title" show-overflow-tooltip>
+            <template slot-scope="scope">
+              <span v-if="scope.row.topFlag != 0" style="color: red"> [置顶]</span>{{ scope.row.title }}
+            </template>
+          </el-table-column>
+          <el-table-column align="center" label="显示时间" prop="displayTime" width="160">
+            <template slot-scope="scope">
+              <span>{{ parseTime(scope.row.displayTime) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column align="center" label="发布" prop="status" width="80">
+            <template slot-scope="scope">
+              <dict-tag :options="dict.type.CMSContentPublishStatusBlack" :value="scope.row.status" />
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination
+          v-show="total > 0"
+          :limit.sync="queryParams.pageSize"
+          :page.sync="queryParams.pageNum"
+          :total="total"
+          layout="total, prev, pager, next"
+          @pagination="loadContentList"
+        />
+      </div>
     </div>
 
     <div slot="footer" class="dialog-footer">
@@ -109,6 +108,7 @@
   import contentListCopySelector from '@/views/cms/contentcore/contentListCopySelector'
   import contentListCopyCatalogTree from '@/views/cms/contentcore/contentListCopyCatalogTree'
   import contentListSearch from '@/views/cms/contentcore/contentListSearch'
+  import showIconByCopyType from '@/views/cms/contentcore/showIconByCopyType'
 
   export default {
     name: 'contentListAcceptDialog',
@@ -116,8 +116,9 @@
       contentListCopySelector,
       contentListCopyCatalogTree,
       contentListSearch,
+      showIconByCopyType,
     },
-    dicts: ['CMSContentSearchRange', 'CMSContentPublishStatus'],
+    dicts: ['CMSContentSearchRange', 'CMSContentPublishStatusBlack'],
     props: {
       catalogId: {
         type: String,
@@ -145,7 +146,7 @@
         tableHeight: 400, // 表格高度
         tableMaxHeight: 400, // 表格最大高度
         selectedRows: [], // 表格选中行
-        multiple: true,
+        multiple: false,
         queryParams: {
           pageNum: 1,
           pageSize: 10,
@@ -187,7 +188,7 @@
       },
       handleSelectionChange(selection) {
         this.selectedRows = selection
-        this.multiple = !selection.length
+        this.multiple = selection.length
       },
       handleQuery() {
         this.queryParams.page = 1

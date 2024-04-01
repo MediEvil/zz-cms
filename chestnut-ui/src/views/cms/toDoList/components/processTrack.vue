@@ -10,10 +10,11 @@
         <el-descriptions-item label="对应流程">{{ form.approveName }}</el-descriptions-item>
         <el-descriptions-item label="申请人">{{ form.applyBy }}</el-descriptions-item>
         <el-descriptions-item label="处理状态">
-          <span v-if="form.processStatus == 0">正在处理</span>
-          <span v-if="form.processStatus == 1">已退回</span>
-          <span v-if="form.processStatus == 2">申请退回</span>
-          <span v-if="form.processStatus == 3">处理完毕</span>
+          <div v-for="item in dict.type.processStatus" :key="item.label">
+            <span v-if="form.processStatus == item.value">
+              {{ item.label }}
+            </span>
+          </div>
           <!--        <dict-tag :options="dict.type.processStatus" :value="form.processStatus" style="display: inline-block" />-->
         </el-descriptions-item>
         <el-descriptions-item label="申请时间">{{ form.applyTime }}</el-descriptions-item>
@@ -22,8 +23,11 @@
           <span v-if="form.processHour">{{ form.processDay }}天（{{ form.processHour }}小时）</span>
         </el-descriptions-item>
         <el-descriptions-item label="处理结果" v-if="form.processStatus == 3">
-          <span v-if="form.processResult == 0">同意</span>
-          <span v-if="form.processResult == 1">不同意</span>
+          <div v-for="item in dict.type.processResult" :key="item.label">
+            <span v-if="form.processResult == item.value">
+              {{ item.label }}
+            </span>
+          </div>
           <!--        <dict-tag :options="dict.type.processResult" :value="form.processResult" style="display: inline-block" />-->
         </el-descriptions-item>
       </el-descriptions>
