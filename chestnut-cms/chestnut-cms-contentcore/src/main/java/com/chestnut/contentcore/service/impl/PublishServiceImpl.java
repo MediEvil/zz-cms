@@ -28,6 +28,7 @@ import com.chestnut.contentcore.domain.CmsSite;
 import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.enums.ContentTimedTasks;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
+import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.listener.event.AfterContentOfflineEvent;
 import com.chestnut.contentcore.listener.event.AfterContentPublishEvent;
 import com.chestnut.contentcore.properties.MaxPageOnContentPublishProperty;
@@ -601,6 +602,9 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
             );
             // 将新的延时任务加入到集合中
             scheduledTasks.put(cmsContent.getContentId(), ImmutablePair.of(scheduledTask, "PUBLISH"));
+            //修改文章状态为发布中
+            cmsContent.setStatus(ContentStatus.DRAFT);
+            this.contentService.updateById(cmsContent);
             executorService.shutdown();
         }
     }
