@@ -32,7 +32,9 @@ public interface CmsApproveNodeMapper extends BaseMapper<CmsApproveNode> {
                 and ccah.approve_level = can.node_level
                 and ccah.can_approve_user like concat ('%',#{userId},'%')
                 <if test = 'contentName != null and contentName != ""'>
-                and cc.title like concat ('%',#{contentName},'%')
+                and (cc.title like concat ('%',#{contentName},'%') 
+                or  ca1.name  like concat ('%',#{contentName},'%') 
+                or  cs.name   like concat ('%',#{contentName},'%'))
                 </if>
                 <if test = 'beginTime != null '>
                 and cca.create_time &gt;= #{beginTime}
@@ -66,7 +68,9 @@ public interface CmsApproveNodeMapper extends BaseMapper<CmsApproveNode> {
                 where cca.process_status in (0,2)
                 and ccah.approve_level = can.node_level
                 <if test = 'contentName != null and contentName != ""'>
-                and cc.title like concat ('%',#{contentName},'%')
+                and (cc.title like concat ('%',#{contentName},'%') 
+                or  ca1.name  like concat ('%',#{contentName},'%') 
+                or  cs.name   like concat ('%',#{contentName},'%'))
                 </if>
                 <if test = 'beginTime != null'>
                 and cca.create_time &gt;= #{beginTime}
@@ -121,7 +125,9 @@ public interface CmsApproveNodeMapper extends BaseMapper<CmsApproveNode> {
             where cca.create_by = #{userName}
             and ccah.approve_level = can.node_level
             <if test = 'contentName != null and contentName != ""'>
-            and cc.title like concat ('%',#{contentName},'%')
+            and (cc.title like concat ('%',#{contentName},'%') 
+                or  cc1.name  like concat ('%',#{contentName},'%') 
+                or  cs.name   like concat ('%',#{contentName},'%'))
             </if>
             <if test = 'beginTime != null'>
             and cca.create_time &gt;= #{beginTime}
@@ -179,7 +185,9 @@ public interface CmsApproveNodeMapper extends BaseMapper<CmsApproveNode> {
                 </foreach>
             </if>
             <if test = 'contentName != null and contentName != ""'>
-                and cc.title like concat ('%',#{contentName},'%')
+                and (cc.title like concat ('%',#{contentName},'%') 
+                or  cc1.name  like concat ('%',#{contentName},'%') 
+                or  cs.name   like concat ('%',#{contentName},'%'))
             </if>
             <if test = 'beginTime != null'>
                 and cca.create_time &gt;= #{beginTime}
@@ -216,7 +224,9 @@ public interface CmsApproveNodeMapper extends BaseMapper<CmsApproveNode> {
             and cca.process_status = 1
             and ccah.can_approve_user like concat ('%',#{userId},'%')
              <if test = 'contentName != null and contentName != ""'>
-            and cc.title like concat ('%',#{contentName},'%')
+            and (cc.title like concat ('%',#{contentName},'%') 
+                or  cc1.name  like concat ('%',#{contentName},'%') 
+                or  cs.name   like concat ('%',#{contentName},'%'))
             </if>
             <if test = 'beginTime != null'>
             and cca.create_time &gt;= #{beginTime}
