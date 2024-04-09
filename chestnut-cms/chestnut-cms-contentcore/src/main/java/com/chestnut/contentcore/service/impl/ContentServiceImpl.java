@@ -447,7 +447,6 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
                 }
                 copyContentCatalogDTO.setCatalogIds(catalogIds);
                 copyContentCatalogDTO.setCopyType(Integer.valueOf(synchronous.getSynchronousType()));
-                copyContentCatalogDTOS.add(copyContentCatalogDTO);
                 if (isAdd.equals(CatalogSyncType.DURING_REVIEW.getValue())) {
                     //审核时发布要判断当前信息是不是第二次审核（只有第一次审核的时候才同步）
                     List<CmsContent> list = this.lambdaQuery()
