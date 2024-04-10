@@ -64,12 +64,15 @@ import com.chestnut.contentcore.service.IPublishService;
 import com.chestnut.contentcore.service.ISiteApproveService;
 import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.util.ContentCoreUtils;
+import com.chestnut.contentcore.util.ContentTaskManager;
 import com.chestnut.contentcore.util.InternalUrlUtils;
 import com.chestnut.contentcore.util.SiteUtils;
+import com.chestnut.system.domain.SysTimedTaskRecord;
 import com.chestnut.system.fixed.config.BackendContext;
 import com.chestnut.system.fixed.dict.YesOrNo;
 import com.chestnut.system.permission.PermissionUtils;
 import com.chestnut.system.security.StpAdminUtil;
+import com.chestnut.system.service.ISysTimedTaskRecordService;
 import freemarker.template.TemplateException;
 import jakarta.annotation.Resource;
 import jakarta.validation.Validator;
@@ -90,6 +93,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -97,6 +101,8 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
 
     private static final Logger logger = LoggerFactory.getLogger(ContentServiceImpl.class);
 
+    private final ISysTimedTaskRecordService timedTaskRecordService;
+    private final ContentTaskManager contentTaskManager;
     @Lazy
     @Resource
     private IPublishService publishService;
@@ -194,6 +200,18 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
             }
             else {
                 this.contentMapper.deleteByIdIgnoreLogicDel(contentId);
+            }
+            //取消定时任务
+            contentTaskManager.cancelTask(contentId);
+            List<Long> collect = timedTaskRecordService.lambdaQuery()
+                    .eq(SysTimedTaskRecord::getContentId, contentId)
+                    .list()
+                    .stream()
+                    .map(SysTimedTaskRecord::getId)
+                    .collect(Collectors.toList());
+            if (!collect.isEmpty()) {
+                //删除定时任务信息
+                timedTaskRecordService.deleteByIds(collect);
             }
 
             applicationContext.publishEvent(new AfterContentDeleteEvent(this, content));

@@ -26,18 +26,25 @@ import com.chestnut.contentcore.service.IPublishService;
 import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.service.ISystemCommonService;
 import com.chestnut.contentcore.util.CatalogUtils;
+import com.chestnut.contentcore.util.ContentTaskManager;
+import com.chestnut.system.domain.SysTimedTaskRecord;
+import com.chestnut.system.enums.TimeTaskRecordStatus;
 import com.chestnut.system.fixed.dict.YesOrNo;
+import com.chestnut.system.service.ISysTimedTaskRecordService;
 import org.springframework.beans.BeanUtils;
 
 import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 public abstract class AbstractContent<T> implements IContent<T> {
-
+    private ISysTimedTaskRecordService timedTaskRecordService;
+    private ContentTaskManager contentTaskManager;
 	private ICatalogApproveService catalogApproveService;
 	private CmsContent content;
 
@@ -230,7 +237,7 @@ public abstract class AbstractContent<T> implements IContent<T> {
 			update = true;
 		} else if (content.getPublishDate().isAfter(LocalDateTime.now())
 				&& ContentStatus.isToPublish(content.getStatus())) {
-			return false; // 待发布内容并且指定了发布时间的未到发布时间直接跳过
+            return false; // 待发布内容并且指定了上线时间的未到上线时间直接跳过
 		}
 		if (!ContentStatus.isPublished(content.getStatus())) {
 			content.setStatus(ContentStatus.PUBLISHED);
@@ -241,6 +248,17 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		}
 		// 静态化
 		this.getPublishService().asyncPublishContent(this);
+        //发布成功后需要删除定时发布中的日志
+        List<Long> collect = this.getSysTimedTaskRecordService().lambdaQuery()
+                .eq(SysTimedTaskRecord::getContentId, content.getContentId())
+                .eq(SysTimedTaskRecord::getStatus, TimeTaskRecordStatus.IN_PROGRESS)
+                .list()
+                .stream()
+                .map(SysTimedTaskRecord::getId)
+                .collect(Collectors.toList());
+        if (!collect.isEmpty()) {
+            this.getSysTimedTaskRecordService().deleteByIds(collect);
+        }
 		return true;
 	}
 
@@ -463,6 +481,12 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		this.getContentEntity().updateBy(this.getOperator().getUsername());
 		this.getContentService().updateById(this.getContentEntity());
 		//TODO 添加下线后置操作
+        //发布中信息需要删除发布任务
+        if (ContentStatus.isToPublish(status)) {
+            //取消定时发布
+            this.getContentTaskManager().cancelTask(this.getContentEntity().getContentId());
+
+        }
 		if (ContentStatus.isPublished(status)) {
 			try {
 				// 已发布内容删除静态页面
@@ -550,13 +574,26 @@ public abstract class AbstractContent<T> implements IContent<T> {
 		}
 		return this.publishService;
 	}
+
+    public ISysTimedTaskRecordService getSysTimedTaskRecordService() {
+        if (this.timedTaskRecordService == null) {
+            this.timedTaskRecordService = SpringUtils.getBean(ISysTimedTaskRecordService.class);
+        }
+        return this.timedTaskRecordService;
+    }
+
+    public ContentTaskManager getContentTaskManager() {
+        if (this.contentTaskManager == null) {
+            this.contentTaskManager = SpringUtils.getBean(ContentTaskManager.class);
+        }
+        return this.contentTaskManager;
+    }
 	public ICatalogApproveService getCatalogApproveService() {
 		if (this.catalogApproveService == null) {
 			this.catalogApproveService = SpringUtils.getBean(ICatalogApproveService.class);
 		}
 		return this.catalogApproveService;
 	}
-
 	public ISystemCommonService getSystemCommonService() {
 		if (this.systemCommonService == null) {
 			this.systemCommonService = SpringUtils.getBean(ISystemCommonService.class);

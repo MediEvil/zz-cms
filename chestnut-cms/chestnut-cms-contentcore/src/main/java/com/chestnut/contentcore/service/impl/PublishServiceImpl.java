@@ -29,7 +29,6 @@ import com.chestnut.contentcore.enums.ContentCopyType;
 import com.chestnut.contentcore.enums.ContentTimedTasks;
 import com.chestnut.contentcore.exception.ContentCoreErrorCode;
 import com.chestnut.contentcore.fixed.dict.ContentStatus;
-import com.chestnut.contentcore.listener.event.AfterContentOfflineEvent;
 import com.chestnut.contentcore.listener.event.AfterContentPublishEvent;
 import com.chestnut.contentcore.properties.MaxPageOnContentPublishProperty;
 import com.chestnut.contentcore.publish.CatalogPublishTask;
@@ -46,16 +45,20 @@ import com.chestnut.contentcore.template.impl.CatalogTemplateType;
 import com.chestnut.contentcore.template.impl.ContentTemplateType;
 import com.chestnut.contentcore.template.impl.SiteTemplateType;
 import com.chestnut.contentcore.util.ContentCoreUtils;
+import com.chestnut.contentcore.util.ContentTaskManager;
 import com.chestnut.contentcore.util.ContentUtils;
 import com.chestnut.contentcore.util.PageWidgetUtils;
 import com.chestnut.contentcore.util.SiteUtils;
 import com.chestnut.contentcore.util.TemplateUtils;
+import com.chestnut.system.domain.SysTimedTaskRecord;
+import com.chestnut.system.enums.TimeTaskRecordRemark;
+import com.chestnut.system.enums.TimeTaskRecordStatus;
+import com.chestnut.system.enums.TimeTaskRecordType;
 import com.chestnut.system.fixed.dict.YesOrNo;
+import com.chestnut.system.service.ISysTimedTaskRecordService;
 import freemarker.template.TemplateException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.tuple.ImmutablePair;
-import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,7 +73,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -78,19 +80,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class PublishServiceImpl implements IPublishService, ApplicationContextAware {
-    // 定义一个用于存储延时任务的 Map，key 为 cmsContent 的 ID，value 为对应的 ScheduledFuture 对象和任务类型（PUBLISH 或 UNPUBLISH）
-    private Map<Long, Pair<ScheduledFuture<?>, String>> scheduledTasks = new HashMap<>();
+
     private static final Logger logger = LoggerFactory.getLogger(PublishServiceImpl.class);
 
     private final ISiteService siteService;
+
+    private final ISysTimedTaskRecordService timedTaskRecordService;
 
     private final ICatalogService catalogService;
 
@@ -105,6 +105,7 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
     private final AsyncTaskManager asyncTaskManager;
 
     private ApplicationContext applicationContext;
+
 
     @Override
     public String getSitePageData(CmsSite site, String publishPipeCode, boolean isPreview)
@@ -551,63 +552,55 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
         }
         // 获取当前时间
         LocalDateTime currentDateTime = LocalDateTime.now();
-        // 保存需要延时上线的内容
-        List<CmsContent> onlineDateContents = new ArrayList<>();
-        // 保存需要下线的内容
-        List<CmsContent> offlineContents = new ArrayList<>();
-        // 保存需要新建上线时间的内容
-        List<CmsContent> nowOnlineContents = new ArrayList<>();
-
         for (CmsContent cmsContent : list) {
-            // 失效撤稿
-            if (cmsContent.getOfflineDate() != null && cmsContent.getOfflineDate().isAfter(currentDateTime)) {
-                offlineContents.add(cmsContent);
-            }
-
-            // 定时发布
             if (ContentTimedTasks.isOpen(cmsContent.getTimedTasks()) && cmsContent.getOnlineDate().isAfter(currentDateTime)) {
-                onlineDateContents.add(cmsContent);
+                List<SysTimedTaskRecord> taskRecordList1 = timedTaskRecordService.lambdaQuery()
+                        .eq(SysTimedTaskRecord::getContentId, cmsContent.getContentId())
+                        .eq(SysTimedTaskRecord::getStatus, TimeTaskRecordStatus.IN_PROGRESS)
+                        .list();
+                if (!taskRecordList1.isEmpty()) {
+                    //如果有发布中的信息就删除
+                    List<Long> ids = taskRecordList1.stream()
+                            .map(SysTimedTaskRecord::getId)
+                            .collect(Collectors.toList());
+                    //物理删除定时发布的信息
+                    timedTaskRecordService.deleteByIds(ids);
+            }
+                //如果是定时发布处理延时发布逻辑
+                LocalDateTime onlineDate = cmsContent.getOnlineDate();
+                // 延时任务调度 begin=================================
+                ContentTaskManager taskManager = new ContentTaskManager();
+                taskManager.scheduleDelayedTask(cmsContent.getContentId(), () -> nowOnline(cmsContent, operator), onlineDate);
+                taskManager.shutdown();
+                // 延时任务调度 end=================================
+                //修改内容状态
+                cmsContent.setStatus(ContentStatus.TO_PUBLISHED);
+            this.contentService.updateById(cmsContent);
+                //添加定时任务记录
+                CmsCatalog catalogById = this.catalogService.getById(cmsContent.getCatalogId());
+                CmsSite site = this.siteService.getSite(catalogById.getSiteId());
+                SysTimedTaskRecord sysTimedTaskRecord = new SysTimedTaskRecord();
+                sysTimedTaskRecord.setContentId(cmsContent.getContentId());
+                sysTimedTaskRecord.setContentTitle(cmsContent.getTitle());
+                sysTimedTaskRecord.setCatalogId(catalogById.getCatalogId());
+                sysTimedTaskRecord.setCatalogName(catalogById.getName());
+                sysTimedTaskRecord.setSiteId(site.getSiteId());
+                sysTimedTaskRecord.setSiteName(site.getName());
+                sysTimedTaskRecord.setCreateTime(LocalDateTime.now());
+                sysTimedTaskRecord.setGenerationTime(cmsContent.getOnlineDate());
+                sysTimedTaskRecord.setType(TimeTaskRecordType.CONTENT);
+                sysTimedTaskRecord.setRemark(TimeTaskRecordRemark.GENERATE_PUBLISHING + catalogById.getName() + "下的文章页:" + cmsContent.getTitle());
+                timedTaskRecordService.save(sysTimedTaskRecord);
             }
             else {
-                nowOnlineContents.add(cmsContent);
-            }
+                //处理当前发布逻辑
+                nowOnline(cmsContent, operator);
         }
-        // 处理需要延时上线的内容
-        onlineDateContents.forEach(cmsContent -> delayedLaunch(cmsContent, operator));
-        // 处理需要延时下线的内容
-        offlineContents.forEach(cmsContent -> delayedOffline(cmsContent, operator));
-        // 处理需要新建上线时间的内容
-        nowOnlineContents.forEach(cmsContent -> nowOnline(cmsContent, operator));
+
+        }
+
     }
 
-    /**
-     * 处理需要延时上线的内容
-     */
-    private void delayedLaunch(CmsContent cmsContent, LoginUser operator) {
-
-        LocalDateTime onlineDate = cmsContent.getOnlineDate();
-        if (onlineDate != null && onlineDate.isAfter(LocalDateTime.now())) {
-            // 延时任务调度
-            ScheduledExecutorService executorService = Executors.newSingleThreadScheduledExecutor();
-            long delay = ChronoUnit.MILLIS.between(LocalDateTime.now(), onlineDate);
-            // 根据 cmsContent 的 ID 和任务类型查找之前的延时任务
-            Pair<ScheduledFuture<?>, String> previousTask = scheduledTasks.get(cmsContent.getContentId());
-            if (previousTask != null && previousTask.getValue().equals("PUBLISH")) {
-                previousTask.getKey().cancel(false); // 取消之前的延时任务
-            }
-            // 创建并调度新的延时任务
-            ScheduledFuture<?> scheduledTask = executorService.schedule(
-                    () -> nowOnline(cmsContent, operator),
-                    delay, TimeUnit.MILLISECONDS
-            );
-            // 将新的延时任务加入到集合中
-            scheduledTasks.put(cmsContent.getContentId(), ImmutablePair.of(scheduledTask, "PUBLISH"));
-            //修改文章状态为发布中
-            cmsContent.setStatus(ContentStatus.DRAFT);
-            this.contentService.updateById(cmsContent);
-            executorService.shutdown();
-        }
-    }
 
     /**
      * 处理当前上线的内容
@@ -647,48 +640,6 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
         });
     }
 
-    /**
-     * 处理需要延时下线的内容
-     */
-    private void delayedOffline(CmsContent cmsContent, LoginUser operator) {
-
-        LocalDateTime offlineDate = cmsContent.getOfflineDate();
-        if (offlineDate != null && offlineDate.isAfter(LocalDateTime.now())) {
-            // 延时任务调度
-            ScheduledExecutorService executorService = Executors.newSingleThreadScheduledExecutor();
-            long delay = ChronoUnit.MILLIS.between(LocalDateTime.now(), offlineDate);
-            // 根据 cmsContent 的 ID 和任务类型查找之前的延时任务
-            Pair<ScheduledFuture<?>, String> previousTask = scheduledTasks.get(cmsContent.getContentId());
-            if (previousTask != null && previousTask.getValue().equals("UNPUBLISH")) {
-                previousTask.getKey().cancel(false); // 取消之前的延时任务
-            }
-            ScheduledFuture<?> scheduledTask = executorService.schedule(
-                    () -> asyncTaskManager.execute(() -> executeContentOffline(cmsContent, operator)),
-                    delay, TimeUnit.MILLISECONDS
-            );
-            // 将新的延时任务加入到集合中
-            scheduledTasks.put(cmsContent.getContentId(), ImmutablePair.of(scheduledTask, "UNPUBLISH"));
-            executorService.shutdown();
-        }
-    }
-
-    /**
-     * 当时下线
-     * @param cmsContent
-     * @param operator
-     */
-    private void executeContentOffline(CmsContent cmsContent, LoginUser operator) {
-        // 获取内容类型
-        IContentType contentType = ContentCoreUtils.getContentType(cmsContent.getContentType());
-        // 加载内容
-        IContent<?> content = contentType.loadContent(cmsContent);
-        content.setOperator(operator);
-
-        // 下线内容
-        content.offline();
-        //
-        this.applicationContext.publishEvent(new AfterContentOfflineEvent(this, content));
-    }
 //内容发布=============================end============================================
 
 
@@ -696,10 +647,16 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
     public void asyncPublishContent(IContent<?> content) {
         CmsCatalog catalog = this.catalogService.getCatalog(content.getCatalogId());
         if (!catalog.isStaticize()) {
+            //添加发布失败日志
+            CmsSite site = this.siteService.getSite(content.getContentEntity().getSiteId());
+            this.addTimedTaskRecord(site, catalog, content.getContentEntity());
             return;
         }
         List<CmsPublishPipe> publishPipeCodes = this.publishPipeService.getPublishPipes(content.getSiteId());
         if (publishPipeCodes.isEmpty()) {
+            //添加发布失败日志
+            CmsSite site = this.siteService.getSite(content.getContentEntity().getSiteId());
+            this.addTimedTaskRecord(site, catalog, content.getContentEntity());
             return;
         }
         {
@@ -732,15 +689,21 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
         CmsSite site = this.siteService.getSite(content.getSiteId());
         CmsCatalog catalog = this.catalogService.getCatalog(content.getCatalogId());
         if (!catalog.isStaticize()) {
+            //添加发布失败日志
+            this.addTimedTaskRecord(site, catalog, content);
             logger.warn("【{}】栏目设置不静态化：{} - {}", publishPipeCode, catalog.getName(), content.getTitle());
             return; // 不静态化直接跳过
         }
         if (content.isLinkContent()) {
+            //添加发布失败日志
+            this.addTimedTaskRecord(site, catalog, content);
             return; // 标题内容不需要静态化
         }
         final String detailTemplate = getDetailTemplate(site, catalog, content, publishPipeCode);
         File templateFile = this.templateService.findTemplateFile(site, detailTemplate, publishPipeCode);
         if (templateFile == null) {
+            //添加发布失败日志
+            this.addTimedTaskRecord(site, catalog, content);
             logger.warn(AsyncTaskManager.addErrMessage(
                     StringUtils.messageFormat("[{0}]栏目[{1}]详情页模板未设置或文件不存在", publishPipeCode, catalog.getName())));
             return;
@@ -761,11 +724,38 @@ public class PublishServiceImpl implements IPublishService, ApplicationContextAw
             this.staticizeService.process(templateContext);
             logger.debug("[{}]内容详情页模板解析：[{}]{}，耗时：{}ms", publishPipeCode, catalog.getName(), content.getTitle(), (System.currentTimeMillis() - s));
         } catch (TemplateException | IOException e) {
+            //添加发布失败日志
+            this.addTimedTaskRecord(site, catalog, content);
             logger.error(AsyncTaskManager.addErrMessage(StringUtils.messageFormat("[{0}]内容详情页解析失败：[{1}]{2}",
                     publishPipeCode, catalog.getName(), content.getTitle())), e);
         }
     }
 
+    private void addTimedTaskRecord(CmsSite site, CmsCatalog catalog, CmsContent content) {
+        //查询之前有无删除过如果有就还原
+        List<SysTimedTaskRecord> sysTimedTaskRecords = timedTaskRecordService.selectFailedTask(content.getContentId(), site.getSiteId());
+        if (!sysTimedTaskRecords.isEmpty()) {
+            //修改失败任务创建日期并恢复
+            SysTimedTaskRecord sysTimedTaskRecord = sysTimedTaskRecords.get(0);
+            timedTaskRecordService.recoverById(sysTimedTaskRecord.getId());
+            return;
+        }
+
+        //  记录发布文章失败日志 记录失败文章的id 栏目 站点信息
+        SysTimedTaskRecord sysTimedTaskRecord = new SysTimedTaskRecord();
+        sysTimedTaskRecord.setContentId(content.getContentId());
+        sysTimedTaskRecord.setContentTitle(content.getTitle());
+        sysTimedTaskRecord.setCatalogId(catalog.getCatalogId());
+        sysTimedTaskRecord.setCatalogName(catalog.getName());
+        sysTimedTaskRecord.setSiteId(site.getSiteId());
+        sysTimedTaskRecord.setSiteName(site.getName());
+        sysTimedTaskRecord.setCreateTime(LocalDateTime.now());
+        sysTimedTaskRecord.setGenerationTime(LocalDateTime.now());
+        sysTimedTaskRecord.setStatus(TimeTaskRecordStatus.FAIL);
+        sysTimedTaskRecord.setType(TimeTaskRecordType.CONTENT);
+        sysTimedTaskRecord.setRemark(TimeTaskRecordRemark.GENERATE_PUBLISHING + catalog.getName() + "下的文章页:" + content.getTitle());
+        timedTaskRecordService.save(sysTimedTaskRecord);
+    }
     private void setContentStaticPath(CmsSite site, CmsCatalog catalog, CmsContent content, TemplateContext context) {
         String siteRoot = SiteUtils.getSiteRoot(site, context.getPublishPipeCode());
         if (StringUtils.isNotBlank(content.getStaticPath())) {
