@@ -186,5 +186,10 @@ public class ListContentVO {
      */
     private String approveRejectRemark;
 
+	/**
+	 * 录入人ID
+	 */
+	private Long editorId;
+
 
 }

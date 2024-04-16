@@ -173,6 +173,7 @@
       // 录入人选择完毕
       handleEditorOk(selectedStaff) {
         this.form.editor = selectedStaff[0].nickName
+        this.form.editorId = selectedStaff[0].userId
         this.editorDialogVisible = false
       },
       // 关闭录入人弹窗

@@ -425,7 +425,6 @@ public class ContentServiceImpl extends ServiceImpl<CmsContentMapper, CmsContent
         } catch (TemplateException | IOException e) {
             logger.error(e.getMessage(), e);
         }
-
     }
     /**
      * 审核通过后同步

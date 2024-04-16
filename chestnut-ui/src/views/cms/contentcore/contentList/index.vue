@@ -117,7 +117,7 @@
     <top-dialog ref="topDialog" @ok="loadContentList" />
 
     <!-- 录入人dialog -->
-    <content-list-editor-info-dialog ref="editorInfoDialog" :catalog-id="catalogId" @close="loadContentList" />
+    <content-list-editor-info-dialog ref="editorInfoDialog" @close="loadContentList" />
 
     <!-- 导入dialog -->
     <content-list-import-dialog ref="importDialog" :catalog-id="catalogId" @close="loadContentList" />

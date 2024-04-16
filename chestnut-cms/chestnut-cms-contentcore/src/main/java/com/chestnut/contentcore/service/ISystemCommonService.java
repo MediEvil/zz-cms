@@ -8,26 +8,18 @@ import com.chestnut.contentcore.domain.CmsSystemCommon;
 public interface ISystemCommonService extends IService<CmsSystemCommon> {
 
     /**
-     * 新增信息公开站点ID数据
-     * @param siteId
+     * 新增信息公开节点ID数据
+     * @param nodeId
      * @param user
      * @return
      */
-    Boolean saveDisclosureSiteValue(Long siteId, LoginUser user);
-
-
-    /**
-     * 判断当前站点是否有信息公开相关数据
-     * @param siteId
-     * @return
-     */
-    Boolean findDisclosureSiteExist(Long siteId);
+    Boolean saveDisclosureSiteValue(Long nodeId, LoginUser user);
 
     /**
      * 生成公开索引码
-     * @param siteId
+     * @param nodeId
      * @return
      */
-    String buildPublicIndex(Long siteId, LoginUser user);
+    String buildPublicIndex(Long nodeId, LoginUser user);
 
 }

@@ -212,6 +212,8 @@ public class ContentDTO {
 
 	private Long approveId;
 
+	private String informationDisclosureFlag;
+
 	/**
 	 * 标题样式
 	 */
@@ -255,6 +257,146 @@ public class ContentDTO {
 	 * 是否开启定时任务
 	 */
 	private String timedTasks;
+
+	/**
+	 * 信息公开组配分类id
+	 */
+	private Long disclosureGroupClassId;
+
+	/**
+	 * 信息公开组配分类名称
+	 */
+	private String disclosureGroupClassName;
+
+	/**
+	 * 信息公开节点id
+	 */
+	private Long disclosureNodeId;
+
+	/**
+	 * 信息公开节点名称
+	 */
+	private String disclosureNodeName;
+
+	/**
+	 * 信息公开主题分类id集
+	 */
+	private String disclosureThemeClassId;
+
+	/**
+	 * 信息公开主题分类名称集
+	 */
+	private String disclosureThemeClassName;
+
+	/**
+	 * 信息公开服务对象分类value集
+	 */
+	private String disclosureServerObjectValue;
+
+	/**
+	 * 信息公开服务对象名称集
+	 */
+	private String disclosureServerObjectName;
+
+	/**
+	 * 信息公开体裁分类value集
+	 */
+	private String disclosureGenreClassValue;
+
+	/**
+	 * 信息公开体裁分类名称集
+	 */
+	private String disclosureGenreClassName;
+
+	/**
+	 * 信息公开发布机构id
+	 */
+	private Long disclosurePublishAgencyId;
+
+	/**
+	 * 信息公开发布机构名称
+	 */
+	private String disclosurePublishAgencyName;
+
+	/**
+	 * 信息公开五公开分类value集
+	 */
+	private String disclosureFivePublicValue;
+
+	/**
+	 * 信息公开五公开分类名称集
+	 */
+	private String disclosureFivePublicName;
+
+	/**
+	 * 信息公开项目公开分类value集
+	 */
+	private String disclosureProjectValue;
+
+	/**
+	 * 信息公开项目公开分类名称集
+	 */
+	private String disclosureProjectName;
+
+	/**
+	 * 信息公开有效性value集
+	 */
+	private Integer disclosureValidityValue;
+
+	/**
+	 * 信息公开有效性名称
+	 */
+	private String disclosureValidityName;
+
+	/**
+	 * 信息公开公开方式value
+	 */
+	private Integer disclosureWayValue;
+
+	/**
+	 * 信息公开公开方式名称
+	 */
+	private String disclosureWayName;
+
+	/**
+	 * 信息公开审核程序value
+	 */
+	private Integer disclosureApproveSystemValue;
+
+	/**
+	 * 信息公开审核程序名称
+	 */
+	private String disclosureApproveSystemName;
+
+	/**
+	 * 信息公开文件编号
+	 */
+	private String disclosureFileCode;
+
+	/**
+	 * 信息公开规范性文件登记号
+	 */
+	private String disclosureStandardFileCode;
+
+	/**
+	 * 成文日期
+	 */
+	private LocalDateTime writtenDate;
+
+	/**
+	 * 废止日期
+	 */
+	private LocalDateTime abolishDate;
+
+	/**
+	 * 信息公开专用html
+	 */
+	private String disclosureHtml;
+
+	/**
+	 * 录入人ID
+	 */
+	private Long editorId;
 	
 	public static ContentDTO newInstance(CmsContent cmsContent) {
 		ContentDTO dto = new ContentDTO();

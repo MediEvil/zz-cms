@@ -145,9 +145,8 @@ public abstract class AbstractContent<T> implements IContent<T> {
 				this.getContentEntity().getContentId(), this.getContentEntity().getTitle())) {
 			throw ContentCoreErrorCode.TITLE_REPLEAT.exception();
 		}
-		content.setInformationDisclosureFlag(catalog.getInformationDisclosureFlag());
-		if (catalog.getInformationDisclosureFlag().equals("Y") && catalog.getIndexCode().equals(CatalogIndexCode.STANDARD.getValue())){
-			content.setPublicIndex(this.getSystemCommonService().buildPublicIndex(catalog.getSiteId(),this.operator));
+		if (content.getInformationDisclosureFlag().equals(YesOrNo.YES)){
+			content.setPublicIndex(this.getSystemCommonService().buildPublicIndex(content.getDisclosureNodeId(),this.operator));
 		}
 		content.setSiteId(catalog.getSiteId());
 		content.setCatalogAncestors(catalog.getAncestors());

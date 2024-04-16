@@ -19,16 +19,9 @@
   </el-dialog>
 </template>
 <script>
-  import { getInfoByName } from '@/api/contentcore/content'
+  import { getInfoById } from '@/api/contentcore/content'
   export default {
     name: 'contentListEditorInfoDialog',
-    props: {
-      catalogId: {
-        type: String,
-        default: undefined,
-        required: false,
-      },
-    },
     data() {
       return {
         editorInfoDialogVisible: false,
@@ -49,21 +42,23 @@
     },
     methods: {
       open(row) {
-        getInfoByName({
-          userName: row.editor,
+        getInfoById({
+          userId: row.editorId,
         })
           .then(res => {
             this.editorInfoList = {
               userName: res.data.user.userName,
               nickName: res.data.user.nickName,
               organization: res.data.user.organization,
-              job: res.data.posts[0].postName,
               tel: res.data.user.tel,
               fax: res.data.user.fax,
               phone: res.data.user.phoneNumber,
               email: res.data.user.email,
               qq: res.data.user.qqNumebr,
               idCard: res.data.user.idCard,
+            }
+            if (res.data.posts.length > 0) {
+              this.editorInfoList.job = res.data.posts[0].postName
             }
             this.editorInfoDialogVisible = true
           })

@@ -82,23 +82,17 @@ public class SysUserController extends BaseRestController {
     /**
      * 根据用户ID获取详细信息
      */
-    @GetMapping(value = {"/getInfoByName"})
-    public R<?> getInfoByName(@RequestParam("userName") String userName) {
-        List<SysUser> list = userService.lambdaQuery().eq(SysUser::getNickName, userName).list();
-        Long userId = 0L;
-        if (!list.isEmpty()) {
-            userId = list.get(0).getUserId();
-        }
-        SysUser user = null;
+    @GetMapping(value = {"/getInfoById"})
+    public R<?> getInfoByName(@RequestParam("userId") @LongId Long userId) {
+		SysUser byId = userService.getById(userId);
         if (IdUtils.validate(userId)) {
-            user = userService.getById(userId);
-            user.setAvatarSrc(SystemConfig.getResourcePrefix() + user.getAvatar());
+			byId.setAvatarSrc(SystemConfig.getResourcePrefix() + byId.getAvatar());
 
         }
-        SysDept deptById = deptService.getById(user.getDeptId());
-        user.setDeptName(deptById.getDeptName());
+        SysDept deptById = deptService.getById(byId.getDeptId());
+		byId.setDeptName(deptById.getDeptName());
         List<SysPost> sysPosts = postService.selectPostListByUserId(userId);
-        return R.ok(UserInfoVO.builder().posts(sysPosts).user(user).build());
+        return R.ok(UserInfoVO.builder().posts(sysPosts).user(byId).build());
     }
 	/**
 	 * 获取用户列表

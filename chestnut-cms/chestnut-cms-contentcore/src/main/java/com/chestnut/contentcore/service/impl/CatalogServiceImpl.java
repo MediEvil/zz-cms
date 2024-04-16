@@ -250,10 +250,7 @@ public class CatalogServiceImpl extends ServiceImpl<CmsCatalogMapper, CmsCatalog
         catalog.setInformationDisclosureFlag(dto.getInformationDisclosureFlag());
         if (dto.getInformationDisclosureFlag().equals("Y")) {
             catalog.setIndexCode(dto.getIndexCode());
-            //新增系统通用表信息公开相关信息
-            if (!systemCommonService.findDisclosureSiteExist(dto.getSiteId())) {
-                systemCommonService.saveDisclosureSiteValue(dto.getSiteId(), dto.getOperator());
-            }
+            catalog.setInformationDisclosureValidityFlag(dto.getInformationDisclosureValidityFlag());
         }
         String parentAncestors = StringUtils.EMPTY;
         if (catalog.getParentId() > 0) {

@@ -280,11 +280,11 @@ export function downLoad(data) {
 }
 
 // 获取录入人信息
-export function getInfoByName(data) {
+export function getInfoById(userId) {
   return request({
-    url: '/system/user/getInfoByName',
+    url: '/system/user/getInfoById',
     method: 'get',
-    params: data,
+    params: userId,
   })
 }
 

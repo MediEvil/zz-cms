@@ -9,8 +9,11 @@ import com.chestnut.contentcore.mapper.CmsSystemCommonMapper;
 import com.chestnut.contentcore.service.ISiteService;
 import com.chestnut.contentcore.service.ISystemCommonService;
 
+import com.chestnut.contentcore.service.InformationDisclosureNodeService;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -24,18 +27,20 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SystemCommonServiceImpl extends ServiceImpl<CmsSystemCommonMapper, CmsSystemCommon> implements ISystemCommonService {
 
-    private final ISiteService siteService;
+    @Lazy
+    @Resource
+    private InformationDisclosureNodeService nodeService;
 
     //信息公开键前缀
-    private static final String DISCLOSURE_PREFIX = "disclosure:site";
+    private static final String DISCLOSURE_PREFIX = "disclosure:node";
 
     //信息公开索引号初始值
     private static final String INITIAL_VALUE = "00001";
     @Override
-    public Boolean saveDisclosureSiteValue(Long siteId , LoginUser user) {
+    public Boolean saveDisclosureSiteValue(Long nodeId , LoginUser user) {
         CmsSystemCommon systemCommon = new CmsSystemCommon();
         systemCommon.setId(IdUtils.getSnowflakeId());
-        systemCommon.setCommonKey(DISCLOSURE_PREFIX + ":" + siteId.toString());
+        systemCommon.setCommonKey(DISCLOSURE_PREFIX + ":" + nodeId.toString());
         systemCommon.setValue(INITIAL_VALUE);
         systemCommon.setCreateTime(LocalDateTime.now());
         systemCommon.setCreateBy(user.getUsername());
@@ -43,30 +48,20 @@ public class SystemCommonServiceImpl extends ServiceImpl<CmsSystemCommonMapper, 
     }
 
     @Override
-    public Boolean findDisclosureSiteExist(Long siteId) {
-        LambdaQueryWrapper<CmsSystemCommon> cq = new LambdaQueryWrapper<>();
-         cq.eq(CmsSystemCommon::getCommonKey,DISCLOSURE_PREFIX + ":" + siteId.toString());
-         if (count(cq) > 0){
-             return true;
-         }
-         return false;
-    }
-
-    @Override
     @Transactional(rollbackFor = Exception.class)
-    public String buildPublicIndex(Long siteId, LoginUser user) {
+    public String buildPublicIndex(Long nodeId, LoginUser user) {
 
         //获取站点识别码
-        String identificationCode = siteService.getById(siteId).getIdentificationCode();
+        String areaCode = nodeService.getById(nodeId).getAreaCode();
 
         //获取当前站点的nextValue
         LambdaQueryWrapper<CmsSystemCommon> cq = new LambdaQueryWrapper<>();
-        cq.eq(CmsSystemCommon::getCommonKey,DISCLOSURE_PREFIX + ":" + siteId);
+        cq.eq(CmsSystemCommon::getCommonKey,DISCLOSURE_PREFIX + ":" + nodeId);
         CmsSystemCommon systemCommon = getOne(cq);
         String value = systemCommon.getValue();
 
         //生成公开索引码
-        String publicIndex = identificationCode + "/" + LocalDateTime.now().getYear() + "-" + value;
+        String publicIndex = areaCode + "/" + LocalDateTime.now().getYear() + "-" + value;
 
         if (value.equals("99999") ){
             throw new RuntimeException("索引号达到上限");

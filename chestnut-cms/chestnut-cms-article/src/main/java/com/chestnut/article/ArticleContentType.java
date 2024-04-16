@@ -1,5 +1,6 @@
 package com.chestnut.article;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.chestnut.article.domain.CmsArticleDetail;
 import com.chestnut.article.domain.dto.ArticleDTO;
 import com.chestnut.article.domain.vo.ArticleVO;
@@ -14,6 +15,7 @@ import com.chestnut.contentcore.core.IContentType;
 import com.chestnut.contentcore.core.IPublishPipeProp.PublishPipePropUseType;
 import com.chestnut.contentcore.domain.CmsCatalog;
 import com.chestnut.contentcore.domain.CmsContent;
+import com.chestnut.contentcore.domain.CmsInformationDisclosureBasicSetting;
 import com.chestnut.contentcore.domain.CmsPublishPipe;
 import com.chestnut.contentcore.domain.dto.PublishPipeProp;
 import com.chestnut.contentcore.domain.vo.ContentVO;
@@ -24,7 +26,9 @@ import com.chestnut.contentcore.fixed.dict.ContentStatus;
 import com.chestnut.contentcore.mapper.CmsContentMapper;
 import com.chestnut.contentcore.service.ICatalogService;
 import com.chestnut.contentcore.service.IPublishPipeService;
+import com.chestnut.contentcore.service.InformationDisclosureBasicSettingService;
 import com.chestnut.contentcore.util.InternalUrlUtils;
+import com.chestnut.system.fixed.dict.YesOrNo;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
@@ -34,6 +38,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Component(IContentType.BEAN_NAME_PREFIX + ArticleContentType.ID)
 @RequiredArgsConstructor
@@ -50,6 +55,8 @@ public class ArticleContentType implements IContentType {
     private final ICatalogService catalogService;
 
     private final IPublishPipeService publishPipeService;
+
+    private final InformationDisclosureBasicSettingService basicSettingService;
 
     @Override
     public String getId() {
@@ -227,6 +234,22 @@ public class ArticleContentType implements IContentType {
                     PublishPipePropUseType.Content, null);
             vo.setPublishPipeProps(publishPipeProps);
         }
+        vo.setCatalogInformationDisclosureFlag(catalog.getInformationDisclosureFlag());
+        if (catalog.getInformationDisclosureFlag().equals(YesOrNo.YES)){
+            vo.setCatalogInformationDisclosureValidityFlag(catalog.getInformationDisclosureValidityFlag());
+            vo.setCatalogInformationDisclosureFivePublicFlag(catalog.getInformationDisclosureFivePublicFlag());
+            vo.setCatalogInformationDisclosureProjectFlag(catalog.getInformationDisclosureProjectFlag());
+            vo.setCatalogInformationDisclosureStandardCodeFlag(catalog.getInformationDisclosureStandardCodeFlag());
+            if (Objects.nonNull(catalog.getDisclosureGroupClassId()) && Objects.nonNull(catalog.getDisclosureGroupClassName())){
+                vo.setDisclosureGroupClassId(catalog.getDisclosureGroupClassId());
+                vo.setDisclosureGroupClassName(catalog.getDisclosureGroupClassName());
+            }
+            if (Objects.nonNull(catalog.getDisclosureNodeId()) && Objects.nonNull(catalog.getDisclosureNodeName())){
+                vo.setDisclosureNodeId(catalog.getDisclosureNodeId());
+                vo.setDisclosureNodeName(catalog.getDisclosureNodeName());
+            }
+        }
+        vo.setBasicSetting(basicSettingService.list().get(0));
         vo.setCatalogName(catalog.getName());
         return vo;
     }

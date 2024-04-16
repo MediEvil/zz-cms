@@ -1,0 +1,23 @@
+-- cms_content新增字段
+ALTER TABLE cms_content ADD disclosure_group_class_id BIGINT NULL COMMENT '信息公开组配分类id';
+ALTER TABLE cms_content ADD disclosure_group_class_name varchar(255) NULL COMMENT '信息公开组配分类名称';
+ALTER TABLE cms_content ADD disclosure_node_id BIGINT NULL COMMENT '信息公开节点id';
+ALTER TABLE cms_content ADD disclosure_node_name varchar(255) NULL COMMENT '信息公开节点名称';
+ALTER TABLE cms_content ADD disclosure_theme_class_id varchar(255) NULL COMMENT '信息公开主题分类id集';
+ALTER TABLE cms_content ADD disclosure_theme_class_name varchar(500) NULL COMMENT '信息公开主题分类名称集';
+ALTER TABLE cms_content ADD disclosure_server_object_value varchar(255) NULL COMMENT '信息公开服务对象分类value集';
+ALTER TABLE cms_content ADD disclosure_server_object_name varchar(500) NULL COMMENT '信息公开服务对象名称集';
+ALTER TABLE cms_content ADD disclosure_genre_class_value varchar(255) NULL COMMENT '信息公开体裁分类value集';
+ALTER TABLE cms_content ADD disclosure_genre_class_name varchar(255) NULL COMMENT '信息公开体裁分类名称集';
+ALTER TABLE cms_content ADD disclosure_publish_agency_id BIGINT NULL COMMENT '信息公开发布机构id';
+ALTER TABLE cms_content ADD disclosure_publish_agency_name varchar(255) NULL COMMENT '信息公开发布机构名称';
+ALTER TABLE cms_content ADD disclosure_five_public_value varchar(255) NULL COMMENT '信息公开五公开分类value集';
+ALTER TABLE cms_content ADD disclosure_five_public_name varchar(255) NULL COMMENT '信息公开五公开分类名称集';
+ALTER TABLE cms_content ADD disclosure_project_value varchar(255) NULL COMMENT '信息公开项目公开分类value集';
+ALTER TABLE cms_content ADD disclosure_project_name varchar(255) NULL COMMENT '信息公开项目公开分类名称集';
+ALTER TABLE cms_content ADD disclosure_validity_value int NULL COMMENT '信息公开有效性value集';
+ALTER TABLE cms_content ADD disclosure_validity_name varchar(255) NULL COMMENT '信息公开有效性名称';
+ALTER TABLE cms_content ADD disclosure_way_value int NULL COMMENT '信息公开公开方式value';
+ALTER TABLE cms_content ADD disclosure_way_name varchar(255) NULL COMMENT '信息公开公开方式名称';
+ALTER TABLE cms_content ADD disclosure_approve_system_value int NULL COMMENT '信息公开审核程序value';
+ALTER TABLE cms_content ADD disclosure_approve_system_name varchar(255) NULL COMMENT '信息公开审核程序名称';

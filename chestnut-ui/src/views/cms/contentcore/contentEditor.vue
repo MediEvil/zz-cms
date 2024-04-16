@@ -228,6 +228,9 @@
         publishPipeProps: [],
         rules: {
           title: [{ required: true, message: this.$t('CMS.Content.RuleTips.Title'), trigger: 'blur' }],
+          disclosureNodeName: [{ required: true, message: '请选择节点', trigger: 'blur' }],
+          disclosureWayValue: [{ required: true, message: '请选择公开方式', trigger: 'change' }],
+          disclosureApproveSystemValue: [{ required: true, message: '请选择审核程序', trigger: 'change' }],
         },
         openTemplateSelector: false, // 模板选择弹窗
         publishPipeActiveName: '',
@@ -301,7 +304,6 @@
         getUserRole(this.$cache.local.get('CurrentSite')).then(res => {
           this.userRole = res.data
         })
-        console.log(this.isApprove, this.userRole)
       },
       // 单独设置仅修改按钮是否可见
       setJustUpdateVisible(visible) {
@@ -420,6 +422,37 @@
           // 合并过来的
           if (this.editorParams.contentHtml !== null) {
             this.form.contentHtml = this.editorParams.contentHtml
+          }
+          // 动态的必填属性
+          if (this.form.basicSetting.groupClassificationFlag == 'Y') {
+            //组配分类
+            this.rules.disclosureGroupClassName = [{ required: true, message: '请选择组配分类', trigger: 'blur' }]
+          }
+          if (this.form.basicSetting.themeClassificationFlag == 'Y') {
+            //主题分类
+            this.rules.disclosureThemeClassName = [{ required: true, message: '请选择主题分类', trigger: 'blur' }]
+          }
+          if (this.form.basicSetting.genreClassificationFlag == 'Y') {
+            // 体裁
+            this.rules.disclosureGenreClassName = [{ required: true, message: '请选择体裁分类', trigger: 'blur' }]
+          }
+          if (this.form.basicSetting.fivePublicClassificationFlag == 'Y') {
+            //五公开分类必填
+            this.rules.disclosureFivePublicName = [{ required: true, message: '请选择五公开分类', trigger: 'blur' }]
+          }
+          if (this.form.basicSetting.projectPublicClassificationFlag == 'Y') {
+            //项目公开必填
+            this.rules.disclosureProjectName = [{ required: true, message: '请选择项目公开', trigger: 'blur' }]
+          }
+          if (this.form.basicSetting.validityFlag == 'Y') {
+            //有效性必填
+            this.rules.disclosureValidityName = [{ required: true, message: '请选择有效性', trigger: 'blur' }]
+          }
+          if (this.form.basicSetting.normativeFileCodeFlag == 'Y') {
+            //规范性文件登记号必填
+            this.rules.disclosurestandardFileCode = [
+              { required: true, message: '请输入规范性文件登记号必填', trigger: 'blur' },
+            ]
           }
           this.catalogId = this.form.catalogId
           this.contentId = this.form.contentId
@@ -550,8 +583,12 @@
               if (!this.form.editor) {
                 await getUserProfile().then(response => {
                   this.$set(this.form, 'editor', response.data.user.nickName)
+                  this.$set(this.form, 'editorId', response.data.user.userId)
                 })
               }
+              this.form.informationDisclosureFlag = this.form.informationDisclosureFlag
+                ? this.form.informationDisclosureFlag
+                : 'N'
               this.form.template = {}
               this.publishPipeProps.map(item => {
                 this.form.template[item.pipeCode] = item.props.template
@@ -572,7 +609,60 @@
               if (this.form.displayTimeType == 2 && this.form.tempTime) {
                 this.form.displayTime = this.form.tempTime
               }
+              if (this.form.catalogInformationDisclosureFlag == 'Y') {
+                let disclosureWayValue, time
+                if (this.form.disclosureWayValue == '0') {
+                  disclosureWayValue = '主动公开'
+                } else if (this.form.disclosureWayValue == '1') {
+                  disclosureWayValue = '依申请公开'
+                } else {
+                  disclosureWayValue = '不公开'
+                }
 
+                if (this.form.writtenDate) {
+                  time = this.form.writtenDate.split(' ')[0]
+                }
+                this.form.disclosureHtml = `
+              <div>
+                  <ul class="ul-box" style='display:flex;flex-wrap: wrap;'>
+                    <li style='display:flex;width: 50%;padding: 8px 30px;align-items: center; background: #F2F2F2;'>
+                        <p style='width:30%;color: #999;text-align: center;'>索引号:</p>
+                        <span style='flex:1;text-indent: 2em;color: #111;' id='publicIndex'></span>
+                    </li>
+                    <li style='display:flex;width: 50%;padding: 8px 30px;align-items: center; background: #F2F2F2;'>
+                        <p style='width:30%;color: #999;text-align: center;'>文件编号:</p>
+                        <span style='flex:1;text-indent: 2em;color: #111;'>${this.form.disclosureFileCode ? this.form.disclosureFileCode : ''
+                }</span>
+                    </li>
+                     <li style='display:flex;width: 50%;padding: 8px 30px;align-items: center;'>
+                        <p style='width:30%;color: #999;text-align: center;'>成文日期:</p>
+                        <span style='flex:1;text-indent: 2em;color: #111;'>${time ? time : ''}</span>
+                    </li>
+                    <li style='display:flex;width: 50%;padding: 8px 30px;align-items: center;'>
+                        <p style='width:30%;color: #999;text-align: center;'>发布机构:</p>
+                        <span style='flex:1;text-indent: 2em;color: #111;'>${this.form.disclosurePublishAgencyName ? this.form.disclosurePublishAgencyName : ''
+                }</span>
+                    </li>
+                    <li style='display:flex;width: 50%;padding: 8px 30px;align-items: center; background: #F2F2F2;'>
+                        <p style='width:30%;color: #999;text-align: center;'>发布日期:</p>
+                        <span style='flex:1;text-indent: 2em;color: #111;' id='publishDate'></span>
+                    </li>
+                    <li style='display:flex;width: 50%;padding: 8px 30px;align-items: center; background: #F2F2F2;'>
+                        <p style='width:30%;color: #999;text-align: center;'>有效性:</p>
+                        <span style='flex:1;text-indent: 2em;color: #111;'>${this.form.disclosureValidityValue == '0' ? '有效' : '失效'
+                }</span>
+                    </li>
+                    <li style='display:flex;width: 50%;padding: 8px 30px;align-items: center;'>
+                        <p style='width:30%;color: #999;text-align: center;'>公开方式:</p>
+                        <span style='flex:1;text-indent: 2em;color: #111;'>${disclosureWayValue}</span>
+                    </li>
+                     <li style='display:flex;width: 50%;padding: 8px 30px;align-items: center;'>
+                        <p style='width:30%;color: #999;text-align: center;'>公开范围:</p>
+                        <span style='flex:1;text-indent: 2em;color: #111;'>面向社会</span>
+                    </li>
+                  </ul>
+              </div>`
+              }
               if (this.opType == 'UPDATE') {
                 await saveContent(this.form).then(response => {
                   this.taskId = response.data.taskId
@@ -788,11 +878,13 @@
   .dropdown-btn {
     margin: 0 10px;
   }
+
   /deep/.dropdown-btn .el-button--primary {
     color: #606266;
     background-color: #ffffff;
     border-color: #dcdfe6;
   }
+
   /deep/.dropdown-btn .el-dropdown__caret-button::before {
     content: '';
     position: absolute;

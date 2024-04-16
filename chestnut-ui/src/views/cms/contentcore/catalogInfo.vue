@@ -177,18 +177,7 @@
         <!-- <el-form-item label="流程名称">
           <el-input v-model="form_info.approveName" @focus="handleFocus()" clearable @clear="handleClear()" />
         </el-form-item> -->
-
-        <el-form-item label="信息公开栏目">
-          <el-radio v-model="form_info.informationDisclosureFlag" label="N">否</el-radio>
-          <el-radio v-model="form_info.informationDisclosureFlag" label="Y">是</el-radio>
-        </el-form-item>
-
-        <el-form-item label="索引号规则" v-if="form_info.indexCode >= 0 && indexRule">
-          <el-radio v-model="form_info.indexCode" :label="0">国标</el-radio>
-          <el-radio v-model="form_info.indexCode" :label="1">其他</el-radio>
-        </el-form-item>
       </el-card>
-
       <!--      todo: delete it-->
       <el-dialog title="流程名称" :visible.sync="openProcessSearch" width="60%" append-to-body style="margin-top: 10vh">
         <processSearch ref="processSearch" @changeParent="changeList"></processSearch>
@@ -196,6 +185,68 @@
           <el-button @click="openProcessSearch = false">取 消</el-button>
         </div>
       </el-dialog>
+
+      <el-card class="box-card">
+        <div slot="header" class="clearfix">
+          <span>信息公开</span>
+        </div>
+        <el-form-item label="信息公开栏目">
+          <el-radio v-model="form_info.informationDisclosureFlag" label="N">否</el-radio>
+          <el-radio v-model="form_info.informationDisclosureFlag" label="Y">是</el-radio>
+        </el-form-item>
+
+        <template v-if="indexRule">
+          <div class="flex">
+            <div style="width: 155px; text-align: right; margin-right: 10px">
+              <el-tooltip :content="tipText" placement="top">
+                <i class="el-icon-warning"></i>
+              </el-tooltip>
+              索引号规则
+            </div>
+            <el-radio v-model="form_info.indexCode" :label="0">国标</el-radio>
+            <el-radio v-model="form_info.indexCode" :label="1">其他</el-radio>
+          </div>
+
+          <el-form-item label="组配分类">
+            <el-input v-model="form_info.disclosureGroupClassName" placeholder="输入或选择" style="width: 60%">
+              <el-button slot="append" icon="el-icon-document-checked" @click="openDisclosureDialog('group')">
+              </el-button>
+            </el-input>
+          </el-form-item>
+
+          <el-form-item label="默认组配跳转">
+            <el-switch
+              v-model="form_info.disclosureGroupJumpFlag"
+              active-color="#13ce66"
+              active-value="Y"
+              inactive-value="N"
+            ></el-switch>
+          </el-form-item>
+
+          <el-form-item label="信息公开属性字段">
+            <el-checkbox @change="fivePublicFlagChange" v-model="informationDisclosureFivePublicFlag"
+              >是否开启五公开分类</el-checkbox
+            >
+            <el-checkbox @change="projectFlagChange" v-model="informationDisclosureProjectFlag"
+              >是否开启项目公开分类</el-checkbox
+            >
+            <el-checkbox @change="validityFlagChange" v-model="informationDisclosureValidityFlag"
+              >是否开启有效性</el-checkbox
+            >
+            <el-checkbox @change="standardCodeFlag" v-model="informationDisclosureStandardCodeFlag"
+              >是否开启规范性文件登记号</el-checkbox
+            >
+          </el-form-item>
+
+          <el-form-item label="节点绑定">
+            <el-input v-model="form_info.disclosureNodeName" placeholder="输入或选择" style="width: 60%">
+              <el-button slot="append" icon="el-icon-document-checked" @click="openDisclosureDialog('node')">
+              </el-button>
+            </el-input>
+          </el-form-item>
+        </template>
+      </el-card>
+
       <!-- 流程设置-->
       <el-card class="box-card">
         <div slot="header" class="clearfix">
@@ -219,6 +270,7 @@
           @approveNodeList="approveNodeList"
         ></catalog-info-approve>
       </el-card>
+
       <catalog-info-sync
         v-if="form_info.catalogId > 0"
         :form_info="form_info"
@@ -226,6 +278,7 @@
         :approveName="form_info.approveName"
         :approveFlag="form_info.approveFlag"
       />
+
       <el-card shadow="hover">
         <div slot="header" class="clearfix">
           <span>{{ $t('CMS.Catalog.PublishPipeConf') }}</span>
@@ -329,6 +382,7 @@
         </cms-exmodel-editor>
       </el-card>
     </el-form>
+
     <el-dialog
       :title="$t('CMS.Catalog.PublishDialogTitle')"
       :visible.sync="publishDialogVisible"
@@ -345,6 +399,7 @@
         <el-button type="primary" @click="handleDoPublish">{{ $t('Common.Confirm') }}</el-button>
       </span>
     </el-dialog>
+
     <!-- 模板选择组件 -->
     <cms-template-selector
       :open="openTemplateSelector"
@@ -380,6 +435,8 @@
       @ok="handleShareDialogOk"
       @close="handleShareDialogClose"
     ></share-dialog>
+    <!-- 信息公开tree选择 -->
+    <catalog-disclosure-dialog ref="disclosureDialog" @ok="handleDisclosureDialogOk"></catalog-disclosure-dialog>
   </div>
 </template>
 <script>
@@ -396,6 +453,8 @@
   import catalogInfoSync from '@/views/cms/contentcore/catalogInfoSync'
   import catalogInfoApprove from './catalogInfoApprove'
 
+  import catalogDisclosureDialog from '@/views/cms/contentcore/catalogDisclosureDialog'
+
   export default {
     name: 'CMSCatalogInfo',
     components: {
@@ -409,6 +468,7 @@
       shareDialog,
       catalogInfoSync,
       catalogInfoApprove,
+      catalogDisclosureDialog,
     },
     dicts: ['CMSStaticSuffix', 'CMSContentStatus'],
     props: {
@@ -500,6 +560,11 @@
             },
           ],
         },
+        informationDisclosureFivePublicFlag: false,
+        informationDisclosureProjectFlag: false,
+        informationDisclosureValidityFlag: false,
+        informationDisclosureStandardCodeFlag: false,
+        tipText: '选择节点之后会在栏目链接地址加上参数:vc xxgkarea栏目绑定节点编码',
       }
     },
     created() {
@@ -522,13 +587,41 @@
         if (val == 'Y') {
           this.indexRule = true
           this.$set(this.form_info, 'indexCode', 0)
+          this.$set(this.form_info, 'informationDisclosureValidityFlag', 'N')
         } else {
           this.indexRule = false
+          this.informationDisclosureValidityFlag = false
           delete this.form_info.indexCode
+          delete this.form_info.informationDisclosureValidityFlag
         }
       },
     },
     methods: {
+      fivePublicFlagChange(val) {
+        this.form_info.informationDisclosureFivePublicFlag = val ? 'Y' : 'N'
+      },
+      projectFlagChange(val) {
+        this.form_info.informationDisclosureProjectFlag = val ? 'Y' : 'N'
+      },
+      validityFlagChange(val) {
+        this.form_info.informationDisclosureValidityFlag = val ? 'Y' : 'N'
+      },
+      standardCodeFlag(val) {
+        this.form_info.informationDisclosureStandardCodeFlag = val ? 'Y' : 'N'
+      },
+      openDisclosureDialog(type) {
+        this.$refs.disclosureDialog.open(type)
+      },
+      handleDisclosureDialogOk(data, type) {
+        if (type == 'group') {
+          this.$set(this.form_info, 'disclosureGroupClassId', data.id)
+          this.$set(this.form_info, 'disclosureGroupClassName', data.label)
+        }
+        if (type == 'node') {
+          this.$set(this.form_info, 'disclosureNodeId', data.id)
+          this.$set(this.form_info, 'disclosureNodeName', data.label)
+        }
+      },
       // 按流程提交接口要求整理流程数据
       approveNodeList(val, approveId) {
         val.forEach(item => {
@@ -576,6 +669,17 @@
           if (this.form_info.publishPipeDatas.length > 0) {
             this.publishPipeActiveName = this.form_info.publishPipeDatas[0].pipeCode
           }
+          if (this.form_info.informationDisclosureFlag == 'Y') {
+            this.informationDisclosureFivePublicFlag =
+              this.form_info.informationDisclosureFivePublicFlag == 'Y' ? true : false
+            this.informationDisclosureProjectFlag =
+              this.form_info.informationDisclosureProjectFlag == 'Y' ? true : false
+            this.informationDisclosureValidityFlag =
+              this.form_info.informationDisclosureValidityFlag == 'Y' ? true : false
+            this.informationDisclosureStandardCodeFlag =
+              this.form_info.informationDisclosureStandardCodeFlag == 'Y' ? true : false
+          }
+
           this.loading = false
         })
       },
@@ -817,6 +921,15 @@
     }
   }
 
+  .flex {
+    display: flex;
+    width: 500px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #606266;
+    margin: 20px 20px 20px 0;
+    align-items: center;
+  }
   .ceiling {
     z-index: 999;
     position: fixed;

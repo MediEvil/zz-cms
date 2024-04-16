@@ -58,4 +58,49 @@ public class CatalogAddDTO extends BaseDTO {
     private String informationDisclosureFlag;
 
     private Integer indexCode;
+
+    /**
+     * 信息公开有效性
+     */
+    private String informationDisclosureValidityFlag;
+
+    /**
+     * 信息公开组配分类id
+     */
+    private Long disclosureGroupClassId;
+
+    /**
+     * 信息公开组配分类名称
+     */
+    private String disclosureGroupClassName;
+
+    /**
+     * 信息公开节点id
+     */
+    private Long disclosureNodeId;
+
+    /**
+     * 信息公开节点名称
+     */
+    private String disclosureNodeName;
+
+    /**
+     * 信息公开五公开开关
+     */
+    private String informationDisclosureFivePublicFlag;
+
+    /**
+     * 信息公开项目公开开关
+     */
+    private String informationDisclosureProjectFlag;
+
+    /**
+     * 信息公开规范性文件登记号开关
+     */
+    private String informationDisclosureStandardCodeFlag;
+
+    /**
+     * 信息公开默认组配跳转
+     */
+    private String disclosureGroupJumpFlag;
 }
